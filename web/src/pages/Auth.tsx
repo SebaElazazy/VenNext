@@ -1,0 +1,369 @@
+import { useEffect, useRef, useState, type FormEvent, type InputHTMLAttributes } from 'react'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
+import { Button } from '../components/Button'
+import { Checkbox } from '../components/Checkbox'
+import { Field, Input, Select } from '../components/Field'
+import { RadioCard } from '../components/Radio'
+import { countries, nextSteps, roleOptions } from '../data/auth'
+import { isEmail, isStrongPassword, passwordRules } from '../lib/validation'
+import { useSession } from '../session'
+
+type Mode = 'login' | 'forgot' | 'signup' | 'verify'
+type AuthRole = 'founder' | 'investor'
+type Errors = Partial<Record<'email' | 'pw' | 'name' | 'org' | 'terms' | 'code' | 'form', string>>
+
+const modes: Record<string, Mode> = { '/login': 'login', '/forgot-password': 'forgot', '/signup': 'signup', '/verify': 'verify' }
+const h1 = 'm-0 text-[40px] leading-[1.05] font-light tracking-[-.035em]'
+const sub = 'mt-2.5 mb-0 text-[15px] leading-normal text-white/64'
+const inlineLink = 'text-white underline underline-offset-3 hover:text-link-hover'
+
+function PasswordInput({ invalid, ...p }: InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean }) {
+  const [show, setShow] = useState(false)
+  return (
+    <div className="relative">
+      <Input {...p} invalid={invalid} type={show ? 'text' : 'password'} className="pr-16!" />
+      <button
+        type="button"
+        onClick={() => setShow(!show)}
+        aria-label={show ? 'Hide password' : 'Show password'}
+        className="absolute top-1.5 right-1.5 h-9 rounded-ui px-2.5 text-[13px] text-white/72 transition-colors duration-200 ease-ui hover:bg-white/6 hover:text-white"
+      >
+        {show ? 'Hide' : 'Show'}
+      </button>
+    </div>
+  )
+}
+
+export default function Auth() {
+  const { pathname, search } = useLocation()
+  const [params] = useSearchParams()
+  const navigate = useNavigate()
+  const { logIn } = useSession()
+  const mode = modes[pathname] ?? 'login'
+  const paramRole = params.get('role')
+
+  const [role, setRole] = useState<AuthRole>(paramRole === 'founder' ? 'founder' : 'investor')
+  const [email, setEmail] = useState('')
+  const [pw, setPw] = useState('')
+  const [name, setName] = useState('')
+  const [org, setOrg] = useState('')
+  const [country, setCountry] = useState(countries[0])
+  const [terms, setTerms] = useState(false)
+  const [remember, setRemember] = useState(true)
+  const [code, setCode] = useState('')
+  const [errors, setErrors] = useState<Errors>({})
+  const [loading, setLoading] = useState(false)
+  const [sent, setSent] = useState(false)
+  const [resendIn, setResendIn] = useState(mode === 'verify' ? 30 : 0)
+
+  // Reset transient state when the route changes (state adjusted during render, not in an effect).
+  const [route, setRoute] = useState(pathname + search)
+  if (route !== pathname + search) {
+    setRoute(pathname + search)
+    setErrors({})
+    setLoading(false)
+    setSent(false)
+    if (paramRole === 'founder' || paramRole === 'investor') setRole(paramRole)
+    if (mode === 'verify') {
+      setCode('')
+      setResendIn(30)
+    }
+  }
+
+  useEffect(() => {
+    if (!resendIn) return
+    const t = setTimeout(() => setResendIn(n => n - 1), 1000)
+    return () => clearTimeout(t)
+  }, [resendIn])
+
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  // Cancel a pending fake request on route change or unmount, so it can't navigate from the wrong page.
+  useEffect(() => () => clearTimeout(timer.current), [pathname, search])
+  // ponytail: fake 700ms network delay; replace with Supabase auth calls
+  const wait = (fn: () => void) => {
+    setLoading(true)
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => {
+      setLoading(false)
+      fn()
+    }, 700)
+  }
+
+  const clear = (...keys: (keyof Errors)[]) => setErrors(e => ({ ...e, ...Object.fromEntries(keys.map(k => [k, undefined])) }))
+  const enter = (r: AuthRole) => {
+    logIn(r)
+    navigate(`/${r}`)
+  }
+
+  const submitLogin = (e: FormEvent) => {
+    e.preventDefault()
+    const er: Errors = {}
+    if (!isEmail(email)) er.email = 'Enter a valid email address.'
+    if (!pw) er.pw = 'Enter your password.'
+    if (Object.keys(er).length) return setErrors(er)
+    // Same rule as the prototype: password "wrong" fails; an email containing "founder" logs in as a founder.
+    wait(() => {
+      if (pw.toLowerCase() === 'wrong') setErrors({ form: "That email and password don't match. Try again or reset your password." })
+      else enter(/founder/i.test(email) ? 'founder' : 'investor')
+    })
+  }
+
+  const submitForgot = (e: FormEvent) => {
+    e.preventDefault()
+    if (!isEmail(email)) return setErrors({ email: 'Enter a valid email address.' })
+    wait(() => setSent(true))
+  }
+
+  const submitSignup = (e: FormEvent) => {
+    e.preventDefault()
+    const er: Errors = {}
+    if (!name.trim()) er.name = 'Enter your name.'
+    if (!org.trim()) er.org = role === 'founder' ? 'Enter your company name.' : 'Enter your fund or firm.'
+    if (!isEmail(email)) er.email = 'Enter a valid work email.'
+    if (!isStrongPassword(pw)) er.pw = "Password doesn't meet the rules."
+    if (!terms) er.terms = 'Please accept the terms to continue.'
+    if (Object.keys(er).length) return setErrors(er)
+    wait(() => navigate('/verify'))
+  }
+
+  const submitVerify = (e: FormEvent) => {
+    e.preventDefault()
+    if (code.length < 6) return setErrors({ code: 'Enter all 6 digits.' })
+    wait(() => enter(role))
+  }
+
+  const emailField = (label: string) => (
+    <Field label={label} htmlFor="email" error={errors.email}>
+      <Input
+        id="email"
+        type="email"
+        autoComplete="email"
+        placeholder="name@company.com"
+        value={email}
+        invalid={!!errors.email}
+        onChange={e => {
+          setEmail(e.target.value)
+          clear('email', 'form')
+        }}
+      />
+    </Field>
+  )
+
+  const withAside = mode === 'signup' || mode === 'verify'
+  const next = nextSteps[role]
+
+  return (
+    <main
+      className={`grid flex-1 items-start justify-center gap-x-18 gap-y-12 px-[4vw] pt-18 pb-24 max-[900px]:grid-cols-[minmax(0,440px)] ${withAside ? 'grid-cols-[minmax(0,440px)_minmax(0,340px)]' : 'grid-cols-[minmax(0,400px)]'}`}
+    >
+      {mode === 'login' && (
+        <form onSubmit={submitLogin} noValidate className="flex w-full flex-col gap-5">
+          <div>
+            <h1 className={h1}>Log in</h1>
+            <p className={sub}>Welcome back. Use the email you registered with.</p>
+          </div>
+          {errors.form && (
+            <div role="alert" className="rounded-ui border border-danger/50 bg-danger/8 px-3.5 py-3 text-sm leading-normal">
+              {errors.form}
+            </div>
+          )}
+          {emailField('Email')}
+          <Field
+            label="Password"
+            htmlFor="password"
+            error={errors.pw}
+            action={
+              <Link to="/forgot-password" className="text-[13px] text-white/72 underline underline-offset-3 hover:text-link-hover">
+                Forgot password?
+              </Link>
+            }
+          >
+            <PasswordInput
+              id="password"
+              autoComplete="current-password"
+              value={pw}
+              invalid={!!errors.pw}
+              onChange={e => {
+                setPw(e.target.value)
+                clear('pw', 'form')
+              }}
+            />
+          </Field>
+          <Checkbox checked={remember} onChange={e => setRemember(e.target.checked)} className="min-h-8 items-center! self-start">
+            Keep me logged in on this device
+          </Checkbox>
+          <Button type="submit" loading={loading} loadingLabel="Logging in…">Log in</Button>
+          <p className="mt-2 mb-0 border-t border-white/8 pt-5 text-sm text-white/64">
+            New to VenNext? <Link to="/signup" className={inlineLink}>Create an account</Link>
+          </p>
+        </form>
+      )}
+
+      {mode === 'forgot' && !sent && (
+        <form onSubmit={submitForgot} noValidate className="flex w-full flex-col gap-5">
+          <div>
+            <h1 className={h1}>Reset password</h1>
+            <p className={sub}>We'll email you a link to set a new password.</p>
+          </div>
+          {emailField('Email')}
+          <Button type="submit" loading={loading} loadingLabel="Sending…">Send reset link</Button>
+          <Link to="/login" className="self-start text-sm text-white/80 hover:text-link-hover">‹ Back to log in</Link>
+        </form>
+      )}
+
+      {mode === 'forgot' && sent && (
+        <div role="status" className="flex w-full flex-col gap-4">
+          <h1 className={h1}>Check your email</h1>
+          <p className="m-0 text-[15px] leading-[1.55] text-white/80">
+            If an account exists for <span className="text-white">{email}</span>, a reset link is on its way. It expires in 30 minutes.
+          </p>
+          <p className="m-0 text-sm text-white/58">
+            Nothing after a few minutes? Check spam, or{' '}
+            <button type="button" onClick={() => setSent(false)} className={inlineLink}>try another email</button>.
+          </p>
+          <Button to="/login" variant="secondary" className="mt-2">Back to log in</Button>
+        </div>
+      )}
+
+      {mode === 'signup' && (
+        <form onSubmit={submitSignup} noValidate className="flex w-full flex-col gap-5">
+          <div>
+            <h1 className={h1}>Create an account</h1>
+            <p className={sub}>Free for founders and investors.</p>
+          </div>
+          <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+            <legend className="mb-2 p-0 text-sm font-medium">I'm joining as</legend>
+            <div className="grid grid-cols-2 gap-2">
+              {roleOptions.map(r => (
+                <RadioCard
+                  key={r.value}
+                  name="role"
+                  value={r.value}
+                  label={r.label}
+                  hint={r.hint}
+                  checked={role === r.value}
+                  onChange={() => setRole(r.value)}
+                />
+              ))}
+            </div>
+          </fieldset>
+          <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-4">
+            <Field label="Full name" htmlFor="name" error={errors.name}>
+              <Input id="name" autoComplete="name" value={name} invalid={!!errors.name} onChange={e => { setName(e.target.value); clear('name') }} />
+            </Field>
+            <Field label={role === 'founder' ? 'Company name' : 'Fund or firm'} htmlFor="org" error={errors.org}>
+              <Input id="org" autoComplete="organization" value={org} invalid={!!errors.org} onChange={e => { setOrg(e.target.value); clear('org') }} />
+            </Field>
+          </div>
+          {emailField('Work email')}
+          <Field label="Country" htmlFor="country">
+            <Select id="country" value={country} onChange={e => setCountry(e.target.value)}>
+              {countries.map(c => <option key={c}>{c}</option>)}
+            </Select>
+          </Field>
+          <Field label="Password" htmlFor="password">
+            <PasswordInput
+              id="password"
+              autoComplete="new-password"
+              aria-describedby="pw-rules"
+              value={pw}
+              invalid={!!errors.pw}
+              onChange={e => {
+                setPw(e.target.value)
+                clear('pw')
+              }}
+            />
+            <ul id="pw-rules" className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-[13px]">
+              {passwordRules(pw).map(r => (
+                <li key={r.label} className={`flex items-center gap-1.5 ${r.ok ? 'text-white' : errors.pw ? 'text-danger' : 'text-white/58'}`}>
+                  <span aria-hidden>{r.ok ? '✓' : '·'}</span>
+                  {r.label}
+                  <span className="sr-only">{r.ok ? ' (met)' : ' (not met)'}</span>
+                </li>
+              ))}
+            </ul>
+            {errors.pw && <p className="sr-only" role="alert">{errors.pw}</p>}
+          </Field>
+          <div className="flex flex-col gap-2">
+            <Checkbox
+              checked={terms}
+              invalid={!!errors.terms}
+              aria-describedby={errors.terms ? 'terms-error' : undefined}
+              onChange={e => {
+                setTerms(e.target.checked)
+                clear('terms')
+              }}
+            >
+              I agree to the <a href="#" className={inlineLink}>terms</a> and <a href="#" className={inlineLink}>privacy policy</a>. VenNext doesn't process payments or sign agreements.
+            </Checkbox>
+            {errors.terms && <p id="terms-error" className="m-0 text-[13px] text-danger">{errors.terms}</p>}
+          </div>
+          <Button type="submit" loading={loading} loadingLabel="Creating account…">Create account</Button>
+          <p className="mt-2 mb-0 border-t border-white/8 pt-5 text-sm text-white/64">
+            Already have an account? <Link to="/login" className={inlineLink}>Log in</Link>
+          </p>
+        </form>
+      )}
+
+      {mode === 'verify' && (
+        <form onSubmit={submitVerify} noValidate className="flex w-full max-w-100 flex-col gap-5">
+          <div>
+            <div className="text-[13px] text-white/58">Step 2 of 3</div>
+            <h1 className={`${h1} mt-2!`}>Verify your email</h1>
+            <p className={sub}>
+              Enter the 6-digit code we sent to <span className="text-white">{email || 'your email'}</span>.
+            </p>
+          </div>
+          <Field label="Verification code" htmlFor="code" error={errors.code}>
+            <Input
+              id="code"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              placeholder="000000"
+              value={code}
+              invalid={!!errors.code}
+              onChange={e => {
+                setCode(e.target.value.replace(/\D/g, '').slice(0, 6))
+                setErrors({})
+              }}
+              className="h-14! px-4! font-mono text-2xl! tracking-[.4em]"
+            />
+          </Field>
+          <Button type="submit" loading={loading} loadingLabel="Verifying…">Verify and continue</Button>
+          <div className="flex justify-between gap-4 text-sm">
+            <button
+              type="button"
+              disabled={resendIn > 0}
+              onClick={() => setResendIn(30)}
+              className="underline underline-offset-3 enabled:hover:text-link-hover disabled:cursor-default disabled:text-white/50"
+            >
+              {resendIn > 0 ? `Resend code in ${resendIn}s` : 'Resend code'}
+            </button>
+            <Link to="/signup" className="text-white/80 hover:text-link-hover">Change email</Link>
+          </div>
+        </form>
+      )}
+
+      {withAside && (
+        <aside aria-label="What happens next" className="w-full pt-2">
+          <h2 className="m-0 mb-1 text-[15px] font-medium">What happens next</h2>
+          <p className="m-0 mb-5 text-[13px] text-white/58">{next.note}</p>
+          <ol className="m-0 list-none border-t border-white/10 p-0">
+            {next.steps.map((s, i) => {
+              const current = mode === 'verify' && i === 0
+              return (
+                <li key={s.t} aria-current={current ? 'step' : undefined} className="grid grid-cols-[28px_1fr] gap-3 border-b border-white/10 py-4">
+                  <span className={`grid size-6 place-items-center rounded-full border text-xs ${current ? 'border-blue-300 bg-blue-400/18' : 'border-white/20'}`}>{i + 1}</span>
+                  <span>
+                    <span className="block text-sm">{s.t}</span>
+                    <span className="mt-1 block text-[13px] leading-normal text-white/58">{s.d}</span>
+                  </span>
+                </li>
+              )
+            })}
+          </ol>
+        </aside>
+      )}
+    </main>
+  )
+}
