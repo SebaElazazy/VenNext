@@ -1,0 +1,34 @@
+export type Role = 'founder' | 'investor' | 'admin'
+
+export type Verification = 'verified' | 'in-review' | 'changes-requested'
+
+export type Industry = 'Logistics' | 'Health' | 'Fintech' | 'Energy' | 'Education' | 'Proptech'
+export type Stage = 'Pre-seed' | 'Seed' | 'Series A' | 'Growth'
+export type PartnershipType = 'Equity' | 'Revenue share' | 'Buyout' | 'Temporary partnership'
+
+export interface Startup {
+  id: string
+  name: string
+  line: string
+  pitch: string
+  industry: Industry
+  stage: Stage
+  city: string
+  country: string
+  ask: number
+  minTicket: number
+  type: PartnershipType
+  verification: Verification
+  revenue: string
+  founded: string
+  team: number
+  /** Publish order; higher is newer. */
+  published: number
+}
+
+export interface User {
+  name: string
+  initials: string
+  org: string
+  role: Role
+}

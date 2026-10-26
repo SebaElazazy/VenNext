@@ -1,1 +1,72 @@
 @import "tailwindcss";
+
+/* Design tokens — see docs/design_handoff_vennext/README.md */
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-ink-950: #030509;
+  --color-ink-900: #05080f;
+  --color-ink-850: #070c16;
+  --color-ink-800: #0a1220;
+  --color-blue-700: #16263f;
+  --color-blue-400: #4a93e0;
+  --color-blue-300: #7cb4ef;
+  --color-blue-100: #d8e9fb;
+  --color-link-hover: #acd0f6;
+  --color-danger: #f07a7a;
+  --color-signal: #d6df73;
+
+  --font-sans: 'Geist', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --radius-ui: 10px;
+  --radius-panel: 12px;
+  --radius-badge: 6px;
+  --radius-check: 4px;
+
+  --ease-ui: cubic-bezier(.22, 1, .36, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    margin: 0;
+    background: var(--color-ink-900);
+    color: var(--color-white);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  button, input, select, textarea {
+    font: inherit;
+    color: inherit;
+  }
+  button {
+    cursor: pointer;
+  }
+  input::placeholder, textarea::placeholder {
+    color: rgb(255 255 255 / .44);
+  }
+  select option {
+    background: var(--color-ink-800);
+    color: var(--color-white);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-blue-300);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition: none !important;
+      animation: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
