@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/lunetra-design-system-3740e02b-5d42-42eb-b696-38dbd9b47e1c/tokens/fonts.css" />
+<link rel="stylesheet" href="_ds/lunetra-design-system-3740e02b-5d42-42eb-b696-38dbd9b47e1c/tokens/colors.css" />
+<link rel="stylesheet" href="_ds/lunetra-design-system-3740e02b-5d42-42eb-b696-38dbd9b47e1c/tokens/typography.css" />
+<link rel="stylesheet" href="_ds/lunetra-design-system-3740e02b-5d42-42eb-b696-38dbd9b47e1c/tokens/spacing.css" />
+<link rel="stylesheet" href="_ds/lunetra-design-system-3740e02b-5d42-42eb-b696-38dbd9b47e1c/tokens/effects.css" />
+<link rel="stylesheet" href="_ds/lunetra-design-system-3740e02b-5d42-42eb-b696-38dbd9b47e1c/tokens/base.css" />
+<link rel="stylesheet" href="_ds/lunetra-design-system-3740e02b-5d42-42eb-b696-38dbd9b47e1c/styles.css" />
+<script src="_ds/lunetra-design-system-3740e02b-5d42-42eb-b696-38dbd9b47e1c/_ds_bundle.js"></script>
+<style>
+html,body{margin:0;background:#05080F;color:#fff;font-family:Geist,'Helvetica Neue',sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#fff;text-decoration:none}
+a:hover{color:#ACD0F6}
+button,input,select{font-family:inherit;color:inherit}
+input::placeholder{color:rgba(255,255,255,.4)}
+input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #0A1220 inset;-webkit-text-fill-color:#fff}
+select option{background:#0A1220;color:#fff}
+:focus-visible{outline:2px solid #7CB4EF;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</helmet>
+
+<div data-screen-label="Log in" style="min-height:100vh;display:flex;flex-direction:column">
+  <header style="display:flex;justify-content:space-between;align-items:center;gap:24px;height:64px;padding:0 4vw;border-bottom:1px solid rgba(255,255,255,.08)">
+    <a href="Home.dc.html" style="font-size:16px;font-weight:500;letter-spacing:-.01em">VenNext</a>
+    <a href="Home.dc.html" style="font-size:14px;color:rgba(255,255,255,.72)">‹ Back to site</a>
+  </header>
+
+  <main style="flex:1;display:grid;grid-template-columns:{{ cols }};gap:48px 72px;align-items:start;justify-content:center;padding:72px 4vw 96px">
+
+    <sc-if value="{{ isLogin }}" hint-placeholder-val="{{ true }}">
+      <form onSubmit="{{ submitLogin }}" novalidate="{{ true }}" style="width:100%;max-width:400px;display:flex;flex-direction:column;gap:20px">
+        <div>
+          <h1 style="margin:0;font-weight:300;font-size:40px;line-height:1.05;letter-spacing:-.035em">Log in</h1>
+          <p style="margin:10px 0 0;font-size:15px;color:rgba(255,255,255,.64)">Welcome back. Use the email you registered with.</p>
+        </div>
+        <sc-if value="{{ hasFormErr }}" hint-placeholder-val="{{ false }}">
+          <div role="alert" style="padding:12px 14px;border:1px solid rgba(240,122,122,.5);border-radius:10px;background:rgba(240,122,122,.08);font-size:14px;line-height:1.5">{{ formErr }}</div>
+        </sc-if>
+        <label style="display:flex;flex-direction:column;gap:8px;min-width:0">
+          <span style="font-size:14px">Email</span>
+          <input type="email" autocomplete="email" value="{{ email }}" onInput="{{ onEmail }}" placeholder="name@company.com" aria-invalid="{{ emailInvalid }}" style="height:48px;padding:0 14px;background:#0A1220;border:1px solid {{ emailBorder }};border-radius:10px;font-size:16px;outline:none;transition:border-color .2s" style-focus="border-color:rgba(255,255,255,.55)" />
+          <span style="display:{{ emailErrDisp }};font-size:13px;color:#F07A7A">{{ emailErr }}</span>
+        </label>
+        <label style="display:flex;flex-direction:column;gap:8px;min-width:0">
+          <span style="display:flex;justify-content:space-between;font-size:14px">Password<a href="#forgot" onClick="{{ goForgot }}" style="font-size:13px;color:rgba(255,255,255,.72);text-decoration:underline;text-underline-offset:3px">Forgot password?</a></span>
+          <span style="position:relative;display:block">
+            <input type="{{ pwType }}" autocomplete="current-password" value="{{ pw }}" onInput="{{ onPw }}" aria-invalid="{{ pwInvalid }}" style="width:100%;height:48px;padding:0 64px 0 14px;background:#0A1220;border:1px solid {{ pwBorder }};border-radius:10px;font-size:16px;outline:none;transition:border-color .2s" style-focus="border-color:rgba(255,255,255,.55)" />
+            <button type="button" onClick="{{ togglePw }}" aria-label="{{ pwToggleAria }}" style="position:absolute;right:6px;top:6px;height:36px;padding:0 10px;border:0;border-radius:8px;background:none;font-size:13px;color:rgba(255,255,255,.72);cursor:pointer" style-hover="background:rgba(255,255,255,.06);color:#FFFFFF">{{ pwToggle }}</button>
+          </span>
+          <span style="display:{{ pwErrDisp }};font-size:13px;color:#F07A7A">{{ pwErr }}</span>
+        </label>
+        <button type="button" role="checkbox" aria-checked="{{ remember }}" onClick="{{ toggleRemember }}" style="display:flex;align-items:center;gap:10px;padding:0;border:0;background:none;font-size:14px;color:rgba(255,255,255,.8);cursor:pointer;align-self:flex-start;min-height:32px">
+          <span style="width:16px;height:16px;border-radius:4px;border:1px solid {{ remBorder }};background:{{ remBg }};display:grid;place-items:center"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#05080F" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:{{ remTick }}"><path d="M20 6 9 17l-5-5"></path></svg></span>Keep me logged in on this device
+        </button>
+        <button type="submit" disabled="{{ loading }}" style="height:48px;border:0;border-radius:10px;background:{{ btnBg }};color:#05080F;font-size:15px;font-weight:500;cursor:{{ btnCursor }};transition:background .2s" style-hover="background:#D8E9FB">{{ loginLabel }}</button>
+        <p style="margin:8px 0 0;padding-top:20px;border-top:1px solid rgba(255,255,255,.08);font-size:14px;color:rgba(255,255,255,.64)">New to VenNext? <a href="#signup" onClick="{{ goSignup }}" style="color:#FFFFFF;text-decoration:underline;text-underline-offset:3px">Create an account</a></p>
+      </form>
+    </sc-if>
+
+    <sc-if value="{{ isForgot }}" hint-placeholder-val="{{ false }}">
+      <form onSubmit="{{ submitForgot }}" novalidate="{{ true }}" style="width:100%;max-width:400px;display:flex;flex-direction:column;gap:20px">
+        <div>
+          <h1 style="margin:0;font-weight:300;font-size:40px;line-height:1.05;letter-spacing:-.035em">Reset password</h1>
+          <p style="margin:10px 0 0;font-size:15px;line-height:1.5;color:rgba(255,255,255,.64)">We'll email you a link to set a new password.</p>
+        </div>
+        <label style="display:flex;flex-direction:column;gap:8px;min-width:0">
+          <span style="font-size:14px">Email</span>
+          <input type="email" autocomplete="email" value="{{ email }}" onInput="{{ onEmail }}" placeholder="name@company.com" style="height:48px;padding:0 14px;background:#0A1220;border:1px solid {{ emailBorder }};border-radius:10px;font-size:16px;outline:none" style-focus="border-color:rgba(255,255,255,.55)" />
+          <span style="display:{{ emailErrDisp }};font-size:13px;color:#F07A7A">{{ emailErr }}</span>
+        </label>
+        <button type="submit" disabled="{{ loading }}" style="height:48px;border:0;border-radius:10px;background:{{ btnBg }};color:#05080F;font-size:15px;font-weight:500;cursor:{{ btnCursor }}" style-hover="background:#D8E9FB">{{ forgotLabel }}</button>
+        <a href="#login" onClick="{{ goLogin }}" style="font-size:14px;color:rgba(255,255,255,.8)">‹ Back to log in</a>
+      </form>
+    </sc-if>
+
+    <sc-if value="{{ isForgotSent }}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="width:100%;max-width:400px;display:flex;flex-direction:column;gap:16px">
+        <h1 style="margin:0;font-weight:300;font-size:40px;line-height:1.05;letter-spacing:-.035em">Check your email</h1>
+        <p style="margin:0;font-size:15px;line-height:1.55;color:rgba(255,255,255,.8)">If an account exists for <span style="color:#FFFFFF">{{ email }}</span>, a reset link is on its way. It expires in 30 minutes.</p>
+        <p style="margin:0;font-size:14px;color:rgba(255,255,255,.58)">Nothing after a few minutes? Check spam, or <button type="button" onClick="{{ goForgot }}" style="padding:0;border:0;background:none;font-size:14px;color:#FFFFFF;text-decoration:underline;text-underline-offset:3px;cursor:pointer">try another email</button>.</p>
+        <a href="#login" onClick="{{ goLogin }}" style="margin-top:8px;height:48px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.2);border-radius:10px;font-size:15px" style-hover="background:rgba(255,255,255,.06);color:#FFFFFF">Back to log in</a>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isSignup }}" hint-placeholder-val="{{ false }}">
+      <form onSubmit="{{ submitSignup }}" novalidate="{{ true }}" style="width:100%;max-width:440px;display:flex;flex-direction:column;gap:20px">
+        <div>
+          <h1 style="margin:0;font-weight:300;font-size:40px;line-height:1.05;letter-spacing:-.035em">Create an account</h1>
+          <p style="margin:10px 0 0;font-size:15px;color:rgba(255,255,255,.64)">Free for founders and investors.</p>
+        </div>
+        <fieldset style="margin:0;padding:0;border:0;display:flex;flex-direction:column;gap:8px">
+          <legend style="padding:0;margin-bottom:8px;font-size:14px">I'm joining as</legend>
+          <div role="radiogroup" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+            <sc-for list="{{ roles }}" as="r" hint-placeholder-count="2">
+              <button type="button" role="radio" aria-checked="{{ r.on }}" onClick="{{ r.pick }}" style="display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px;border:1px solid {{ r.border }};border-radius:10px;background:{{ r.bg }};text-align:left;cursor:pointer;transition:border-color .2s,background .2s" style-hover="border-color:rgba(255,255,255,.4)">
+                <span style="display:flex;align-items:center;gap:10px;font-size:15px"><span style="width:16px;height:16px;border-radius:50%;border:1px solid {{ r.ring }};display:grid;place-items:center"><span style="width:8px;height:8px;border-radius:50%;background:#7CB4EF;opacity:{{ r.dot }}"></span></span>{{ r.label }}</span>
+                <span style="padding-left:26px;font-size:13px;line-height:1.4;color:rgba(255,255,255,.58)">{{ r.hint }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </fieldset>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
+          <label style="display:flex;flex-direction:column;gap:8px;min-width:0">
+            <span style="font-size:14px">Full name</span>
+            <input autocomplete="name" value="{{ name }}" onInput="{{ onName }}" style="width:100%;min-width:0;height:48px;padding:0 14px;background:#0A1220;border:1px solid {{ nameBorder }};border-radius:10px;font-size:16px;outline:none" style-focus="border-color:rgba(255,255,255,.55)" />
+            <span style="display:{{ nameErrDisp }};font-size:13px;color:#F07A7A">{{ nameErr }}</span>
+          </label>
+          <label style="display:flex;flex-direction:column;gap:8px;min-width:0">
+            <span style="font-size:14px">{{ orgLabel }}</span>
+            <input autocomplete="organization" value="{{ org }}" onInput="{{ onOrg }}" style="width:100%;min-width:0;height:48px;padding:0 14px;background:#0A1220;border:1px solid {{ orgBorder }};border-radius:10px;font-size:16px;outline:none" style-focus="border-color:rgba(255,255,255,.55)" />
+            <span style="display:{{ orgErrDisp }};font-size:13px;color:#F07A7A">{{ orgErr }}</span>
+          </label>
+        </div>
+        <label style="display:flex;flex-direction:column;gap:8px;min-width:0">
+          <span style="font-size:14px">Work email</span>
+          <input type="email" autocomplete="email" value="{{ email }}" onInput="{{ onEmail }}" placeholder="name@company.com" style="height:48px;padding:0 14px;background:#0A1220;border:1px solid {{ emailBorder }};border-radius:10px;font-size:16px;outline:none" style-focus="border-color:rgba(255,255,255,.55)" />
+          <span style="display:{{ emailErrDisp }};font-size:13px;color:#F07A7A">{{ emailErr }}</span>
+        </label>
+        <label style="display:flex;flex-direction:column;gap:8px;min-width:0">
+          <span style="font-size:14px">Country</span>
+          <span style="position:relative;display:block">
+            <select value="{{ country }}" onChange="{{ onCountry }}" style="width:100%;height:48px;padding:0 40px 0 14px;appearance:none;-webkit-appearance:none;background:#0A1220;border:1px solid rgba(255,255,255,.14);border-radius:10px;font-size:16px;cursor:pointer;outline:none"><option>Saudi Arabia</option><option>United Arab Emirates</option><option>Egypt</option><option>Jordan</option><option>Qatar</option><option>Bahrain</option><option>Oman</option><option>Kuwait</option><option>Morocco</option></select>
+            <span aria-hidden="true" style="position:absolute;right:16px;top:50%;width:7px;height:7px;border-right:1.5px solid rgba(255,255,255,.64);border-bottom:1.5px solid rgba(255,255,255,.64);transform:translateY(-70%) rotate(45deg);pointer-events:none"></span>
+          </span>
+        </label>
+        <label style="display:flex;flex-direction:column;gap:8px;min-width:0">
+          <span style="font-size:14px">Password</span>
+          <span style="position:relative;display:block">
+            <input type="{{ pwType }}" autocomplete="new-password" value="{{ pw }}" onInput="{{ onPw }}" aria-describedby="pw-rules" style="width:100%;height:48px;padding:0 64px 0 14px;background:#0A1220;border:1px solid {{ pwBorder }};border-radius:10px;font-size:16px;outline:none" style-focus="border-color:rgba(255,255,255,.55)" />
+            <button type="button" onClick="{{ togglePw }}" aria-label="{{ pwToggleAria }}" style="position:absolute;right:6px;top:6px;height:36px;padding:0 10px;border:0;border-radius:8px;background:none;font-size:13px;color:rgba(255,255,255,.72);cursor:pointer" style-hover="background:rgba(255,255,255,.06);color:#FFFFFF">{{ pwToggle }}</button>
+          </span>
+          <span id="pw-rules" style="display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px">
+            <sc-for list="{{ pwRules }}" as="p" hint-placeholder-count="3">
+              <span style="display:flex;align-items:center;gap:6px;color:{{ p.color }}"><span aria-hidden="true">{{ p.mark }}</span>{{ p.label }}</span>
+            </sc-for>
+          </span>
+        </label>
+        <button type="button" role="checkbox" aria-checked="{{ terms }}" onClick="{{ toggleTerms }}" style="display:flex;align-items:flex-start;gap:10px;padding:0;border:0;background:none;font-size:14px;line-height:1.5;color:rgba(255,255,255,.8);text-align:left;cursor:pointer">
+          <span style="width:16px;height:16px;margin-top:3px;flex:none;border-radius:4px;border:1px solid {{ termsBorder }};background:{{ termsBg }};display:grid;place-items:center"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#05080F" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:{{ termsTick }}"><path d="M20 6 9 17l-5-5"></path></svg></span>
+          <span>I agree to the <a href="#" style="text-decoration:underline;text-underline-offset:3px">terms</a> and <a href="#" style="text-decoration:underline;text-underline-offset:3px">privacy policy</a>. VenNext doesn't process payments or sign agreements.</span>
+        </button>
+        <span style="display:{{ termsErrDisp }};margin-top:-12px;font-size:13px;color:#F07A7A">Please accept the terms to continue.</span>
+        <button type="submit" disabled="{{ loading }}" style="height:48px;border:0;border-radius:10px;background:{{ btnBg }};color:#05080F;font-size:15px;font-weight:500;cursor:{{ btnCursor }}" style-hover="background:#D8E9FB">{{ signupLabel }}</button>
+        <p style="margin:8px 0 0;padding-top:20px;border-top:1px solid rgba(255,255,255,.08);font-size:14px;color:rgba(255,255,255,.64)">Already have an account? <a href="#login" onClick="{{ goLogin }}" style="color:#FFFFFF;text-decoration:underline;text-underline-offset:3px">Log in</a></p>
+      </form>
+    </sc-if>
+
+    <sc-if value="{{ isVerify }}" hint-placeholder-val="{{ false }}">
+      <form onSubmit="{{ submitVerify }}" novalidate="{{ true }}" style="width:100%;max-width:400px;display:flex;flex-direction:column;gap:20px">
+        <div>
+          <div style="font-size:13px;color:rgba(255,255,255,.58)">Step 2 of 3</div>
+          <h1 style="margin:8px 0 0;font-weight:300;font-size:40px;line-height:1.05;letter-spacing:-.035em">Verify your email</h1>
+          <p style="margin:10px 0 0;font-size:15px;line-height:1.5;color:rgba(255,255,255,.64)">Enter the 6-digit code we sent to <span style="color:#FFFFFF">{{ email }}</span>.</p>
+        </div>
+        <label style="display:flex;flex-direction:column;gap:8px;min-width:0">
+          <span style="font-size:14px">Verification code</span>
+          <input inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="{{ code }}" onInput="{{ onCode }}" placeholder="000000" style="height:56px;padding:0 16px;background:#0A1220;border:1px solid {{ codeBorder }};border-radius:10px;font-family:'Geist Mono',monospace;font-size:24px;letter-spacing:.4em;outline:none" style-focus="border-color:rgba(255,255,255,.55)" />
+          <span style="display:{{ codeErrDisp }};font-size:13px;color:#F07A7A">Enter all 6 digits.</span>
+        </label>
+        <button type="submit" disabled="{{ loading }}" style="height:48px;border:0;border-radius:10px;background:{{ btnBg }};color:#05080F;font-size:15px;font-weight:500;cursor:{{ btnCursor }}" style-hover="background:#D8E9FB">{{ verifyLabel }}</button>
+        <div style="display:flex;justify-content:space-between;gap:16px;font-size:14px;color:rgba(255,255,255,.64)">
+          <button type="button" onClick="{{ resend }}" disabled="{{ resendDisabled }}" style="padding:0;border:0;background:none;font-size:14px;color:{{ resendColor }};cursor:{{ resendCursor }};text-decoration:underline;text-underline-offset:3px">{{ resendLabel }}</button>
+          <a href="#signup" onClick="{{ goSignup }}" style="color:rgba(255,255,255,.8)">Change email</a>
+        </div>
+      </form>
+    </sc-if>
+
+    <sc-if value="{{ showAside }}" hint-placeholder-val="{{ false }}">
+      <aside aria-label="What happens next" style="width:100%;max-width:340px;padding-top:8px">
+        <h2 style="margin:0 0 4px;font-size:15px;font-weight:500">What happens next</h2>
+        <p style="margin:0 0 20px;font-size:13px;color:rgba(255,255,255,.58)">{{ asideNote }}</p>
+        <ol style="margin:0;padding:0;list-style:none;border-top:1px solid rgba(255,255,255,.1)">
+          <sc-for list="{{ nextSteps }}" as="s" hint-placeholder-count="3">
+            <li style="display:grid;grid-template-columns:28px 1fr;gap:12px;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.1)">
+              <span style="width:24px;height:24px;border-radius:50%;border:1px solid {{ s.ring }};background:{{ s.bg }};display:grid;place-items:center;font-size:12px;color:{{ s.fg }}">{{ s.mark }}</span>
+              <span><span style="display:block;font-size:14px">{{ s.t }}</span><span style="display:block;margin-top:4px;font-size:13px;line-height:1.5;color:rgba(255,255,255,.58)">{{ s.d }}</span></span>
+            </li>
+          </sc-for>
+        </ol>
+      </aside>
+    </sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { mode: 'login', role: 'investor', email: '', pw: '', name: '', org: '', country: 'Saudi Arabia', terms: false, remember: true, showPw: false, code: '', errors: {}, loading: false, resendIn: 0 };
+  componentDidMount() {
+    this._hash = () => this.fromHash();
+    window.addEventListener('hashchange', this._hash);
+    this.fromHash();
+  }
+  componentWillUnmount() { window.removeEventListener('hashchange', this._hash); clearInterval(this._t); clearTimeout(this._l); }
+  fromHash() {
+    const h = (location.hash || '').slice(1);
+    if (h.startsWith('signup')) this.setState({ mode: 'signup', role: h === 'signup-founder' ? 'founder' : h === 'signup-investor' ? 'investor' : this.state.role, errors: {} });
+    else if (h === 'forgot') this.setState({ mode: 'forgot', errors: {} });
+    else if (h === 'login') this.setState({ mode: 'login', errors: {} });
+  }
+  go(mode, e) { if (e) e.preventDefault(); history.replaceState(null, '', '#' + mode); this.setState({ mode, errors: {}, loading: false }); }
+  wait(fn) { this.setState({ loading: true }); clearTimeout(this._l); this._l = setTimeout(() => { this.setState({ loading: false }); fn(); }, 700); }
+  validEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()); }
+  rules(pw) { return [{ label: '8+ characters', ok: pw.length >= 8 }, { label: 'A number', ok: /\d/.test(pw) }, { label: 'A letter', ok: /[A-Za-z]/.test(pw) }]; }
+  startResend() { clearInterval(this._t); this.setState({ resendIn: 30 }); this._t = setInterval(() => this.setState(s => { if (s.resendIn <= 1) clearInterval(this._t); return { resendIn: Math.max(0, s.resendIn - 1) }; }), 1000); }
+  renderVals() {
+    const s = this.state, E = s.errors, mode = s.mode;
+    const f = k => ({ [k + 'Border']: E[k] ? '#F07A7A' : 'rgba(255,255,255,.14)', [k + 'Err']: E[k] || '', [k + 'ErrDisp']: E[k] ? 'block' : 'none', [k + 'Invalid']: E[k] ? 'true' : 'false' });
+    const box = on => ({ border: on ? '#FFFFFF' : 'rgba(255,255,255,.32)', bg: on ? '#FFFFFF' : 'transparent', tick: on ? '1' : '0' });
+    const rem = box(s.remember), trm = box(s.terms);
+    const founder = s.role === 'founder';
+    const signedUp = mode === 'verify';
+    const steps = founder
+      ? [{ t: 'Verify your email', d: 'A 6-digit code, valid for 10 minutes.' }, { t: 'Build your startup profile', d: 'Overview, model, financials, team and terms. Save drafts anytime.' }, { t: 'Review by VenNext', d: 'Identity, business and documents, usually 2–3 business days. Your profile stays hidden until it passes.' }]
+      : [{ t: 'Verify your email', d: 'A 6-digit code, valid for 10 minutes.' }, { t: 'Set your thesis', d: 'Industries, stages, ticket size and markets. Matches update as you edit.' }, { t: 'Identity check', d: 'Required before you can send an offer. You can browse right away.' }];
+    return {
+      cols: (mode === 'signup' || mode === 'verify') ? 'minmax(0,440px) minmax(0,340px)' : 'minmax(0,400px)',
+      isLogin: mode === 'login', isForgot: mode === 'forgot', isForgotSent: mode === 'forgotSent', isSignup: mode === 'signup', isVerify: mode === 'verify',
+      showAside: mode === 'signup' || mode === 'verify',
+      asideNote: founder ? 'For founders raising on VenNext.' : 'For investors looking for deals.',
+      nextSteps: steps.map((x, i) => { const done = signedUp && i === 0 ? false : false, cur = signedUp ? i === 0 : false; return Object.assign({}, x, { mark: String(i + 1), ring: cur ? '#7CB4EF' : 'rgba(255,255,255,.2)', bg: cur ? 'rgba(74,147,224,.18)' : 'transparent', fg: '#FFFFFF' }); }),
+      email: s.email, pw: s.pw, name: s.name, org: s.org, country: s.country, code: s.code, remember: s.remember ? 'true' : 'false', terms: s.terms ? 'true' : 'false',
+      ...f('email'), ...f('pw'), ...f('name'), ...f('org'), ...f('code'),
+      termsErrDisp: E.terms ? 'block' : 'none', codeErrDisp: E.code ? 'block' : 'none',
+      hasFormErr: !!E.form, formErr: E.form || '',
+      onEmail: e => this.setState({ email: e.target.value, errors: Object.assign({}, E, { email: null, form: null }) }),
+      onPw: e => this.setState({ pw: e.target.value, errors: Object.assign({}, E, { pw: null, form: null }) }),
+      onName: e => this.setState({ name: e.target.value, errors: Object.assign({}, E, { name: null }) }),
+      onOrg: e => this.setState({ org: e.target.value, errors: Object.assign({}, E, { org: null }) }),
+      onCountry: e => this.setState({ country: e.target.value }),
+      onCode: e => this.setState({ code: e.target.value.replace(/\D/g, '').slice(0, 6), errors: {} }),
+      pwType: s.showPw ? 'text' : 'password', pwToggle: s.showPw ? 'Hide' : 'Show', pwToggleAria: s.showPw ? 'Hide password' : 'Show password',
+      togglePw: () => this.setState({ showPw: !s.showPw }),
+      remBorder: rem.border, remBg: rem.bg, remTick: rem.tick, toggleRemember: () => this.setState({ remember: !s.remember }),
+      termsBorder: E.terms ? '#F07A7A' : trm.border, termsBg: trm.bg, termsTick: trm.tick, toggleTerms: () => this.setState({ terms: !s.terms, errors: Object.assign({}, E, { terms: null }) }),
+      roles: [{ k: 'founder', label: 'Founder', hint: 'Raise from verified investors' }, { k: 'investor', label: 'Investor', hint: 'Find and back startups' }].map(r => ({ label: r.label, hint: r.hint, on: s.role === r.k ? 'true' : 'false', pick: () => this.setState({ role: r.k }), border: s.role === r.k ? '#7CB4EF' : 'rgba(255,255,255,.14)', bg: s.role === r.k ? 'rgba(74,147,224,.10)' : 'transparent', ring: s.role === r.k ? '#7CB4EF' : 'rgba(255,255,255,.32)', dot: s.role === r.k ? '1' : '0' })),
+      orgLabel: founder ? 'Company name' : 'Fund or firm',
+      pwRules: this.rules(s.pw).map(r => ({ label: r.label, mark: r.ok ? '✓' : '·', color: r.ok ? '#FFFFFF' : (E.pw ? '#F07A7A' : 'rgba(255,255,255,.58)') })),
+      loading: s.loading, btnBg: s.loading ? 'rgba(255,255,255,.7)' : '#FFFFFF', btnCursor: s.loading ? 'progress' : 'pointer',
+      loginLabel: s.loading ? 'Logging in…' : 'Log in', forgotLabel: s.loading ? 'Sending…' : 'Send reset link', signupLabel: s.loading ? 'Creating account…' : 'Create account', verifyLabel: s.loading ? 'Verifying…' : 'Verify and continue',
+      resendDisabled: s.resendIn > 0, resendLabel: s.resendIn > 0 ? 'Resend code in ' + s.resendIn + 's' : 'Resend code', resendColor: s.resendIn > 0 ? 'rgba(255,255,255,.5)' : '#FFFFFF', resendCursor: s.resendIn > 0 ? 'default' : 'pointer',
+      resend: () => { if (!s.resendIn) this.startResend(); },
+      goLogin: e => this.go('login', e), goSignup: e => this.go('signup', e), goForgot: e => this.go('forgot', e),
+      submitLogin: e => { e.preventDefault(); const er = {}; if (!this.validEmail(s.email)) er.email = 'Enter a valid email address.'; if (!s.pw) er.pw = 'Enter your password.'; if (Object.keys(er).length) return this.setState({ errors: er });
+        this.wait(() => { if (s.pw.toLowerCase() === 'wrong') this.setState({ errors: { form: 'That email and password don\'t match. Try again or reset your password.' } }); else location.href = /founder/i.test(s.email) ? 'Founder Dashboard.dc.html' : 'Investor Dashboard.dc.html'; }); },
+      submitForgot: e => { e.preventDefault(); if (!this.validEmail(s.email)) return this.setState({ errors: { email: 'Enter a valid email address.' } }); this.wait(() => this.go('forgotSent')); },
+      submitSignup: e => { e.preventDefault(); const er = {}; if (!s.name.trim()) er.name = 'Enter your name.'; if (!s.org.trim()) er.org = founder ? 'Enter your company name.' : 'Enter your fund or firm.'; if (!this.validEmail(s.email)) er.email = 'Enter a valid work email.'; if (!this.rules(s.pw).every(r => r.ok)) er.pw = 'Password doesn\'t meet the rules.'; if (!s.terms) er.terms = true; if (Object.keys(er).length) return this.setState({ errors: er });
+        this.wait(() => { history.replaceState(null, '', '#verify'); this.setState({ mode: 'verify', code: '' }); this.startResend(); }); },
+      submitVerify: e => { e.preventDefault(); if (s.code.length < 6) return this.setState({ errors: { code: true } }); this.wait(() => { location.href = founder ? 'Founder Dashboard.dc.html' : 'Investor Dashboard.dc.html'; }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

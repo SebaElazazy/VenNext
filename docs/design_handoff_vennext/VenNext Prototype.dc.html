@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<template id="__bundler_thumbnail"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#05080F"></rect><rect x="30" y="30" width="40" height="40" fill="#7CB4EF"></rect></svg></template>
+<link rel="stylesheet" href="_ds/lunetra-design-system-3740e02b-5d42-42eb-b696-38dbd9b47e1c/tokens/fonts.css" />
+<style>
+html,body{margin:0;height:100%;background:#05080F;color:#FFFFFF;overflow:hidden}
+*{box-sizing:border-box}
+a{color:#FFFFFF;text-decoration:none}
+a:hover{color:#7CB4EF}
+</style>
+</helmet>
+<div style="display:grid;grid-template-rows:44px minmax(0,1fr);height:100vh">
+  <nav style="display:flex;align-items:center;gap:4px;padding:0 14px;background:#030509;border-bottom:1px solid rgba(255,255,255,.12);font-family:Geist,sans-serif;font-size:13px;overflow-x:auto;white-space:nowrap">
+    <span style="display:flex;align-items:center;gap:8px;font-family:Geist,sans-serif;font-size:15px;font-weight:600;letter-spacing:0;margin-right:14px">VenNext</span>
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="9">
+      <button onClick="{{ t.pick }}" style="height:30px;padding:0 12px;border:0;border-radius:10px;background:{{ t.bg }};color:{{ t.fg }};font:inherit;cursor:pointer;transition:background .2s,color .2s" style-hover="color:#FFFFFF">{{ t.label }}</button>
+    </sc-for>
+  </nav>
+  <div ref="{{ stage }}" style="position:relative;min-height:0">
+    <iframe data-page="Home.dc.html" src="Home.dc.html" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#05080F"></iframe>
+    <iframe data-page="Browse Startups.dc.html" src="Browse Startups.dc.html" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#05080F"></iframe>
+    <iframe data-page="Startup Details.dc.html" src="Startup Details.dc.html" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#05080F"></iframe>
+    <iframe data-page="Investment Offer.dc.html" src="Investment Offer.dc.html" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#05080F"></iframe>
+    <iframe data-page="Deal Room.dc.html" src="Deal Room.dc.html" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#05080F"></iframe>
+    <iframe data-page="Founder Dashboard.dc.html" src="Founder Dashboard.dc.html" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#05080F"></iframe>
+    <iframe data-page="Investor Dashboard.dc.html" src="Investor Dashboard.dc.html" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#05080F"></iframe>
+    <iframe data-page="Admin Console.dc.html" src="Admin Console.dc.html" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#05080F"></iframe>
+    <iframe data-page="Design System.dc.html" src="Design System.dc.html" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#05080F"></iframe>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const PAGES = [['Home.dc.html', 'Home'], ['Log In.dc.html', 'Log in'], ['Browse Startups.dc.html', 'Browse'], ['Startup Details.dc.html', 'Startup'], ['Investment Offer.dc.html', 'Offer'], ['Deal Room.dc.html', 'Deal Room'], ['Founder Dashboard.dc.html', 'Founder'], ['Investor Dashboard.dc.html', 'Investor'], ['Admin Console.dc.html', 'Admin'], ['Design System.dc.html', 'Design system']];
+class Component extends DCLogic {
+  state = { cur: 0 };
+  stage = React.createRef();
+  componentDidMount() { this.apply(); this._t = setInterval(() => this.hook(), 600); }
+  componentDidUpdate() { this.apply(); }
+  componentWillUnmount() { clearInterval(this._t); }
+  frames() { return this.stage.current ? Array.from(this.stage.current.querySelectorAll('iframe')) : []; }
+  apply() {
+    this.frames().forEach((f, i) => { const on = i === this.state.cur; f.style.visibility = on ? 'visible' : 'hidden'; f.style.zIndex = on ? 1 : 0; if (on) f.loading = 'eager'; });
+  }
+  go(name) {
+    const base = decodeURIComponent(String(name).split('/').pop().split('#')[0].split('?')[0]);
+    const i = PAGES.findIndex(p => p[0] === base);
+    if (i >= 0) { this.setState({ cur: i }); const f = this.frames()[i]; try { f.contentWindow.scrollTo(0, 0); } catch (e) {} return true; }
+    return false;
+  }
+  hook() {
+    this.frames().forEach(f => {
+      let d; try { d = f.contentDocument; } catch (e) { return; }
+      if (!d || d.__vnHooked) return;
+      d.__vnHooked = true;
+      d.addEventListener('click', e => {
+        const a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+        const h = a.getAttribute('href');
+        if (h.startsWith('#')) return;
+        if (/\.dc\.html/.test(h) && this.go(h)) { e.preventDefault(); e.stopPropagation(); const hash = h.split('#')[1]; if (hash) { const tf = this.frames()[this.state.cur]; setTimeout(() => { try { const el = tf.contentDocument.getElementById(hash); el && tf.contentWindow.scrollTo(0, el.getBoundingClientRect().top + tf.contentWindow.scrollY); } catch (er) {} }, 100); } }
+      }, true);
+    });
+  }
+  renderVals() {
+    return {
+      stage: this.stage,
+      tabs: PAGES.map(([f, l], i) => ({ label: l, pick: () => this.setState({ cur: i }), bg: i === this.state.cur ? 'rgba(255,255,255,.08)' : 'transparent', fg: i === this.state.cur ? '#FFFFFF' : 'rgba(255,255,255,.64)' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

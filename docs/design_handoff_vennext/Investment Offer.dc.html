@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<template id="__bundler_thumbnail"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#030509"/><rect x="30" y="30" width="40" height="40" fill="#7CB4EF"/></svg></template>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/lunetra-design-system-3740e02b-5d42-42eb-b696-38dbd9b47e1c/tokens/fonts.css" />
+<link rel="stylesheet" href="_ds/lunetra-design-system-3740e02b-5d42-42eb-b696-38dbd9b47e1c/tokens/colors.css" />
+<link rel="stylesheet" href="_ds/lunetra-design-system-3740e02b-5d42-42eb-b696-38dbd9b47e1c/tokens/typography.css" />
+<link rel="stylesheet" href="_ds/lunetra-design-system-3740e02b-5d42-42eb-b696-38dbd9b47e1c/tokens/spacing.css" />
+<link rel="stylesheet" href="_ds/lunetra-design-system-3740e02b-5d42-42eb-b696-38dbd9b47e1c/tokens/effects.css" />
+<link rel="stylesheet" href="_ds/lunetra-design-system-3740e02b-5d42-42eb-b696-38dbd9b47e1c/tokens/base.css" />
+<link rel="stylesheet" href="_ds/lunetra-design-system-3740e02b-5d42-42eb-b696-38dbd9b47e1c/styles.css" />
+<script src="_ds/lunetra-design-system-3740e02b-5d42-42eb-b696-38dbd9b47e1c/_ds_bundle.js"></script>
+<style>
+html,body{margin:0;background:#05080F;color:#fff;font-family:Geist,'Helvetica Neue',sans-serif;-webkit-font-smoothing:antialiased;background-image:radial-gradient(60% 40% at 70% 0%,rgba(74,147,224,.16) 0%,rgba(5,8,15,0) 70%);background-attachment:fixed}
+*{box-sizing:border-box}
+button,input,select,textarea{color:inherit;font-family:inherit}
+input::placeholder,textarea::placeholder{color:rgba(255,255,255,.44)}
+select option{background:#0A1220;color:#fff}
+a{color:#fff;text-decoration:none}
+a:hover{color:#ACD0F6}
+input,textarea,select{font:inherit;color:inherit}
+input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
+:focus-visible{outline:2px solid #7CB4EF;outline-offset:3px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+</style>
+</helmet>
+
+<header style="position:sticky;top:0;z-index:20;background:#05080F;border-bottom:1px solid rgba(255,255,255,.08)">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:24px;padding:0 4vw;height:60px">
+    <div style="display:flex;align-items:center;gap:20px;min-width:0">
+      <a href="Home.dc.html" style="font-size:16px;font-weight:500;letter-spacing:-.01em">VenNext</a>
+      <span style="width:1px;height:18px;background:rgba(255,255,255,.14)"></span>
+      <span style="font-size:14px;color:rgba(255,255,255,.8);white-space:nowrap">New offer <span style="color:rgba(255,255,255,.5)">— {{ stepText }}</span></span>
+    </div>
+    <a href="Startup Details.dc.html" style="font-size:14px;color:rgba(255,255,255,.8)">Cancel</a>
+  </div>
+  <div aria-hidden="true" style="height:2px;background:rgba(255,255,255,.06)"><div style="height:2px;width:{{ progress }};background:#7CB4EF;transition:width .4s cubic-bezier(.22,1,.36,1)"></div></div>
+</header>
+
+<main data-screen-label="Investment Offer" style="padding:0 4vw 120px">
+
+  <sc-if value="{{ isCompose }}" hint-placeholder-val="{{ true }}">
+    <section style="display:grid;grid-template-columns:{{ __g0 }};gap:48px 64px;padding-top:40px;align-items:start;max-width:1240px;margin:0 auto">
+      <div style="min-width:0">
+        <div style="display:flex;align-items:center;gap:14px;padding-bottom:28px">
+          <span style="width:44px;height:44px;flex:none;border-radius:6px;border:1px solid rgba(255,255,255,.14);background:#0A1220;display:grid;place-items:center;font-size:15px">Q</span>
+          <div style="min-width:0">
+            <h1 style="margin:0;font-size:22px;font-weight:400;letter-spacing:-.015em">Offer to Qafla</h1>
+            <div style="margin-top:2px;font-size:13px;color:rgba(255,255,255,.58)">Logistics · Seed · Riyadh — asking $1.2M for up to 15%</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:{{ formCols }};gap:10px 32px;padding:28px 0;border-top:1px solid rgba(255,255,255,.08)">
+          <label for="amt"><span style="display:block;font-size:14px;font-weight:500;color:#FFFFFF">Amount</span><span style="display:block;margin-top:2px;font-size:13px;color:rgba(255,255,255,.58)">In US dollars</span></label>
+          <div>
+            <span style="position:relative;display:block;max-width:320px">
+              <span aria-hidden="true" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:rgba(255,255,255,.5)">$</span>
+              <input id="amt" type="text" inputmode="numeric" value="{{ amountInput }}" onInput="{{ onAmount }}" style="height:48px;padding:0 14px;background:#0A1220;border:1px solid rgba(255,255,255,.14);border-radius:10px;color:#FFFFFF;font-family:Geist,sans-serif;font-size:16px;outline:none;font-variant-numeric:tabular-nums;width:100%;padding-left:28px;border-color:{{ amtBorder }}" style-focus="border-color:rgba(255,255,255,.55)" />
+            </span>
+            <span style="display:block;margin-top:8px;font-size:13px;color:{{ rangeColor }}">{{ rangeNote }}</span>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:{{ formCols }};gap:10px 32px;padding:28px 0;border-top:1px solid rgba(255,255,255,.08)">
+          <span><span style="display:block;font-size:14px;font-weight:500;color:#FFFFFF">Structure</span></span>
+          <div role="radiogroup" aria-label="Structure" style="display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.12);border-radius:10px;overflow:hidden">
+            <sc-for list="{{ types }}" as="t" hint-placeholder-count="4">
+              <button role="radio" aria-checked="{{ t.on }}" onClick="{{ t.pick }}" style="display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border:0;border-top:{{ t.sep }};background:{{ t.bg }};color:#FFFFFF;font-family:Geist,sans-serif;text-align:left;cursor:pointer;transition:background .2s" style-hover="background:rgba(255,255,255,.04)">
+                <span style="width:16px;height:16px;margin-top:2px;flex:none;border-radius:50%;border:1px solid {{ t.ring }};display:grid;place-items:center"><span style="width:8px;height:8px;border-radius:50%;background:#FFFFFF;opacity:{{ t.dot }}"></span></span>
+                <span><span style="display:block;font-size:15px">{{ t.label }}</span><span style="display:block;margin-top:2px;font-size:13px;color:rgba(255,255,255,.58)">{{ t.hint }}</span></span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:{{ formCols }};gap:10px 32px;padding:28px 0;border-top:1px solid rgba(255,255,255,.08)">
+          <span><span style="display:block;font-size:14px;font-weight:500;color:#FFFFFF">Terms</span></span>
+          <div style="display:flex;flex-wrap:wrap;gap:16px 20px">
+            <label style="display:block;width:160px"><span style="display:block;margin-bottom:6px;font-size:13px;color:rgba(255,255,255,.72)">{{ pctLabel }}</span>
+              <span style="position:relative;display:block"><input type="number" value="{{ pct }}" onInput="{{ onPct }}" step="0.5" min="0" max="100" style="height:48px;padding:0 14px;background:#0A1220;border:1px solid rgba(255,255,255,.14);border-radius:10px;color:#FFFFFF;font-family:Geist,sans-serif;font-size:16px;outline:none;font-variant-numeric:tabular-nums;width:100%;padding-right:34px" style-focus="border-color:rgba(255,255,255,.55)" /><span aria-hidden="true" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);color:rgba(255,255,255,.5)">%</span></span>
+            </label>
+            <label style="display:block;width:160px"><span style="display:block;margin-bottom:6px;font-size:13px;color:rgba(255,255,255,.72)">{{ durLabel }}</span>
+              <span style="position:relative;display:block"><input type="number" value="{{ dur }}" onInput="{{ onDur }}" min="0" style="height:48px;padding:0 14px;background:#0A1220;border:1px solid rgba(255,255,255,.14);border-radius:10px;color:#FFFFFF;font-family:Geist,sans-serif;font-size:16px;outline:none;font-variant-numeric:tabular-nums;width:100%;padding-right:40px" style-focus="border-color:rgba(255,255,255,.55)" /><span aria-hidden="true" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);color:rgba(255,255,255,.5);font-size:14px">mo</span></span>
+            </label>
+            <label style="display:block;width:180px"><span style="display:block;margin-bottom:6px;font-size:13px;color:rgba(255,255,255,.72)">Offer valid until</span>
+              <input type="date" value="{{ exp }}" onInput="{{ onExp }}" style="height:48px;padding:0 14px;background:#0A1220;border:1px solid rgba(255,255,255,.14);border-radius:10px;color:#FFFFFF;font-family:Geist,sans-serif;font-size:16px;outline:none;font-variant-numeric:tabular-nums;width:100%;color-scheme:dark" style-focus="border-color:rgba(255,255,255,.55)" />
+            </label>
+            <span style="flex-basis:100%;font-size:13px;color:rgba(255,255,255,.58)">{{ impliedNote }}</span>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:{{ formCols }};gap:10px 32px;padding:28px 0;border-top:1px solid rgba(255,255,255,.08)">
+          <span><span style="display:block;font-size:14px;font-weight:500;color:#FFFFFF">Conditions</span><span style="display:block;margin-top:2px;font-size:13px;color:rgba(255,255,255,.58)">Optional</span></span>
+          <div style="display:flex;flex-direction:column;gap:2px">
+            <sc-for list="{{ conds }}" as="c" hint-placeholder-count="4">
+              <button role="checkbox" aria-checked="{{ c.on }}" onClick="{{ c.toggle }}" style="display:flex;align-items:center;gap:12px;min-height:40px;padding:0;border:0;background:none;font-family:Geist,sans-serif;font-size:15px;text-align:left;cursor:pointer;color:#FFFFFF">
+                <span style="width:16px;height:16px;flex:none;border-radius:4px;border:1px solid {{ c.border }};background:{{ c.bg }};display:grid;place-items:center"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#05080F" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:{{ c.tick }}"><path d="M20 6 9 17l-5-5"></path></svg></span>{{ c.label }}
+              </button>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:{{ formCols }};gap:10px 32px;padding:28px 0;border-top:1px solid rgba(255,255,255,.08)">
+          <span><span style="display:block;font-size:14px;font-weight:500;color:#FFFFFF">What you bring</span><span style="display:block;margin-top:2px;font-size:13px;color:rgba(255,255,255,.58)">Shown to the founder with your offer</span></span>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:2px 20px">
+            <sc-for list="{{ vals }}" as="v" hint-placeholder-count="7">
+              <button role="checkbox" aria-checked="{{ v.on }}" onClick="{{ v.toggle }}" style="display:flex;align-items:center;gap:12px;min-height:40px;padding:0;border:0;background:none;font-family:Geist,sans-serif;font-size:15px;text-align:left;cursor:pointer;color:#FFFFFF">
+                <span style="width:16px;height:16px;flex:none;border-radius:4px;border:1px solid {{ v.border }};background:{{ v.bg }};display:grid;place-items:center"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#05080F" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:{{ v.tick }}"><path d="M20 6 9 17l-5-5"></path></svg></span>{{ v.label }}
+              </button>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:{{ formCols }};gap:10px 32px;padding:28px 0;border-top:1px solid rgba(255,255,255,.08)">
+          <label for="msg"><span style="display:block;font-size:14px;font-weight:500;color:#FFFFFF">Note to Omar</span><span style="display:block;margin-top:2px;font-size:13px;color:rgba(255,255,255,.58)">Founder, Qafla</span></label>
+          <textarea id="msg" rows="4" onInput="{{ onMsg }}" style="display:block;width:100%;padding:12px 14px;background:#0A1220;border:1px solid rgba(255,255,255,.14);border-radius:10px;color:#FFFFFF;font-family:Geist,sans-serif;font-size:15px;line-height:1.55;outline:none;resize:vertical" style-focus="border-color:rgba(255,255,255,.55)">{{ msg }}</textarea>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;align-items:center;gap:16px;padding:24px 0;border-top:1px solid rgba(255,255,255,.08)">
+          <a href="Startup Details.dc.html" style="font-size:14px;color:rgba(255,255,255,.8)">Cancel</a>
+          <button onClick="{{ toReview }}" style="height:44px;padding:0 22px;background:#FFFFFF;color:#05080F;border:0;border-radius:10px;font-family:Geist,sans-serif;font-size:15px;cursor:pointer" style-hover="background:#D8E9FB">Continue to review</button>
+        </div>
+      </div>
+
+      <aside aria-label="Draft term sheet" style="position:{{ __asidePos }};top:88px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:#070C16">
+        <div style="padding:16px 20px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-between;align-items:baseline;gap:12px">
+          <span style="font-size:14px;font-weight:500">Term sheet</span><span style="font-size:12px;color:rgba(255,255,255,.5)">Draft · not sent</span>
+        </div>
+        <dl style="margin:0;padding:6px 20px 14px;font-size:14px">
+          <div style="display:flex;justify-content:space-between;gap:16px;padding:9px 0"><dt style="color:rgba(255,255,255,.58)">From</dt><dd style="margin:0;text-align:right">Meridian Gulf Partners</dd></div>
+          <div style="display:flex;justify-content:space-between;gap:16px;padding:9px 0"><dt style="color:rgba(255,255,255,.58)">To</dt><dd style="margin:0">Qafla</dd></div>
+          <div style="display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px dashed rgba(255,255,255,.12);margin-top:6px"><dt style="color:rgba(255,255,255,.58)">Amount</dt><dd style="margin:0;font-variant-numeric:tabular-nums">{{ amountF }}</dd></div>
+          <div style="display:flex;justify-content:space-between;gap:16px;padding:9px 0"><dt style="color:rgba(255,255,255,.58)">Structure</dt><dd style="margin:0">{{ typeLabel }}</dd></div>
+          <div style="display:flex;justify-content:space-between;gap:16px;padding:9px 0"><dt style="color:rgba(255,255,255,.58)">{{ pctShort }}</dt><dd style="margin:0;font-variant-numeric:tabular-nums">{{ pctF }}</dd></div>
+          <div style="display:flex;justify-content:space-between;gap:16px;padding:9px 0"><dt style="color:rgba(255,255,255,.58)">{{ k2 }}</dt><dd style="margin:0;font-variant-numeric:tabular-nums">{{ v2 }}</dd></div>
+          <div style="display:flex;justify-content:space-between;gap:16px;padding:9px 0"><dt style="color:rgba(255,255,255,.58)">{{ k3 }}</dt><dd style="margin:0;font-variant-numeric:tabular-nums">{{ v3 }}</dd></div>
+          <div style="display:flex;justify-content:space-between;gap:16px;padding:9px 0"><dt style="color:rgba(255,255,255,.58)">Valid until</dt><dd style="margin:0">{{ expF }}</dd></div>
+          <div style="padding:9px 0;border-top:1px dashed rgba(255,255,255,.12);margin-top:6px"><dt style="color:rgba(255,255,255,.58);margin-bottom:6px">Conditions</dt><dd style="margin:0;line-height:1.7"><sc-for list="{{ condOn }}" as="c" hint-placeholder-count="2"><div>{{ c }}</div></sc-for></dd></div>
+        </dl>
+        <p style="margin:0;padding:12px 20px;border-top:1px solid rgba(255,255,255,.08);font-size:12px;line-height:1.5;color:rgba(255,255,255,.5)">Non-binding until both parties sign outside VenNext.</p>
+      </aside>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ isReview }}" hint-placeholder-val="{{ false }}">
+    <section style="max-width:760px;margin:0 auto;padding-top:56px;display:flex;flex-direction:column;gap:28px">
+      <div>
+        <h1 style="margin:0 0 8px;font-size:22px;font-weight:400;letter-spacing:-.015em">Review your offer</h1>
+        <p style="margin:0;font-size:15px;color:rgba(255,255,255,.64)">You're offering <span style="color:#FFFFFF">{{ amountF }}</span> for <span style="color:#FFFFFF">{{ pctF }}</span> of Qafla.</p>
+      </div>
+      <div style="padding:8px 24px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:#070C16">
+        <dl style="margin:0">
+          <div style="display:flex;justify-content:space-between;gap:16px;padding:14px 0"><dt style="font-size:13px;color:rgba(255,255,255,.58)">Type</dt><dd style="margin:0;font-size:15px">{{ typeLabel }}</dd></div>
+          <div style="display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid rgba(255,255,255,.08)"><dt style="font-size:13px;color:rgba(255,255,255,.58)">{{ k2 }}</dt><dd style="margin:0;font-size:15px">{{ v2 }}</dd></div>
+          <div style="display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid rgba(255,255,255,.08)"><dt style="font-size:13px;color:rgba(255,255,255,.58)">{{ k3 }}</dt><dd style="margin:0;font-size:15px">{{ v3 }}</dd></div>
+          <div style="display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid rgba(255,255,255,.08)"><dt style="font-size:13px;color:rgba(255,255,255,.58)">Expires</dt><dd style="margin:0;font-size:15px">{{ expF }}</dd></div>
+          <div style="display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid rgba(255,255,255,.08)"><dt style="font-size:13px;color:rgba(255,255,255,.58)">Conditions</dt><dd style="margin:0;font-size:15px;text-align:right;line-height:1.6"><sc-for list="{{ condOn }}" as="c" hint-placeholder-count="2"><div>{{ c }}</div></sc-for></dd></div>
+          <div style="display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid rgba(255,255,255,.08)"><dt style="font-size:13px;color:rgba(255,255,255,.58)">You bring</dt><dd style="margin:0;font-size:15px;text-align:right">{{ valsF }}</dd></div>
+        </dl>
+      </div>
+      <div>
+        <div style="font-size:13px;color:rgba(255,255,255,.58);margin-bottom:8px">Your message</div>
+        <p style="margin:0;font-size:15px;line-height:1.6;color:rgba(255,255,255,.8)">{{ msg }}</p>
+      </div>
+      <p style="margin:0;font-size:13px;line-height:1.6;color:rgba(255,255,255,.58)">This is a non-binding proposal. No money moves through VenNext.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:12px">
+        <button onClick="{{ toSent }}" style="height:48px;padding:0 24px;display:inline-flex;align-items:center;gap:10px;background:#FFFFFF;color:#05080F;border:0;border-radius:10px;font-family:Geist,sans-serif;font-size:15px;cursor:pointer;transition:background .24s" style-hover="background:#D8E9FB">Send offer to Qafla</button>
+        <button onClick="{{ toCompose }}" style="height:48px;padding:0 22px;display:inline-flex;align-items:center;gap:10px;background:transparent;color:#FFFFFF;border:1px solid rgba(255,255,255,.2);border-radius:10px;font-family:Geist,sans-serif;font-size:15px;cursor:pointer;transition:background .24s" style-hover="background:rgba(255,255,255,.06)">Edit terms</button>
+      </div>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ isSent }}" hint-placeholder-val="{{ false }}">
+    <section style="max-width:760px;margin:0 auto;padding-top:56px;display:flex;flex-direction:column;gap:24px">
+      <div>
+        <h1 style="margin:0 0 10px;font-size:22px;font-weight:400;letter-spacing:-.015em">Offer sent to Qafla</h1>
+        <p style="margin:0;font-size:15px;line-height:1.6;color:rgba(255,255,255,.8);max-width:520px">Omar Al-Rashid has been notified. You'll hear back here and by email. The offer expires on {{ expF }}.</p>
+      </div>
+      <div style="padding:8px 24px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:#070C16">
+        <div style="display:flex;justify-content:space-between;gap:16px;padding:14px 0"><span style="font-size:13px;color:rgba(255,255,255,.58)">Offer</span><span style="font-size:15px">OF-2291</span></div>
+        <div style="display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid rgba(255,255,255,.08)"><span style="font-size:13px;color:rgba(255,255,255,.58)">Amount</span><span style="font-size:15px">{{ amountF }} · {{ pctF }}</span></div>
+        <div style="display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid rgba(255,255,255,.08)"><span style="font-size:13px;color:rgba(255,255,255,.58)">Status</span><span style="font-size:15px">Waiting for Qafla</span></div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px">
+        <a href="Investor Dashboard.dc.html" style="height:48px;padding:0 24px;display:inline-flex;align-items:center;background:#FFFFFF;color:#05080F;border-radius:10px;font-size:15px" style-hover="background:#D8E9FB;color:#05080F">Track in My offers</a>
+        <button onClick="{{ toCounter }}" style="height:48px;padding:0 22px;display:inline-flex;align-items:center;gap:10px;background:transparent;color:#FFFFFF;border:1px solid rgba(255,255,255,.2);border-radius:10px;font-family:Geist,sans-serif;font-size:15px;cursor:pointer;transition:background .24s" style-hover="background:rgba(255,255,255,.06)">Preview Qafla's response</button>
+      </div>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ isCounter }}" hint-placeholder-val="{{ false }}">
+    <section style="padding-top:48px;display:grid;grid-template-columns:{{ __h0 }};gap:40px 5vw;align-items:start">
+      <div style="display:flex;flex-direction:column;gap:28px;min-width:0">
+        <div>
+          <div style="font-size:13px;color:rgba(255,255,255,.58)">Received 4 Oct, 11:02</div>
+          <h1 style="margin:8px 0 0;font-size:22px;font-weight:400;letter-spacing:-.015em">Qafla sent a counter-offer</h1>
+        </div>
+        <div style="padding:0 24px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:#070C16">
+          <div style="display:grid;grid-template-columns:{{ __h1 }};gap:16px;padding:14px 0;font-size:13px;color:rgba(255,255,255,.58);border-bottom:1px solid rgba(255,255,255,.08)"><span>Term</span><span>Your offer</span><span>Their counter</span></div>
+          <sc-for list="{{ diff }}" as="d" hint-placeholder-count="5">
+            <div style="display:grid;grid-template-columns:{{ __h1 }};gap:16px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.06);align-items:baseline;font-size:15px">
+              <span style="color:rgba(255,255,255,.8)">{{ d.k }}</span>
+              <span style="color:{{ d.oldColor }};text-decoration:{{ d.strike }}">{{ d.a }}</span>
+              <span style="color:{{ d.newColor }}">{{ d.b }}<span style="display:block;margin-top:2px;font-size:12px;color:rgba(255,255,255,.58)">{{ d.c }}</span></span>
+            </div>
+          </sc-for>
+        </div>
+        <figure style="margin:0;padding-left:16px;border-left:2px solid rgba(255,255,255,.16)">
+          <blockquote style="margin:0;font-size:15px;line-height:1.6;color:rgba(255,255,255,.8)">"We'd like to hold the round at $1.2M but at 10%, reflecting September revenue of $84K. Happy to grant the board observer seat."</blockquote>
+          <figcaption style="margin-top:8px;font-size:13px;color:rgba(255,255,255,.58)">Omar Al-Rashid, Qafla</figcaption>
+        </figure>
+      </div>
+      <aside style="position:{{ __asidePos }};top:96px;padding:24px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:#070C16;display:flex;flex-direction:column;gap:10px">
+        <h2 style="margin:0;font-size:15px;font-weight:400">Your response</h2>
+        <p style="margin:0 0 8px;font-size:13px;color:rgba(255,255,255,.58)">Respond by 17 Oct.</p>
+        <a href="Deal Room.dc.html" style="height:48px;padding:0 22px;display:flex;align-items:center;justify-content:center;background:#FFFFFF;color:#05080F;border-radius:10px;font-size:15px" style-hover="background:#D8E9FB;color:#05080F">Accept counter-offer</a>
+        <button onClick="{{ toCompose }}" style="height:48px;padding:0 22px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#FFFFFF;border-radius:10px;font-family:Geist,sans-serif;font-size:15px;cursor:pointer" style-hover="background:rgba(255,255,255,.06)">Send a new counter</button>
+        <a href="Deal Room.dc.html" style="height:44px;display:flex;align-items:center;justify-content:center;font-size:14px;color:rgba(255,255,255,.8)">Discuss in Deal Room</a>
+        <button style="height:40px;margin-top:4px;padding:0;border:0;border-top:1px solid rgba(255,255,255,.08);background:none;color:#F07A7A;font-family:Geist,sans-serif;font-size:14px;cursor:pointer">Withdraw offer</button>
+      </aside>
+    </section>
+  </sc-if>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;startStage&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;compose&quot;,&quot;review&quot;,&quot;sent&quot;,&quot;counter&quot;],&quot;default&quot;:&quot;compose&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;State&quot;}}">
+const TYPES = ['Equity', 'Revenue share', 'Buyout', 'Temporary partnership'];
+const COND = ['Board observer seat', 'Pro-rata rights in the next round', 'Quarterly information rights', 'Use of funds as stated in profile'];
+const VALS = ['Mentorship', 'Industry knowledge', 'Business connections', 'Customer access', 'Supplier access', 'Management experience', 'Technical expertise'];
+const usd = v => '$' + Math.round(v).toLocaleString('en-US');
+const short = v => v >= 1e6 ? '$' + (v / 1e6).toFixed(2).replace(/\.?0+$/, '') + 'M' : '$' + Math.round(v / 1e3) + 'K';
+class Component extends DCLogic {
+  componentDidMount() { this.__rs = () => this.setState({ __w: innerWidth }); window.addEventListener('resize', this.__rs); this.__rs(); }
+  componentWillUnmount() { window.removeEventListener('resize', this.__rs); }
+  __resp() { const n = ((this.state && this.state.__w) || 1440) < 900, M = {"__h0":["minmax(0,1fr) 340px","minmax(0,1fr)"],"__h1":["minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr)","minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)"],"__g0":["minmax(0,1fr) 340px","minmax(0,1fr)"],"__g1":["repeat(4,1fr)","repeat(2,minmax(0,1fr))"],"__g2":["1fr 1fr","minmax(0,1fr)"],"__g3":["1fr 1fr","minmax(0,1fr)"],"__g4":["repeat(4,1fr)","repeat(2,minmax(0,1fr))"],"__g5":["1fr 1fr","minmax(0,1fr)"],"__g6":["repeat(4,1fr)","repeat(2,minmax(0,1fr))"]}, o = { __asidePos: n ? 'relative' : 'sticky', __asideH: n ? 'auto' : '100vh', __navDir: n ? 'row' : 'column', __navOv: n ? 'auto' : 'visible' }; for (const key in M) o[key] = n ? M[key][1] : M[key][0]; return o; }
+
+  state = { stage: null, amount: 1200000, type: 'Equity', pct: 12, dur: 36, cond: [true, true, true, false], vals: { 'Industry knowledge': true, 'Customer access': true, 'Business connections': true }, msg: 'We back logistics operators across the Gulf and can open doors with three of the largest GCC distributors. We\'d like to lead this round.', exp: '2026-10-17' };
+  renderVals() {
+    const s = this.state;
+    const stage = s.stage || this.props.startStage || 'compose';
+    const go = st => () => { this.setState({ stage: st }); window.scrollTo(0, 0); };
+    const amt = Math.max(0, +s.amount || 0), pct = Math.max(0, +s.pct || 0);
+    const eq = s.type === 'Equity' || s.type === 'Buyout';
+    const post = pct > 0 ? amt / (pct / 100) : 0;
+    const inRange = amt >= 250000 && amt <= 1500000;
+    const d = new Date(s.exp + 'T00:00:00');
+    const expF = isNaN(d) ? '—' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    const order = ['compose', 'review', 'sent'];
+    const idx = stage === 'counter' ? 3 : order.indexOf(stage);
+    let k2, v2, k3, v3;
+    if (s.type === 'Equity') { k2 = 'Post-money valuation'; v2 = short(post); k3 = 'Pre-money valuation'; v3 = short(post - amt); }
+    else if (s.type === 'Buyout') { k2 = 'Implied value'; v2 = short(post); k3 = 'Stake acquired'; v3 = pct + '%'; }
+    else if (s.type === 'Revenue share') { k2 = 'Duration'; v2 = s.dur + ' months'; k3 = 'Return cap'; v3 = '1.8×'; }
+    else { k2 = 'Duration'; v2 = s.dur + ' months'; k3 = 'Profit share'; v3 = pct + '%'; }
+    return { ...this.__resp(),
+      isCompose: stage === 'compose', isReview: stage === 'review', isSent: stage === 'sent', isCounter: stage === 'counter',
+      toCompose: go('compose'), toReview: go('review'), toSent: go('sent'), toCounter: go('counter'),
+      stepText: ['Step 1 of 3 · Terms', 'Step 2 of 3 · Review', 'Step 3 of 3 · Sent', 'Counter-offer'][idx], progress: ['33%', '66%', '100%', '100%'][idx],
+      formCols: (((w => w < 700 || (w >= 900 && w < 1200))((this.state && this.state.__w) || 1440))) ? 'minmax(0,1fr)' : '180px minmax(0,1fr)',
+      impliedNote: s.type === 'Equity' && pct > 0 ? 'Implies ' + short(post) + ' post-money. Qafla\'s last round was priced at $8M.' : s.type === 'Revenue share' ? 'Repayment stops once the cap is reached.' : s.type === 'Buyout' && pct > 0 ? 'Implies a ' + short(post) + ' company value.' : 'Profit share is paid quarterly for the term.',
+      steps: ['Terms', 'Review', 'Sent', 'Response'].map((l, i) => ({ label: l, current: i === idx ? 'step' : undefined, mark: i < idx ? '✓' : String(i + 1), color: i === idx ? '#FFFFFF' : i < idx ? 'rgba(255,255,255,.8)' : 'rgba(255,255,255,.58)', dotBg: i === idx ? '#FFFFFF' : i < idx ? 'rgba(74,147,224,.22)' : 'transparent', dotFg: i === idx ? '#05080F' : '#FFFFFF', dotBorder: i === idx ? '#FFFFFF' : i < idx ? '#7CB4EF' : 'rgba(255,255,255,.2)', sepDisp: i < 3 ? 'block' : 'none' })),
+      amount: s.amount, amountInput: amt ? amt.toLocaleString('en-US') : '', onAmount: e => this.setState({ amount: e.target.value.replace(/[^0-9]/g, '') }), amtBorder: inRange ? 'rgba(255,255,255,.14)' : '#F07A7A',
+      pct: s.pct, onPct: e => this.setState({ pct: e.target.value }),
+      dur: s.dur, onDur: e => this.setState({ dur: e.target.value }),
+      msg: s.msg, onMsg: e => this.setState({ msg: e.target.value }),
+      exp: s.exp, onExp: e => this.setState({ exp: e.target.value }), expF,
+      rangeNote: inRange ? 'Qafla accepts tickets from $250K to $1.5M.' : 'Outside the $250K – $1.5M Qafla asked for. You can still send it.', rangeColor: inRange ? 'rgba(255,255,255,.58)' : '#F07A7A',
+      typeHint: { Equity: 'Cash for a share of the company.', 'Revenue share': 'Repaid from monthly revenue up to a cap.', Buyout: 'Acquire part or all of the company.', 'Temporary partnership': 'Fixed-term deal with a share of profit.' }[s.type],
+      condCount: (s.cond.filter(Boolean).length || 'None') + '',
+      rangeLo: '12.5%', rangeW: '62.5%', amtPos: Math.min(100, amt / 2e6 * 100).toFixed(1) + '%',
+      types: TYPES.map((t, i) => ({ label: t, on: s.type === t, pick: () => this.setState({ type: t }), bg: s.type === t ? 'rgba(255,255,255,.05)' : 'transparent', ring: s.type === t ? '#FFFFFF' : 'rgba(255,255,255,.32)', dot: s.type === t ? '1' : '0', sep: i ? '1px solid rgba(255,255,255,.08)' : '0', hint: { Equity: 'Cash for a share of the company.', 'Revenue share': 'Repaid from monthly revenue, up to a cap.', Buyout: 'Acquire part or all of the company.', 'Temporary partnership': 'Fixed term, paid from profit.' }[t] })),
+      pctLabel: eq ? (s.type === 'Buyout' ? 'Stake acquired' : 'Equity') : (s.type === 'Revenue share' ? 'Share of monthly revenue' : 'Profit share'),
+      pctShort: eq ? (s.type === 'Buyout' ? 'Stake' : 'Equity') : 'Share',
+      durLabel: eq ? 'Lock-up period' : 'Duration',
+      conds: COND.map((c, i) => ({ label: c, on: !!s.cond[i], bg: s.cond[i] ? '#FFFFFF' : 'transparent', border: s.cond[i] ? '#FFFFFF' : 'rgba(255,255,255,.32)', tick: s.cond[i] ? '1' : '0', toggle: () => this.setState(p => { const n = p.cond.slice(); n[i] = !n[i]; return { cond: n }; }) })),
+      condOn: COND.filter((_, i) => s.cond[i]),
+      vals: VALS.map(v => ({ label: v, on: !!s.vals[v], bg: s.vals[v] ? '#FFFFFF' : 'transparent', border: s.vals[v] ? '#FFFFFF' : 'rgba(255,255,255,.32)', tick: s.vals[v] ? '1' : '0', toggle: () => this.setState(p => ({ vals: Object.assign({}, p.vals, { [v]: !p.vals[v] }) })) })),
+      valsF: VALS.filter(v => s.vals[v]).join(', ') || '—',
+      amountF: usd(amt), pctF: pct.toFixed(1) + '%', typeLabel: s.type, k2, v2, k3, v3,
+      diff: [
+        { k: 'Investment amount', a: '$1,200,000', b: '$1,200,000', c: 'No change' },
+        { k: 'Equity', a: '12.0%', b: '10.0%', c: '−2 points' },
+        { k: 'Post-money valuation', a: '$10.0M', b: '$12.0M', c: '+20%' },
+        { k: 'Board observer seat', a: 'Requested', b: 'Granted', c: 'Agreed' },
+        { k: 'Pro-rata rights', a: 'Requested', b: 'Up to Series A', c: 'Limited' }
+      ].map(r => Object.assign(r, { strike: (r.c === 'No change' || r.c === 'Agreed') ? 'none' : 'line-through', oldColor: (r.c === 'No change' || r.c === 'Agreed') ? '#FFFFFF' : 'rgba(255,255,255,.58)', newColor: (r.c === 'No change' || r.c === 'Agreed') ? '#FFFFFF' : '#7CB4EF' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

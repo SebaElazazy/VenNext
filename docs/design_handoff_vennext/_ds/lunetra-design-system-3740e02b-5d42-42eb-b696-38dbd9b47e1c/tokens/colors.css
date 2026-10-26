@@ -1,0 +1,48 @@
+:root{
+/* Ink — near-black navy grounds */
+--ink-950:#030509;--ink-900:#05080f;--ink-850:#070c16;--ink-800:#0a1220;--ink-700:#0f1b2e;--ink-600:#16263f;
+/* Lunetra blue — from deep cobalt to glow */
+--blue-900:#0b2240;--blue-800:#123663;--blue-700:#1a4f8c;--blue-600:#2463ab;--blue-500:#2f78c4;--blue-400:#4a93e0;--blue-300:#7cb4ef;--blue-200:#acd0f6;--blue-100:#d8e9fb;
+/* Signal accent — the chart line */
+--lime-400:#d6df73;--lime-300:#e4ea9c;
+/* Semantic */
+--green-400:#5fd3a0;--amber-400:#f0b45a;--red-400:#f07a7a;
+/* White alpha scale — text + glass on dark */
+--white:#ffffff;
+--white-a90:rgba(255,255,255,.92);--white-a64:rgba(255,255,255,.64);--white-a44:rgba(255,255,255,.44);--white-a28:rgba(255,255,255,.28);--white-a16:rgba(255,255,255,.16);--white-a10:rgba(255,255,255,.10);--white-a06:rgba(255,255,255,.06);--white-a03:rgba(255,255,255,.03);
+
+/* Semantic aliases */
+--bg-page:var(--ink-900);
+--bg-deep:var(--ink-950);
+--bg-raised:var(--ink-800);
+--bg-frame:var(--blue-600);
+--surface-glass:linear-gradient(180deg,rgba(255,255,255,.10) 0%,rgba(255,255,255,.04) 100%);/* @kind color */
+--surface-glass-flat:var(--white-a06);
+--surface-glass-strong:rgba(255,255,255,.12);
+--surface-pill:rgba(28,34,44,.72);
+--surface-input:var(--white-a03);
+
+--text-primary:var(--white);
+--text-secondary:var(--white-a64);
+--text-muted:var(--white-a44);
+--text-dim:var(--white-a28);
+--text-accent:var(--blue-300);
+--text-on-light:var(--ink-900);
+
+--border-hairline:var(--white-a10);
+--border-glass:var(--white-a16);
+--border-strong:var(--white-a28);
+--border-focus:var(--blue-400);
+--grid-line:rgba(255,255,255,.09);
+
+--accent:var(--blue-400);
+--accent-strong:var(--blue-500);
+--accent-glow:var(--blue-300);
+--signal:var(--lime-400);
+--success:var(--green-400);--warning:var(--amber-400);--danger:var(--red-400);
+
+/* Signature backdrops */
+--glow-radial:radial-gradient(60% 70% at 50% 40%,rgba(74,147,224,.38) 0%,rgba(36,99,171,.14) 45%,rgba(5,8,15,0) 75%);/* @kind color */
+--glow-spot:radial-gradient(50% 50% at 50% 50%,rgba(124,180,239,.55) 0%,rgba(47,120,196,.18) 50%,rgba(5,8,15,0) 100%);/* @kind color */
+--bg-statement:radial-gradient(90% 80% at 70% 0%,#4a8fd6 0%,#24589a 35%,#0f2a4d 70%,#081526 100%);/* @kind color */
+}

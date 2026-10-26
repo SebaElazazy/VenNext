@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/lunetra-design-system-3740e02b-5d42-42eb-b696-38dbd9b47e1c/tokens/fonts.css" />
+<link rel="stylesheet" href="_ds/lunetra-design-system-3740e02b-5d42-42eb-b696-38dbd9b47e1c/tokens/colors.css" />
+<link rel="stylesheet" href="_ds/lunetra-design-system-3740e02b-5d42-42eb-b696-38dbd9b47e1c/tokens/typography.css" />
+<link rel="stylesheet" href="_ds/lunetra-design-system-3740e02b-5d42-42eb-b696-38dbd9b47e1c/tokens/spacing.css" />
+<link rel="stylesheet" href="_ds/lunetra-design-system-3740e02b-5d42-42eb-b696-38dbd9b47e1c/tokens/effects.css" />
+<link rel="stylesheet" href="_ds/lunetra-design-system-3740e02b-5d42-42eb-b696-38dbd9b47e1c/tokens/base.css" />
+<link rel="stylesheet" href="_ds/lunetra-design-system-3740e02b-5d42-42eb-b696-38dbd9b47e1c/styles.css" />
+<script src="_ds/lunetra-design-system-3740e02b-5d42-42eb-b696-38dbd9b47e1c/_ds_bundle.js"></script>
+<style>
+html,body{margin:0;background:#05080F;color:#fff;font-family:Geist,'Helvetica Neue',sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#fff;text-decoration:none}
+a:hover{color:#ACD0F6}
+::selection{background:#2F78C4;color:#fff}
+:focus-visible{outline:2px solid #7CB4EF;outline-offset:3px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+</style>
+</helmet>
+
+<div style="position:fixed;inset:0;z-index:0;background:radial-gradient(55% 60% at 62% 45%,rgba(74,147,224,.12) 0%,rgba(36,99,171,.04) 45%,rgba(5,8,15,0) 75%)"></div>
+<sc-if value="{{ isNetwork }}" hint-placeholder-val="{{ true }}">
+  <x-import component-from-global-scope="vn-universe" from="./universe.js" track="#narrative" variant="globe" calm="{{ calm }}" style="position:fixed;inset:0;z-index:0" hint-size="100%,100%"></x-import>
+</sc-if>
+<sc-if value="{{ isCorridor }}" hint-placeholder-val="{{ false }}">
+  <x-import component-from-global-scope="vn-universe" from="./universe.js" track="#narrative" variant="atlas" calm="{{ calm }}" style="position:fixed;inset:0;z-index:0" hint-size="100%,100%"></x-import>
+</sc-if>
+
+<header style="position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:center;padding:{{ navPad }};transition:padding .6s cubic-bezier(.22,1,.36,1)">
+  <div style="width:100%;max-width:1440px;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:10px 10px 10px 24px;border-radius:12px;background:{{ navBg }};border:1px solid {{ navLine }};backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);transition:background .6s,border-color .6s">
+    <a href="Home.dc.html" style="display:flex;align-items:center;gap:10px;font-size:17px;letter-spacing:-.02em">
+      VenNext
+    </a>
+    <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}">
+    <nav aria-label="Main" style="display:flex;align-items:center;gap:32px;font-size:14px">
+      <a href="Home.dc.html" aria-current="page" style="color:#fff;border-bottom:1px solid #fff;padding-bottom:4px">Home</a>
+      <a href="#narrative" style="color:rgba(255,255,255,.64)">How it works</a>
+      <a href="Browse Startups.dc.html" style="color:rgba(255,255,255,.64)">Browse startups</a>
+      <a href="#trust" style="color:rgba(255,255,255,.64)">Verification</a>
+    </nav>
+    </sc-if>
+    <div style="display:flex;align-items:center;gap:18px;font-size:14px">
+      <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}"><a href="Log In.dc.html#login" style="color:rgba(255,255,255,.64)">Log in</a></sc-if>
+      <a href="Log In.dc.html#signup"><span style="height:36px;padding:0 16px;display:inline-flex;align-items:center;gap:10px;border-radius:10px;background:#FFFFFF;color:#05080F;font-size:14px;font-weight:500;transition:background .2s" style-hover="background:#D8E9FB">Get started<span aria-hidden="true">›</span></span></a>
+      <sc-if value="{{ narrow }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ toggleMenu }}" aria-expanded="{{ menuOpen }}" aria-label="Menu" style="height:44px;padding:0 18px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(28,34,44,.72);color:#fff;font:400 14px Geist,sans-serif;cursor:pointer">{{ menuLabel }}</button>
+      </sc-if>
+    </div>
+  </div>
+  <sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+    <nav aria-label="Main" style="position:absolute;top:100%;left:5vw;right:5vw;margin-top:8px;padding:8px;border-radius:16px;background:rgba(10,18,32,.96);border:1px solid rgba(255,255,255,.16);display:flex;flex-direction:column;font-size:17px">
+      <a href="Home.dc.html" onClick="{{ closeMenu }}" style="padding:14px 16px;color:#fff">Home</a>
+      <a href="#narrative" onClick="{{ closeMenu }}" style="padding:14px 16px;color:rgba(255,255,255,.8)">How it works</a>
+      <a href="Browse Startups.dc.html" style="padding:14px 16px;color:rgba(255,255,255,.8)">Browse startups</a>
+      <a href="#trust" onClick="{{ closeMenu }}" style="padding:14px 16px;color:rgba(255,255,255,.8)">Verification</a>
+      <a href="Log In.dc.html#login" style="padding:14px 16px;color:rgba(255,255,255,.8);border-top:1px solid rgba(255,255,255,.1)">Log in</a>
+      <a href="Log In.dc.html#signup" style="padding:14px 16px;color:#FFFFFF">Create account</a>
+    </nav>
+  </sc-if>
+</header>
+
+<sc-if value="{{ showRail }}" hint-placeholder-val="{{ false }}">
+  <nav aria-label="How it works steps" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:15;display:flex;gap:2px;padding:4px;border-radius:12px;background:rgba(14,20,32,.72);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)">
+    <sc-for list="{{ rail }}" as="r" hint-placeholder-count="5">
+      <button onClick="{{ r.go }}" aria-current="{{ r.current }}" style="height:36px;padding:0 16px;border:0;border-radius:12px;background:{{ r.bg }};color:{{ r.color }};font:400 13px Geist,sans-serif;cursor:pointer;transition:background .24s,color .24s">{{ r.label }}</button>
+    </sc-for>
+  </nav>
+</sc-if>
+
+<main style="position:relative;z-index:1">
+
+<section data-screen-label="01 Hero" style="position:relative;min-height:100vh;padding:0 5vw 6vh;display:grid;grid-template-rows:1fr auto;pointer-events:none">
+  <div style="padding-top:150px;display:flex;justify-content:space-between;align-items:flex-start;gap:40px">
+    <div style="display:flex;align-items:center;gap:12px;font-size:13px;color:rgba(255,255,255,.64)">
+      <span style="width:28px;height:1px;background:rgba(255,255,255,.28)"></span>Private investment across the Gulf and North Africa
+    </div>
+  </div>
+  <div>
+    <h1 style="margin:0;font-weight:300;font-size:clamp(64px,9.6vw,168px);line-height:.92;letter-spacing:-.045em">
+      <span style="display:block;color:rgba(255,255,255,.58)">Where founders</span>
+      <span style="display:block;padding-left:1.1em">meet capital.</span>
+    </h1>
+    <div style="margin-top:56px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:32px 48px;align-items:end;padding-top:28px;border-top:1px solid rgba(255,255,255,.09)">
+      <p style="margin:0;font-size:18px;line-height:1.5;color:rgba(255,255,255,.64);max-width:480px;text-wrap:pretty">A reviewed marketplace where founders publish structured profiles and investors discover, evaluate and negotiate in one place.</p>
+      <div aria-label="Globe legend" style="display:{{ legendDisp }};flex-direction:column;gap:10px;font-size:13px;color:rgba(255,255,255,.64)">
+        <span style="display:flex;align-items:center;gap:10px"><span style="width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 10px rgba(255,255,255,.7)"></span>Startup · height shows amount sought</span>
+        <span style="display:flex;align-items:center;gap:10px"><span style="width:9px;height:9px;border-radius:50%;border:1.5px solid #7CB4EF"></span>Investor</span>
+        <span style="display:flex;align-items:center;gap:10px"><span style="width:18px;height:1px;background:linear-gradient(90deg,rgba(124,180,239,0),#D8E9FB)"></span>Capital in motion</span>
+      </div>
+      <div style="display:flex;gap:12px;pointer-events:auto">
+        <a href="Browse Startups.dc.html"><span style="height:52px;padding:0 24px;display:inline-flex;align-items:center;gap:10px;border-radius:10px;background:#FFFFFF;color:#05080F;font-size:16px;font-weight:500;transition:background .2s" style-hover="background:#D8E9FB">Explore startups<span aria-hidden="true">›</span></span></a>
+        <a href="Log In.dc.html#signup-founder"><span style="height:52px;padding:0 24px;display:inline-flex;align-items:center;gap:10px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(5,8,15,.4);color:#FFFFFF;font-size:16px;transition:background .2s,border-color .2s" style-hover="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.4)">For founders</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="narrative" data-screen-label="02 How it works" style="position:relative;height:500vh;pointer-events:none">
+  <div style="height:100vh;display:flex;align-items:center;padding:0 5vw">
+    <div style="max-width:460px;padding:{{ stepPad }};background:{{ stepBg }};border-radius:20px">
+      <div style="display:flex;gap:14px;align-items:center;font-size:13px;color:rgba(255,255,255,.58)"><span style="color:#fff;font-family:'Geist Mono',monospace">01</span><span style="width:40px;height:1px;background:rgba(255,255,255,.28)"></span>Discover</div>
+      <h2 style="margin:24px 0 18px;font-weight:300;font-size:clamp(36px,3.8vw,56px);line-height:1.04;letter-spacing:-.035em">Find startups aligned with <span style="color:rgba(255,255,255,.58)">your thesis.</span></h2>
+      <p style="margin:0;font-size:16px;line-height:1.55;color:rgba(255,255,255,.64);text-wrap:pretty">One reviewed index, filterable by industry, stage, ticket size and market.</p>
+      <div style="margin-top:36px;display:flex;gap:40px">
+        <div><div style="font-size:40px;font-weight:300;letter-spacing:-.035em;line-height:1">142</div><div style="margin-top:6px;font-size:13px;color:rgba(255,255,255,.58)">Published</div></div>
+        <div><div style="font-size:40px;font-weight:300;letter-spacing:-.035em;line-height:1">6</div><div style="margin-top:6px;font-size:13px;color:rgba(255,255,255,.58)">Industries</div></div>
+        <div><div style="font-size:40px;font-weight:300;letter-spacing:-.035em;line-height:1">11</div><div style="margin-top:6px;font-size:13px;color:rgba(255,255,255,.58)">Markets</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="height:100vh;display:flex;align-items:center;padding:0 5vw">
+    <div style="max-width:460px;padding:{{ stepPad }};background:{{ stepBg }};border-radius:20px">
+      <div style="display:flex;gap:14px;align-items:center;font-size:13px;color:rgba(255,255,255,.58)"><span style="color:#fff;font-family:'Geist Mono',monospace">02</span><span style="width:40px;height:1px;background:rgba(255,255,255,.28)"></span>Evaluate</div>
+      <h2 style="margin:24px 0 18px;font-weight:300;font-size:clamp(36px,3.8vw,56px);line-height:1.04;letter-spacing:-.035em">Understand the opportunity <span style="color:rgba(255,255,255,.58)">before contact.</span></h2>
+      <p style="margin:0;font-size:16px;line-height:1.55;color:rgba(255,255,255,.64);text-wrap:pretty">Every profile follows one structure: problem, model, financials, team and terms.</p>
+      <div style="margin-top:28px;border-top:1px solid rgba(255,255,255,.16);font-size:15px">
+        <div style="display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.1)"><span style="color:rgba(255,255,255,.64)">Monthly revenue</span><span>$84,200</span></div>
+        <div style="display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.1)"><span style="color:rgba(255,255,255,.64)">Growth, 6 months</span><span>+212%</span></div>
+        <div style="display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.1)"><span style="color:rgba(255,255,255,.64)">Active shippers</span><span>1,340</span></div>
+        <div style="display:flex;justify-content:space-between;padding:14px 0"><span style="color:rgba(255,255,255,.64)">Team</span><span>24 · 3 founders</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="height:100vh;display:flex;align-items:center;padding:0 5vw">
+    <div style="max-width:460px;padding:{{ stepPad }};background:{{ stepBg }};border-radius:20px">
+      <div style="display:flex;gap:14px;align-items:center;font-size:13px;color:rgba(255,255,255,.58)"><span style="color:#fff;font-family:'Geist Mono',monospace">03</span><span style="width:40px;height:1px;background:rgba(255,255,255,.28)"></span>Connect</div>
+      <h2 style="margin:24px 0 18px;font-weight:300;font-size:clamp(36px,3.8vw,56px);line-height:1.04;letter-spacing:-.035em">Talk directly with <span style="color:rgba(255,255,255,.58)">the founding team.</span></h2>
+      <p style="margin:0;font-size:16px;line-height:1.55;color:rgba(255,255,255,.64);text-wrap:pretty">No intermediaries. Every exchange stays on record.</p>
+      <div style="margin-top:28px;display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid rgba(255,255,255,.16);border-bottom:1px solid rgba(255,255,255,.16);font-size:15px">
+        <span style="width:8px;height:8px;border-radius:50%;background:#7CB4EF"></span><span style="flex:1">Meridian Gulf sent Qafla a question</span><span style="color:rgba(255,255,255,.58)">09:42 GST</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="height:100vh;display:flex;align-items:center;justify-content:flex-end;padding:0 5vw">
+    <div style="max-width:480px;width:100%;padding:36px;border-radius:16px;background:rgba(10,18,32,.72);border:1px solid rgba(255,255,255,.16);box-shadow:0 20px 50px rgba(0,0,0,.35);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)">
+      <div style="display:flex;gap:14px;align-items:center;font-size:13px;color:rgba(255,255,255,.58)"><span style="color:#fff;font-family:'Geist Mono',monospace">04</span><span style="width:40px;height:1px;background:rgba(255,255,255,.28)"></span>Offer</div>
+      <h2 style="margin:24px 0 14px;font-weight:300;font-size:clamp(34px,3.4vw,50px);line-height:1.04;letter-spacing:-.035em">Structure a proposal.</h2>
+      <p style="margin:0 0 26px;font-size:15px;line-height:1.55;color:rgba(255,255,255,.64)">Amount, equity, conditions and expiry, read the same way by both sides.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px 24px;padding-top:22px;border-top:1px solid rgba(255,255,255,.1)">
+        <div><div style="font-size:13px;color:rgba(255,255,255,.58)">Amount</div><div style="margin-top:6px;font-size:34px;font-weight:300;letter-spacing:-.035em">$1,200,000</div></div>
+        <div><div style="font-size:13px;color:rgba(255,255,255,.58)">Equity</div><div style="margin-top:6px;font-size:34px;font-weight:300;letter-spacing:-.035em">12.0%</div></div>
+        <div><div style="font-size:13px;color:rgba(255,255,255,.58)">Post-money</div><div style="margin-top:6px;font-size:34px;font-weight:300;letter-spacing:-.035em">$10.0M</div></div>
+        <div><div style="font-size:13px;color:rgba(255,255,255,.58)">Expires</div><div style="margin-top:6px;font-size:34px;font-weight:300;letter-spacing:-.035em">17 Oct</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="min-height:100vh;display:grid;grid-template-columns:{{ dealCols }};gap:40px 5vw;align-items:center;align-content:center;padding:0 5vw">
+    <div style="max-width:460px;padding:{{ stepPad }};background:{{ stepBg }};border-radius:20px">
+      <div style="display:flex;gap:14px;align-items:center;font-size:13px;color:rgba(255,255,255,.58)"><span style="color:#fff;font-family:'Geist Mono',monospace">05</span><span style="width:40px;height:1px;background:rgba(255,255,255,.28)"></span>Deal</div>
+      <h2 style="margin:24px 0 18px;font-weight:300;font-size:clamp(36px,3.8vw,56px);line-height:1.04;letter-spacing:-.035em">From interest to <span style="color:rgba(255,255,255,.58)">verified agreement.</span></h2>
+      <p style="margin:0;font-size:16px;line-height:1.55;color:rgba(255,255,255,.64);text-wrap:pretty">Terms, history, files and meetings in one shared Deal Room.</p>
+    </div>
+    <a href="Deal Room.dc.html" style="pointer-events:auto;display:block;padding:30px 32px;border-radius:16px;background:rgba(10,18,32,.72);border:1px solid rgba(255,255,255,.16);box-shadow:0 20px 50px rgba(0,0,0,.35);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);transition:transform .24s cubic-bezier(.22,1,.36,1)" style-hover="transform:translateY(-2px);color:#fff">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:16px">
+        <span style="font-size:13px;color:rgba(255,255,255,.58)">Deal Room · DR-0419</span>
+        <span style="display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 10px;border-radius:8px;border:1px solid rgba(124,180,239,.45);color:#FFFFFF;font-size:13px;white-space:nowrap"><span style="width:6px;height:6px;border-radius:50%;background:#7CB4EF"></span>Under negotiation</span>
+      </div>
+      <div style="margin:20px 0 24px;font-size:38px;font-weight:300;letter-spacing:-.035em;line-height:1.05">Qafla <span style="color:rgba(255,255,255,.58)">×</span> Meridian Gulf</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:26px">
+        <div style="height:3px;border-radius:3px;background:#fff"></div><div style="height:3px;border-radius:3px;background:#fff"></div><div style="height:3px;border-radius:3px;background:#7CB4EF"></div><div style="height:3px;border-radius:3px;background:rgba(255,255,255,.16)"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding-top:20px;border-top:1px solid rgba(255,255,255,.1)">
+        <div><div style="font-size:13px;color:rgba(255,255,255,.58)">Terms v3</div><div style="margin-top:6px;font-size:28px;font-weight:300;letter-spacing:-.03em">$1.2M</div></div>
+        <div><div style="font-size:13px;color:rgba(255,255,255,.58)">Equity</div><div style="margin-top:6px;font-size:28px;font-weight:300;letter-spacing:-.03em">10.0% <span style="font-size:15px;color:rgba(255,255,255,.58);text-decoration:line-through">12.0</span></div></div>
+        <div><div style="font-size:13px;color:rgba(255,255,255,.58)">Next meeting</div><div style="margin-top:6px;font-size:28px;font-weight:300;letter-spacing:-.03em">Tue 14:00</div></div>
+      </div>
+      <div style="margin-top:22px;display:flex;justify-content:space-between;align-items:center;font-size:14px"><span>Open the Deal Room</span><span aria-hidden="true">›</span></div>
+    </a>
+  </div>
+</section>
+
+<section data-screen-label="03 Open opportunities" style="position:relative;background:#05080F;padding:140px 5vw 120px;display:flex;flex-wrap:wrap;gap:40px 5vw">
+  <div style="position:absolute;left:0;right:0;top:-200px;height:200px;background:linear-gradient(180deg,rgba(5,8,15,0),#05080F);pointer-events:none"></div>
+  <div style="flex:1 1 260px">
+    <div style="font-size:13px;color:rgba(255,255,255,.58)">Open this week</div>
+    <h2 style="margin:20px 0 32px;font-weight:300;font-size:clamp(40px,4.6vw,72px);line-height:1;letter-spacing:-.04em">Currently <span style="color:rgba(255,255,255,.58)">raising.</span></h2>
+    <a href="Browse Startups.dc.html"><span style="height:44px;padding:0 20px;display:inline-flex;align-items:center;gap:10px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(5,8,15,.4);color:#FFFFFF;font-size:14px;transition:background .2s,border-color .2s" style-hover="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.4)">Browse all 142 startups<span aria-hidden="true">›</span></span></a>
+  </div>
+  <div style="flex:2 1 560px;min-width:0;border-top:1px solid rgba(255,255,255,.1)">
+    <sc-for list="{{ open }}" as="s" hint-placeholder-count="6">
+      <a href="Startup Details.dc.html" style="display:grid;grid-template-columns:{{ rowCols }};gap:20px;align-items:center;padding:22px 12px 22px 0;border-bottom:1px solid rgba(255,255,255,.1);border-radius:0;transition:background .24s" style-hover="color:#fff;background:rgba(255,255,255,.04)">
+        <span style="font-family:'Geist Mono',monospace;font-size:12px;color:rgba(255,255,255,.5)">{{ s.n }}</span>
+        <span><span style="font-size:28px;font-weight:300;letter-spacing:-.03em">{{ s.name }}</span><span style="display:block;margin-top:6px;font-size:14px;color:rgba(255,255,255,.58);line-height:1.45">{{ s.line }}</span><span style="display:{{ metaInline }};margin-top:6px;font-size:13px;color:rgba(255,255,255,.64)">{{ s.ind }} · {{ s.stage }} · {{ s.city }}</span></span>
+        <span style="display:{{ metaDisp }};font-size:14px;color:rgba(255,255,255,.64)">{{ s.ind }} · {{ s.stage }} · {{ s.city }}</span>
+        <span style="font-size:24px;font-weight:300;letter-spacing:-.03em;text-align:right">{{ s.ask }}</span>
+        <span style="width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.16);display:grid;place-items:center;color:rgba(255,255,255,.64)">›</span>
+      </a>
+    </sc-for>
+  </div>
+</section>
+
+<section data-screen-label="04 Roles" style="position:relative;background:#05080F;padding:0 5vw 120px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px">
+  <div style="position:relative;overflow:hidden;border-radius:16px;background:radial-gradient(90% 80% at 70% 0%,#4a8fd6 0%,#24589a 35%,#0f2a4d 70%,#081526 100%);padding:48px 40px 40px;display:flex;flex-direction:column;justify-content:space-between;gap:40px;border:1px solid rgba(255,255,255,.16)">
+    <div>
+      <div style="font-size:13px;color:rgba(255,255,255,.64)">For founders</div>
+      <h2 style="margin:20px 0 0;font-weight:300;font-size:clamp(38px,4vw,60px);line-height:1.02;letter-spacing:-.04em;max-width:12ch">Present the company the way investors read it.</h2>
+    </div>
+    <ol style="margin:0;padding:0;list-style:none;border-top:1px solid rgba(255,255,255,.2)">
+      <li style="display:grid;grid-template-columns:44px 1fr;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.2);font-size:15px"><span style="font-family:'Geist Mono',monospace;font-size:12px;color:rgba(255,255,255,.64);padding-top:3px">01</span>Build a structured profile</li>
+      <li style="display:grid;grid-template-columns:44px 1fr;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.2);font-size:15px"><span style="font-family:'Geist Mono',monospace;font-size:12px;color:rgba(255,255,255,.64);padding-top:3px">02</span>Define the amount and acceptable terms</li>
+      <li style="display:grid;grid-template-columns:44px 1fr;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.2);font-size:15px"><span style="font-family:'Geist Mono',monospace;font-size:12px;color:rgba(255,255,255,.64);padding-top:3px">03</span>Submit for review, then publish</li>
+      <li style="display:grid;grid-template-columns:44px 1fr;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.2);font-size:15px"><span style="font-family:'Geist Mono',monospace;font-size:12px;color:rgba(255,255,255,.64);padding-top:3px">04</span>Compare and counter offers side by side</li>
+    </ol>
+    <a href="Log In.dc.html#signup-founder" style="align-self:flex-start"><span style="height:44px;padding:0 20px;display:inline-flex;align-items:center;gap:10px;border-radius:10px;background:#FFFFFF;color:#05080F;font-size:14px;font-weight:500;transition:background .2s" style-hover="background:#D8E9FB">Create a startup profile<span aria-hidden="true">›</span></span></a>
+  </div>
+  <div style="position:relative;overflow:hidden;border-radius:16px;background:#070C16;padding:48px 40px 40px;display:flex;flex-direction:column;justify-content:space-between;gap:40px;border:1px solid rgba(255,255,255,.1)">
+    <div style="position:absolute;inset:0;background:radial-gradient(60% 70% at 50% 100%,rgba(74,147,224,.30) 0%,rgba(36,99,171,.10) 45%,rgba(5,8,15,0) 75%);pointer-events:none"></div>
+    <div style="position:relative">
+      <div style="font-size:13px;color:rgba(255,255,255,.64)">For investors</div>
+      <h2 style="margin:20px 0 0;font-weight:300;font-size:clamp(38px,4vw,60px);line-height:1.02;letter-spacing:-.04em;max-width:12ch">A reviewed pipeline, <span style="color:rgba(255,255,255,.58)">filtered to your thesis.</span></h2>
+    </div>
+    <ol style="position:relative;margin:0;padding:0;list-style:none;border-top:1px solid rgba(255,255,255,.1)">
+      <li style="display:grid;grid-template-columns:44px 1fr;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:15px"><span style="font-family:'Geist Mono',monospace;font-size:12px;color:rgba(255,255,255,.58);padding-top:3px">01</span>Set industries, stages, ticket size and markets</li>
+      <li style="display:grid;grid-template-columns:44px 1fr;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:15px"><span style="font-family:'Geist Mono',monospace;font-size:12px;color:rgba(255,255,255,.58);padding-top:3px">02</span>Search, filter and save startups</li>
+      <li style="display:grid;grid-template-columns:44px 1fr;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:15px"><span style="font-family:'Geist Mono',monospace;font-size:12px;color:rgba(255,255,255,.58);padding-top:3px">03</span>Show the value you bring beyond capital</li>
+      <li style="display:grid;grid-template-columns:44px 1fr;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:15px"><span style="font-family:'Geist Mono',monospace;font-size:12px;color:rgba(255,255,255,.58);padding-top:3px">04</span>Send offers and track every status</li>
+    </ol>
+    <a href="Log In.dc.html#signup-investor" style="position:relative;align-self:flex-start"><span style="height:44px;padding:0 20px;display:inline-flex;align-items:center;gap:10px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(5,8,15,.4);color:#FFFFFF;font-size:14px;transition:background .2s,border-color .2s" style-hover="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.4)">Create an investor profile<span aria-hidden="true">›</span></span></a>
+  </div>
+</section>
+
+<section id="trust" data-screen-label="05 Verification" style="position:relative;background:#05080F;padding:120px 5vw 80px">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px 5vw;align-items:end;margin-bottom:56px">
+    <h2 style="margin:0;font-weight:300;font-size:clamp(36px,4vw,60px);line-height:1.04;letter-spacing:-.035em">Reviewed before <span style="color:rgba(255,255,255,.58)">it is visible.</span></h2>
+    <p style="margin:0;font-size:16px;line-height:1.55;color:rgba(255,255,255,.64);max-width:440px;text-wrap:pretty">A startup stays hidden until our team completes a three-part review.</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:0 40px">
+    <div style="padding:28px 0 32px;border-top:1px solid rgba(255,255,255,.16)">
+      <div style="font-family:'Geist Mono',monospace;font-size:12px;color:rgba(255,255,255,.58)">01</div>
+      <div style="margin:22px 0 10px;font-size:28px;letter-spacing:-.02em">Identity</div>
+      <div style="font-size:15px;line-height:1.55;color:rgba(255,255,255,.64)">The representative is who they say, and may act for the company.</div>
+    </div>
+    <div style="padding:28px 0 32px;border-top:1px solid rgba(255,255,255,.16)">
+      <div style="font-family:'Geist Mono',monospace;font-size:12px;color:rgba(255,255,255,.58)">02</div>
+      <div style="margin:22px 0 10px;font-size:28px;letter-spacing:-.02em">Business</div>
+      <div style="font-size:15px;line-height:1.55;color:rgba(255,255,255,.64)">Registration, ownership and operating status match the profile.</div>
+    </div>
+    <div style="padding:28px 0 32px;border-top:1px solid rgba(255,255,255,.16)">
+      <div style="font-family:'Geist Mono',monospace;font-size:12px;color:rgba(255,255,255,.58)">03</div>
+      <div style="margin:22px 0 10px;font-size:28px;letter-spacing:-.02em">Documents</div>
+      <div style="font-size:15px;line-height:1.55;color:rgba(255,255,255,.64)">Financial statements and files are present and consistent.</div>
+    </div>
+  </div>
+  <div style="margin-top:56px;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between">
+    <div style="display:flex;align-items:center;gap:14px;font-size:15px;color:rgba(255,255,255,.64)"><span style="display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 10px;border-radius:8px;border:1px solid rgba(124,180,239,.45);color:#FFFFFF;font-size:13px;white-space:nowrap"><span style="width:6px;height:6px;border-radius:50%;background:#7CB4EF"></span>Verified startup</span>shown only when all three are complete</div>
+    <div style="font-size:13px;color:rgba(255,255,255,.58);max-width:480px;line-height:1.55">The badge confirms a completed review. It does not guarantee investment, returns or a legal agreement.</div>
+  </div>
+</section>
+
+<section data-screen-label="06 Metrics" style="position:relative;background:#05080F;padding:60px 5vw 160px">
+  <div style="display:grid;grid-template-columns:{{ metricCols }};gap:0 40px">
+    <div style="padding:28px 0 8px;border-top:1px solid rgba(255,255,255,.16)"><div style="font-size:clamp(44px,4.6vw,72px);font-weight:300;letter-spacing:-.045em;line-height:1">$48.6M</div><div style="margin-top:14px;font-size:13px;color:rgba(255,255,255,.58)">Sought across profiles</div></div>
+    <div style="padding:28px 0 8px;border-top:1px solid rgba(255,255,255,.16)"><div style="font-size:clamp(44px,4.6vw,72px);font-weight:300;letter-spacing:-.045em;line-height:1">142</div><div style="margin-top:14px;font-size:13px;color:rgba(255,255,255,.58)">Verified startups</div></div>
+    <div style="padding:28px 0 8px;border-top:1px solid rgba(255,255,255,.16)"><div style="font-size:clamp(44px,4.6vw,72px);font-weight:300;letter-spacing:-.045em;line-height:1">327</div><div style="margin-top:14px;font-size:13px;color:rgba(255,255,255,.58)">Offers submitted</div></div>
+    <div style="padding:28px 0 8px;border-top:1px solid rgba(255,255,255,.16)"><div style="font-size:clamp(44px,4.6vw,72px);font-weight:300;letter-spacing:-.045em;line-height:1">41</div><div style="margin-top:14px;font-size:13px;color:rgba(255,255,255,.58)">Agreements reached</div></div>
+  </div>
+</section>
+
+<section data-screen-label="07 CTA" style="position:relative;overflow:hidden;background:radial-gradient(90% 80% at 70% 0%,#4a8fd6 0%,#24589a 35%,#0f2a4d 70%,#081526 100%);padding:112px 5vw 40px">
+  <h2 style="margin:0;font-weight:300;font-size:clamp(40px,5vw,76px);line-height:1;letter-spacing:-.04em;max-width:14ch;text-wrap:balance">From interest <span style="color:rgba(255,255,255,.64)">to agreement.</span></h2>
+  <p style="margin:18px 0 0;font-size:17px;line-height:1.5;color:rgba(255,255,255,.8);max-width:440px">Browse verified startups or publish your company for review.</p>
+  <div style="margin-top:40px;display:flex;justify-content:space-between;align-items:end;gap:40px;flex-wrap:wrap">
+    <div style="display:flex;gap:12px">
+      <a href="Browse Startups.dc.html"><span style="height:52px;padding:0 24px;display:inline-flex;align-items:center;gap:10px;border-radius:10px;background:#FFFFFF;color:#05080F;font-size:16px;font-weight:500;transition:background .2s" style-hover="background:#D8E9FB">Explore startups<span aria-hidden="true">›</span></span></a>
+      <a href="Log In.dc.html#signup-founder"><span style="height:52px;padding:0 24px;display:inline-flex;align-items:center;gap:10px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(5,8,15,.4);color:#FFFFFF;font-size:16px;transition:background .2s,border-color .2s" style-hover="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.4)">For founders</span></a>
+    </div>
+    <div style="font-size:13px;color:rgba(255,255,255,.64);line-height:1.8;text-align:right">Riyadh · Dubai · Cairo<br />© 2026 VenNext</div>
+  </div>
+  <footer style="margin-top:88px;padding-top:24px;border-top:1px solid rgba(255,255,255,.2);display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;font-size:13px;color:rgba(255,255,255,.64)">
+    <div style="display:flex;gap:28px"><a href="#narrative" style="color:rgba(255,255,255,.64)">How it works</a><a href="Browse Startups.dc.html" style="color:rgba(255,255,255,.64)">Browse startups</a><a href="#trust" style="color:rgba(255,255,255,.64)">Verification</a><a href="Design System.dc.html" style="color:rgba(255,255,255,.64)">Design system</a></div>
+    <div style="max-width:540px">VenNext does not process payments or execute legal agreements. Accepting an offer is not a binding investment.</div>
+  </footer>
+</section>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;heroScene&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;globe&quot;,&quot;atlas&quot;],&quot;default&quot;:&quot;globe&quot;,&quot;tsType&quot;:&quot;'globe'|'atlas'&quot;,&quot;section&quot;:&quot;Hero 3D&quot;},&quot;motion&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;calm&quot;,&quot;full&quot;],&quot;default&quot;:&quot;calm&quot;,&quot;tsType&quot;:&quot;'calm'|'full'&quot;,&quot;section&quot;:&quot;Hero 3D&quot;}}">
+class Component extends DCLogic {
+  state = { scrolled: false, w: 1440, step: -1, menu: false };
+  componentDidMount() {
+    this._on = () => {
+      const s = window.scrollY > 40, n = document.getElementById('narrative');
+      let step = -1;
+      if (n) { const b = n.getBoundingClientRect(), vh = innerHeight; if (b.top < vh * .5 && b.bottom > vh * .5) step = Math.min(4, Math.max(0, Math.floor((vh * .5 - b.top) / vh))); }
+      if (s !== this.state.scrolled || step !== this.state.step) this.setState({ scrolled: s, step });
+    };
+    this._rs = () => this.setState({ w: innerWidth });
+    window.addEventListener('scroll', this._on, { passive: true });
+    window.addEventListener('resize', this._rs);
+    this._rs(); this._on();
+  }
+  componentWillUnmount() { window.removeEventListener('scroll', this._on); window.removeEventListener('resize', this._rs); }
+  goStep(i) { const n = document.getElementById('narrative'); if (n) window.scrollTo({ top: n.offsetTop + i * innerHeight + 2, behavior: 'smooth' }); }
+  renderVals() {
+    const s = this.state.scrolled, w = this.state.w, narrow = w < 900, small = w < 640, step = this.state.step;
+    const v = this.props.heroScene ?? 'globe';
+    const calm = (this.props.motion ?? 'calm') === 'calm' ? 'true' : 'false';
+    const labels = ['Discover', 'Evaluate', 'Connect', 'Offer', 'Deal'];
+    return {
+      calm,
+      wide: !narrow, narrow, menuOpen: narrow && this.state.menu, menuLabel: this.state.menu ? 'Close' : 'Menu',
+      toggleMenu: () => this.setState(st => ({ menu: !st.menu })), closeMenu: () => this.setState({ menu: false }),
+      showRail: !narrow && step >= 0,
+      rail: labels.map((l, i) => ({ label: l, current: i === step ? 'step' : undefined, color: i === step ? '#05080F' : 'rgba(255,255,255,.72)', bg: i === step ? '#FFFFFF' : 'transparent', go: () => this.goStep(i) })),
+      legendDisp: small ? 'none' : 'flex',
+      metricCols: w < 520 ? 'minmax(0,1fr)' : w < 820 ? 'repeat(2,minmax(0,1fr))' : 'repeat(4,minmax(0,1fr))',
+      stepPad: narrow ? '24px' : '0', stepBg: narrow ? 'rgba(5,8,15,.8)' : 'transparent',
+      dealCols: narrow ? 'minmax(0,1fr)' : 'minmax(0,1fr) minmax(0,1.2fr)',
+      rowCols: small ? '22px minmax(0,1fr) 70px 28px' : narrow ? '28px minmax(0,1fr) 100px 30px' : '40px minmax(0,1.7fr) minmax(0,1fr) 110px 30px',
+      metaDisp: narrow ? 'none' : 'block', metaInline: narrow ? 'block' : 'none',
+      isNetwork: v !== 'atlas', isCorridor: v === 'atlas',
+      navPad: s ? '12px 5vw' : '26px 5vw',
+      navBg: s ? 'rgba(14,20,32,.6)' : 'rgba(14,20,32,0)',
+      navLine: s ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,0)',
+      open: [
+        { n: '01', name: 'Qafla', line: 'Cross-border freight marketplace for GCC shippers', ind: 'Logistics', stage: 'Seed', city: 'Riyadh', ask: '$1.2M' },
+        { n: '02', name: 'Nawa Health', line: 'Clinic operations software for outpatient networks', ind: 'Health', stage: 'Series A', city: 'Dubai', ask: '$4.5M' },
+        { n: '03', name: 'Mirsal Energy', line: 'Solar O&M and monitoring for agricultural sites', ind: 'Energy', stage: 'Seed', city: 'Amman', ask: '$2.0M' },
+        { n: '04', name: 'Tahseel', line: 'B2B receivables and collections for distributors', ind: 'Fintech', stage: 'Seed', city: 'Jeddah', ask: '$1.8M' },
+        { n: '05', name: 'Falak Edu', line: 'Arabic-first tutoring for K-12 mathematics', ind: 'Education', stage: 'Seed', city: 'Doha', ask: '$900K' },
+        { n: '06', name: 'Bayt Grid', line: 'Facilities management for residential towers', ind: 'Proptech', stage: 'Growth', city: 'Manama', ask: '$3.2M' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

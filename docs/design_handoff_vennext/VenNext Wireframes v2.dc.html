@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/lunetra-design-system-3740e02b-5d42-42eb-b696-38dbd9b47e1c/tokens/fonts.css" />
+<style>
+html{scroll-behavior:smooth}
+html,body{margin:0;background:#f4f1ea;color:#222;font-family:'Patrick Hand',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#222;text-decoration:none}
+a:hover{color:#2a78d6}
+nav::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<header style="position:sticky;top:0;z-index:50;background:rgba(244,241,234,.95);backdrop-filter:blur(8px);border-bottom:2px solid #222">
+  <div style="max-width:1240px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:20px">
+    <a href="#top" style="display:flex;align-items:center;gap:8px;font-family:Kalam;font-weight:700;font-size:22px;white-space:nowrap"><span style="width:12px;height:12px;background:#222;display:block"></span>VenNext <span style="font-family:'Geist Mono',monospace;font-weight:400;font-size:11px;letter-spacing:.1em;color:#6b665c">WIREFRAMES</span></a>
+    <nav style="display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;font-size:15px;flex:1;min-width:0"><a href="#home" style="padding:6px 9px;border-radius:3px;white-space:nowrap" style-hover="background:#ffe58f">01 Home</a><a href="#browse" style="padding:6px 9px;border-radius:3px;white-space:nowrap" style-hover="background:#ffe58f">02 Browse Startups</a><a href="#startup" style="padding:6px 9px;border-radius:3px;white-space:nowrap" style-hover="background:#ffe58f">03 Startup Details</a><a href="#offer" style="padding:6px 9px;border-radius:3px;white-space:nowrap" style-hover="background:#ffe58f">04 Investment Offer</a><a href="#deal" style="padding:6px 9px;border-radius:3px;white-space:nowrap" style-hover="background:#ffe58f">05 Deal Room</a><a href="#founder" style="padding:6px 9px;border-radius:3px;white-space:nowrap" style-hover="background:#ffe58f">06 Founder Dashboard</a><a href="#investor" style="padding:6px 9px;border-radius:3px;white-space:nowrap" style-hover="background:#ffe58f">07 Investor Dashboard</a><a href="#admin" style="padding:6px 9px;border-radius:3px;white-space:nowrap" style-hover="background:#ffe58f">08 Admin Console</a><a href="#system" style="padding:6px 9px;border-radius:3px;white-space:nowrap" style-hover="background:#ffe58f">09 Design System</a></nav>
+  </div>
+</header>
+<main id="top" style="max-width:1240px;margin:0 auto;padding:0 24px 80px">
+  <section data-screen-label="Overview" style="padding:72px 0 56px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:48px;align-items:end">
+    <div>
+      <div style="font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.14em;color:#6b665c">LOW-FIDELITY WIREFRAMES · V1 · OCT 2026</div>
+      <h1 style="margin:16px 0 18px;font-family:Kalam,cursive;font-weight:700;font-size:clamp(44px,6vw,80px);line-height:1.08">VenNext platform<br /><span style="background:#ffe58f;padding:0 8px">wireframes</span></h1>
+      <p style="margin:0;font-size:21px;line-height:1.4;max-width:560px">Structure and flow for all 9 screens of VenNext, a marketplace where founders publish reviewed investment profiles and investors discover, evaluate and negotiate in one place.</p>
+    </div>
+    <div style="border:2px solid #222;border-radius:6px;background:#fff;padding:18px 20px;box-shadow:4px 4px 0 #222;font-size:16px;line-height:1.5">
+      <div style="font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.12em;color:#6b665c;margin-bottom:8px">HOW TO READ</div>
+      <div style="display:grid;grid-template-columns:44px 1fr;gap:8px 12px;align-items:center">
+        <div style="height:8px;background:#ccc"></div><span>Placeholder text</span>
+        <div style="height:26px;border:1.5px solid #222;background:linear-gradient(to top right,transparent 48%,#222 49%,#222 51%,transparent 52%)"></div><span>Image / photo</span>
+        <div style="height:22px;background:#ffe58f;border:1px solid #222"></div><span>Accent: money in motion, sticky notes</span>
+        <span style="color:#2a78d6;font-size:14px">blue</span><span>Behaviour / interaction note</span>
+        <div style="height:24px;border:2px dashed #222;border-radius:50%"></div><span>3D / interactive area</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="flow" data-screen-label="Site map" style="scroll-margin-top:72px;padding:48px 0 56px;border-top:2px solid #222;display:flex;flex-wrap:wrap;gap:40px">
+    <div style="flex:1 1 280px;max-width:360px"><div style="font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.14em;color:#6b665c">00</div><h2 style="margin:8px 0 10px;font-family:Kalam;font-weight:700;font-size:40px;line-height:1">Site map &amp; flow</h2><p style="margin:0;font-size:18px;line-height:1.4">The main path runs from discovery to agreement. Dashboards are where each role picks it up again.</p></div>
+    
+<div style="flex:999 1 520px;min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;align-items:stretch;font-size:16px">
+  <div style="grid-column:1/-1;display:flex;justify-content:center"><a href="#home" style="border:2px solid #222;background:#ffe58f;padding:10px 22px;border-radius:4px;font-family:Kalam;font-weight:700;font-size:20px;box-shadow:3px 3px 0 #222">01 Home</a></div>
+  <div style="grid-column:1/-1;text-align:center;font-size:20px;line-height:1">↓</div>
+  <div style="border:2px solid #222;border-radius:4px;padding:12px;background:#fff;display:flex;flex-direction:column;gap:6px"><b style="font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.12em;color:#6b665c">DISCOVER</b><a href="#browse">02 Browse Startups</a><span style="color:#999">↓</span><a href="#startup">03 Startup Details</a></div>
+  <div style="border:2px solid #222;border-radius:4px;padding:12px;background:#fff;display:flex;flex-direction:column;gap:6px"><b style="font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.12em;color:#6b665c">TRANSACT</b><a href="#offer">04 Investment Offer</a><span style="color:#999">↓</span><a href="#deal">05 Deal Room</a></div>
+  <div style="border:2px solid #222;border-radius:4px;padding:12px;background:#fff;display:flex;flex-direction:column;gap:6px"><b style="font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.12em;color:#6b665c">DASHBOARDS</b><a href="#founder">06 Founder</a><a href="#investor">07 Investor</a><a href="#admin">08 Admin</a></div>
+  <div style="border:2px dashed #222;border-radius:4px;padding:12px;background:#faf8f3;display:flex;flex-direction:column;gap:6px"><b style="font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.12em;color:#6b665c">FOUNDATION</b><a href="#system">09 Design System</a><span style="font-size:14px;color:#6b665c">shared by all screens</span></div>
+</div>
+  </section>
+
+  <section id="contents" data-screen-label="Contents" style="scroll-margin-top:72px;padding:48px 0 56px;border-top:2px solid #222;display:flex;flex-wrap:wrap;gap:40px">
+    <div style="flex:1 1 280px;max-width:360px"><h2 style="margin:0;font-family:Kalam;font-weight:700;font-size:40px;line-height:1">Screens</h2><p style="margin:10px 0 0;font-size:18px;color:#6b665c">9 screens · desktop 1440 px, shown at half size</p></div>
+    <div style="flex:999 1 520px;min-width:0;border-top:2px solid #222"><a href="#home" style="display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:baseline;padding:12px 0;border-bottom:1.5px dashed #c9c4b8" style-hover="background:#fff8d6"><span style="font-family:'Geist Mono',monospace;font-size:13px">01</span><span style="font-size:19px">Home<span style="display:block;font-size:14px;color:#6b665c">Explain VenNext in one scroll and send people to browse or sign up.</span></span><span>→</span></a><a href="#browse" style="display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:baseline;padding:12px 0;border-bottom:1.5px dashed #c9c4b8" style-hover="background:#fff8d6"><span style="font-family:'Geist Mono',monospace;font-size:13px">02</span><span style="font-size:19px">Browse Startups<span style="display:block;font-size:14px;color:#6b665c">Find startups that fit an investment thesis.</span></span><span>→</span></a><a href="#startup" style="display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:baseline;padding:12px 0;border-bottom:1.5px dashed #c9c4b8" style-hover="background:#fff8d6"><span style="font-family:'Geist Mono',monospace;font-size:13px">03</span><span style="font-size:19px">Startup Details<span style="display:block;font-size:14px;color:#6b665c">Read the full investment case before making contact.</span></span><span>→</span></a><a href="#offer" style="display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:baseline;padding:12px 0;border-bottom:1.5px dashed #c9c4b8" style-hover="background:#fff8d6"><span style="font-family:'Geist Mono',monospace;font-size:13px">04</span><span style="font-size:19px">Investment Offer<span style="display:block;font-size:14px;color:#6b665c">Structure a clear, non-binding proposal both sides read the same way.</span></span><span>→</span></a><a href="#deal" style="display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:baseline;padding:12px 0;border-bottom:1.5px dashed #c9c4b8" style-hover="background:#fff8d6"><span style="font-family:'Geist Mono',monospace;font-size:13px">05</span><span style="font-size:19px">Deal Room<span style="display:block;font-size:14px;color:#6b665c">One workspace from first contact to agreement.</span></span><span>→</span></a><a href="#founder" style="display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:baseline;padding:12px 0;border-bottom:1.5px dashed #c9c4b8" style-hover="background:#fff8d6"><span style="font-family:'Geist Mono',monospace;font-size:13px">06</span><span style="font-size:19px">Founder Dashboard<span style="display:block;font-size:14px;color:#6b665c">Track interest and compare offers side by side.</span></span><span>→</span></a><a href="#investor" style="display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:baseline;padding:12px 0;border-bottom:1.5px dashed #c9c4b8" style-hover="background:#fff8d6"><span style="font-family:'Geist Mono',monospace;font-size:13px">07</span><span style="font-size:19px">Investor Dashboard<span style="display:block;font-size:14px;color:#6b665c">See the pipeline filtered to your thesis and track every offer.</span></span><span>→</span></a><a href="#admin" style="display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:baseline;padding:12px 0;border-bottom:1.5px dashed #c9c4b8" style-hover="background:#fff8d6"><span style="font-family:'Geist Mono',monospace;font-size:13px">08</span><span style="font-size:19px">Admin Console<span style="display:block;font-size:14px;color:#6b665c">Review and verify startups before they become visible.</span></span><span>→</span></a><a href="#system" style="display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:baseline;padding:12px 0;border-bottom:1.5px dashed #c9c4b8" style-hover="background:#fff8d6"><span style="font-family:'Geist Mono',monospace;font-size:13px">09</span><span style="font-size:19px">Design System<span style="display:block;font-size:14px;color:#6b665c">The shared visual rules behind every screen.</span></span><span>→</span></a></div>
+  </section>
+
+<section id="home" data-screen-label="01 Home" style="scroll-margin-top:72px;padding:64px 0;border-top:2px solid #222">
+  <div style="display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start">
+    <div style="position:sticky;top:88px;display:flex;flex-direction:column;gap:18px;flex:1 1 280px;max-width:360px">
+      <div style="display:flex;align-items:baseline;gap:12px"><span style="font-family:'Geist Mono',monospace;font-size:13px;padding:3px 8px;background:#222;color:#fff">01</span><span style="font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.08em;color:#6b665c">PUBLIC · EVERYONE</span></div>
+      <h2 style="margin:0;font-family:Kalam,cursive;font-weight:700;font-size:40px;line-height:1">Home</h2>
+      <p style="margin:0;font-size:19px;line-height:1.4">Explain VenNext in one scroll and send people to browse or sign up.</p>
+      <div><div style="font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.12em;color:#6b665c;margin-bottom:4px">KEY ELEMENTS</div><ul style="margin:0;padding:0;list-style:none;font-size:16px;line-height:1.35"><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Hero headline + two CTAs</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">3D globe of startups, investors and capital arcs</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">5-step scroll story: Discover → Evaluate → Connect → Offer → Deal</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Open opportunities list</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Founder / investor role panels</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Verification explainer + platform metrics</li></ul></div>
+      <div><div style="font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.12em;color:#6b665c;margin-bottom:4px">INTERACTIONS</div><ul style="margin:0;padding:0;list-style:none;font-size:16px;line-height:1.35"><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Globe reacts to mouse; hover a pin for details</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Scrolling drives the camera through the 5 steps</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Rows link to Startup Details</li></ul></div>
+      <div><div style="font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.12em;color:#6b665c;margin-bottom:8px">LEADS TO</div><div style="display:flex;flex-wrap:wrap;gap:6px"><a href="#browse" style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1.5px solid #222;border-radius:999px;font-size:15px;background:#fff" style-hover="background:#ffe58f">02 Browse Startups →</a><a href="#startup" style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1.5px solid #222;border-radius:999px;font-size:15px;background:#fff" style-hover="background:#ffe58f">03 Startup Details →</a><a href="#founder" style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1.5px solid #222;border-radius:999px;font-size:15px;background:#fff" style-hover="background:#ffe58f">06 Founder Dashboard →</a><a href="#investor" style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1.5px solid #222;border-radius:999px;font-size:15px;background:#fff" style-hover="background:#ffe58f">07 Investor Dashboard →</a></div></div>
+      <a href="Home.dc.html" style="font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.06em;border-bottom:1.5px solid #222;align-self:flex-start;padding-bottom:2px">OPEN HI-FI DESIGN ↗</a>
+    </div>
+    <div style="flex:999 1 520px;min-width:0;overflow-x:auto;padding:4px 8px 12px 4px">
+      <div style="width:760px;background:#fff;border:1.5px solid #222;border-radius:6px;box-shadow:4px 4px 0 #222;overflow:hidden;padding:18px">
+  <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #222;padding-bottom:10px;font-size:15px"><b style="font-family:Kalam;font-size:20px">■ VenNext</b><span style="display:flex;gap:18px"><u>Home</u><span>How it works</span><span>Browse</span><span>About</span></span><span style="display:flex;gap:10px;align-items:center">Login<span style="border:2px solid #222;padding:3px 10px;border-radius:3px">Get started</span></span></div>
+  <div style="position:relative;display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;height:300px">
+    <div style="display:flex;flex-direction:column;justify-content:flex-end;gap:10px">
+      <div style="font-family:Kalam;font-weight:700;font-size:46px;line-height:.95">WHERE FOUNDERS MEET <span style="background:#ffe58f;padding:0 4px">CAPITAL.</span></div>
+      <div style="height:7px;background:#ccc;width:90%"></div><div style="height:7px;background:#ccc;width:70%"></div>
+      <div style="display:flex;gap:8px;margin-top:6px"><span style="background:#222;color:#fff;padding:6px 12px;border-radius:3px">Explore startups →</span><span style="border:2px solid #222;padding:4px 12px;border-radius:3px">For founders</span></div>
+    </div>
+    <div style="border:2px dashed #222;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;font-size:15px;padding:30px;background:repeating-radial-gradient(circle at 50% 50%,#fff 0 10px,#f4f4f4 10px 11px)">3D GLOBE (WebGL)<br />dots = land · pins = startups<br />rings = investors · arcs = capital</div>
+    <div style="position:absolute;right:-6px;top:-6px;background:#ffe58f;padding:6px 8px;font-size:13px;transform:rotate(3deg);box-shadow:1px 2px 0 rgba(0,0,0,.15);max-width:150px">stats: 142 startups · 38 investors · 12 deal rooms</div>
+  </div>
+  <div style="margin-top:18px;border-top:2px solid #222;padding-top:10px;font-family:Kalam;font-size:16px">SCROLL STORY (globe animates behind) →</div>
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:8px">
+    <sc-for list="{{ steps }}" as="s" hint-placeholder-count="5">
+      <div style="border:2px solid #222;border-radius:3px;padding:8px;font-size:13px;line-height:1.25;min-height:118px;display:flex;flex-direction:column;gap:5px"><b style="font-size:15px">{{ s.n }} {{ s.t }}</b><div style="height:6px;background:#ccc"></div><div style="height:6px;background:#ccc;width:70%"></div><span style="color:#2a78d6;margin-top:auto">globe: {{ s.g }}</span></div>
+    </sc-for>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 2fr;gap:14px;margin-top:16px">
+    <div><div style="font-family:Kalam;font-size:20px;font-weight:700;line-height:1">Opportunities currently raising</div><u style="font-size:13px">Browse all →</u></div>
+    <div style="display:flex;flex-direction:column;gap:4px"><sc-for list="{{ six }}" as="r" hint-placeholder-count="6"><div style="display:grid;grid-template-columns:20px 1.5fr 1fr 1fr 50px;gap:8px;align-items:center;border-bottom:1px solid #222;padding:4px 0;font-size:13px"><span>{{ r }}</span><div style="height:8px;background:#999;width:70%"></div><div style="height:6px;background:#ccc"></div><div style="height:6px;background:#ccc"></div><b>$X.XM</b></div></sc-for></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px">
+    <div style="border:2px solid #222;padding:10px;background:#f7f7f7"><b style="font-family:Kalam;font-size:17px">FOR FOUNDERS</b><div style="font-size:13px;margin-top:4px">4 numbered steps · CTA "Create startup profile"</div></div>
+    <div style="border:2px solid #222;padding:10px;background:#f7f7f7"><b style="font-family:Kalam;font-size:17px">FOR INVESTORS</b><div style="font-size:13px;margin-top:4px">4 numbered steps · CTA "Create investor profile"</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px;font-size:13px"><div style="border:2px solid #222;padding:8px">I · Identity check</div><div style="border:2px solid #222;padding:8px">II · Business check</div><div style="border:2px solid #222;padding:8px">III · Documents check</div></div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px;font-family:Kalam;font-size:22px;text-align:center"><div style="border-bottom:2px solid #222">$48.6M</div><div style="border-bottom:2px solid #222">142</div><div style="border-bottom:2px solid #222">327</div><div style="border-bottom:2px solid #222">41</div></div>
+  <div style="margin-top:12px;border:2px solid #222;padding:14px;font-family:Kalam;font-size:28px;font-weight:700">FROM INTEREST TO AGREEMENT. <span style="font-size:14px;font-weight:400;font-family:'Patrick Hand'">[Explore] [For founders] · footer + disclaimer</span></div>
+</div>
+    </div>
+  </div>
+</section>
+<section id="browse" data-screen-label="02 Browse Startups" style="scroll-margin-top:72px;padding:64px 0;border-top:2px solid #222">
+  <div style="display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start">
+    <div style="position:sticky;top:88px;display:flex;flex-direction:column;gap:18px;flex:1 1 280px;max-width:360px">
+      <div style="display:flex;align-items:baseline;gap:12px"><span style="font-family:'Geist Mono',monospace;font-size:13px;padding:3px 8px;background:#222;color:#fff">02</span><span style="font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.08em;color:#6b665c">INVESTORS · PUBLIC</span></div>
+      <h2 style="margin:0;font-family:Kalam,cursive;font-weight:700;font-size:40px;line-height:1">Browse Startups</h2>
+      <p style="margin:0;font-size:19px;line-height:1.4">Find startups that fit an investment thesis.</p>
+      <div><div style="font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.12em;color:#6b665c;margin-bottom:4px">KEY ELEMENTS</div><ul style="margin:0;padding:0;list-style:none;font-size:16px;line-height:1.35"><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Keyword search</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">5 filters + advanced panel (revenue, status, verified only)</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Industry distribution bar (click to filter)</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Active filter chips + sort</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">List / cards view toggle</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Pagination</li></ul></div>
+      <div><div style="font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.12em;color:#6b665c;margin-bottom:4px">INTERACTIONS</div><ul style="margin:0;padding:0;list-style:none;font-size:16px;line-height:1.35"><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Hover a row to expand pitch and key figures</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">★ saves to favorites</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Empty state when no matches</li></ul></div>
+      <div><div style="font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.12em;color:#6b665c;margin-bottom:8px">LEADS TO</div><div style="display:flex;flex-wrap:wrap;gap:6px"><a href="#startup" style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1.5px solid #222;border-radius:999px;font-size:15px;background:#fff" style-hover="background:#ffe58f">03 Startup Details →</a></div></div>
+      <a href="Browse Startups.dc.html" style="font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.06em;border-bottom:1.5px solid #222;align-self:flex-start;padding-bottom:2px">OPEN HI-FI DESIGN ↗</a>
+    </div>
+    <div style="flex:999 1 520px;min-width:0;overflow-x:auto;padding:4px 8px 12px 4px">
+      <div style="width:760px;background:#fff;border:1.5px solid #222;border-radius:6px;box-shadow:4px 4px 0 #222;overflow:hidden;padding:18px">
+  <div style="display:flex;justify-content:space-between;border-bottom:2px solid #222;padding-bottom:8px;font-size:14px"><b style="font-family:Kalam;font-size:18px">■ VenNext</b><span>Home · How it works · <u>Browse</u> · About</span><span>Login [Get started]</span></div>
+  <div style="font-family:Kalam;font-size:36px;font-weight:700;margin-top:14px">Browse startups</div>
+  <div style="display:flex;gap:8px;margin-top:8px"><div style="flex:1;border:2px solid #222;border-radius:3px;padding:6px 10px;color:#888">🔍 Company, sector, city or keyword…</div><span style="border:2px solid #222;padding:6px 8px;background:#222;color:#fff">LEDGER</span><span style="border:2px solid #222;padding:6px 8px">CARDS</span></div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr) auto;gap:6px;margin-top:8px;font-size:13px">
+    <sc-for list="{{ filters }}" as="f" hint-placeholder-count="5"><div style="border:2px solid #222;border-radius:3px;padding:5px 8px;display:flex;justify-content:space-between">{{ f }} <span>▾</span></div></sc-for>
+    <div style="padding:5px 8px;border:2px dashed #222">More filters</div>
+  </div>
+  
+  <div style="font-size:12px;color:#2a78d6;margin-top:2px">↑ click a bar to filter by industry</div>
+  <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:13px"><span style="display:flex;gap:6px"><span style="border:1px solid #222;padding:2px 6px">Seed ×</span><span style="border:1px solid #222;padding:2px 6px">Verified ×</span><u>Clear all</u></span><span>Sort: Recently published ▾</span></div>
+  <div style="margin-top:8px;border-top:2px solid #222">
+    <div style="display:grid;grid-template-columns:18px 2fr 1fr .8fr 1fr 1fr .7fr .9fr;gap:8px;padding:5px 0;font-size:11px;color:#666;border-bottom:1px solid #222"><span></span><span>STARTUP</span><span>INDUSTRY</span><span>STAGE</span><span>LOCATION</span><span>PARTNERSHIP</span><span>SEEKING</span><span>STATUS</span></div>
+    <sc-for list="{{ rows }}" as="r" hint-placeholder-count="6">
+      <div style="display:grid;grid-template-columns:18px 2fr 1fr .8fr 1fr 1fr .7fr .9fr;gap:8px;padding:7px 0;border-bottom:1px solid #bbb;align-items:center;font-size:12px;background:{{ r.bg }}"><span>{{ r.star }}</span><span style="display:flex;flex-direction:column;gap:3px"><div style="height:9px;background:#888;width:60%"></div><div style="height:5px;background:#ccc"></div></span><div style="height:6px;background:#ccc"></div><div style="height:6px;background:#ccc"></div><div style="height:6px;background:#ccc"></div><div style="height:6px;background:#ccc"></div><b>$X.XM</b><span>■ Verified</span></div>
+    </sc-for>
+  </div>
+  <div style="margin-left:26px;margin-top:-62px;position:relative;width:380px;background:#ffe58f;padding:5px 8px;font-size:12px;transform:rotate(-1.5deg)">hover row → expands: pitch, revenue, min ticket, founded, team, [View profile →]</div>
+  <div style="display:flex;justify-content:space-between;margin-top:44px;font-size:13px"><span>Showing 1–16 of 142</span><span>← [01] 02 03 … 09 →</span></div>
+</div>
+    </div>
+  </div>
+</section>
+<section id="startup" data-screen-label="03 Startup Details" style="scroll-margin-top:72px;padding:64px 0;border-top:2px solid #222">
+  <div style="display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start">
+    <div style="position:sticky;top:88px;display:flex;flex-direction:column;gap:18px;flex:1 1 280px;max-width:360px">
+      <div style="display:flex;align-items:baseline;gap:12px"><span style="font-family:'Geist Mono',monospace;font-size:13px;padding:3px 8px;background:#222;color:#fff">03</span><span style="font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.08em;color:#6b665c">INVESTORS</span></div>
+      <h2 style="margin:0;font-family:Kalam,cursive;font-weight:700;font-size:40px;line-height:1">Startup Details</h2>
+      <p style="margin:0;font-size:19px;line-height:1.4">Read the full investment case before making contact.</p>
+      <div><div style="font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.12em;color:#6b665c;margin-bottom:4px">KEY ELEMENTS</div><ul style="margin:0;padding:0;list-style:none;font-size:16px;line-height:1.35"><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Identity block: name, badges, key facts</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Mini globe focused on the startup</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Sticky chapter nav (7 sections)</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Business model canvas, financial chart, team, terms, documents</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Sticky offer panel with amount sought</li></ul></div>
+      <div><div style="font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.12em;color:#6b665c;margin-bottom:4px">INTERACTIONS</div><ul style="margin:0;padding:0;list-style:none;font-size:16px;line-height:1.35"><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Make an offer → Offer flow</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Message Omar → Deal Room</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Locked documents unlock after contact</li></ul></div>
+      <div><div style="font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.12em;color:#6b665c;margin-bottom:8px">LEADS TO</div><div style="display:flex;flex-wrap:wrap;gap:6px"><a href="#offer" style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1.5px solid #222;border-radius:999px;font-size:15px;background:#fff" style-hover="background:#ffe58f">04 Investment Offer →</a><a href="#deal" style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1.5px solid #222;border-radius:999px;font-size:15px;background:#fff" style-hover="background:#ffe58f">05 Deal Room →</a></div></div>
+      <a href="Startup Details.dc.html" style="font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.06em;border-bottom:1.5px solid #222;align-self:flex-start;padding-bottom:2px">OPEN HI-FI DESIGN ↗</a>
+    </div>
+    <div style="flex:999 1 520px;min-width:0;overflow-x:auto;padding:4px 8px 12px 4px">
+      <div style="width:760px;background:#fff;border:1.5px solid #222;border-radius:6px;box-shadow:4px 4px 0 #222;overflow:hidden;padding:18px">
+  <div style="font-size:13px;color:#666">Browse / Logistics / Qafla</div>
+  <div style="display:grid;grid-template-columns:1.15fr 1fr;gap:12px;margin-top:6px">
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;gap:8px;align-items:center"><span style="width:38px;height:38px;border:2px solid #222;display:flex;align-items:center;justify-content:center;font-family:Kalam;font-size:20px">Q</span><span style="border:2px solid #222;padding:2px 8px;font-size:12px">■ VERIFIED</span><span style="font-size:12px;color:#2a78d6">● RAISING</span></div>
+      <div style="font-family:Kalam;font-weight:700;font-size:56px;line-height:.9">Qafla</div>
+      <div style="height:8px;background:#ccc;width:85%"></div><div style="height:8px;background:#ccc;width:60%"></div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;font-size:11px;border-top:1px solid #222;padding-top:4px"><span>Industry</span><span>Stage</span><span>Location</span><span>Founded</span><span>Team · Web</span></div>
+    </div>
+    <div style="border:2px dashed #222;border-radius:4px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;height:170px;background:#f7f7f7">mini globe, zoomed on Riyadh<br />hover nodes</div>
+  </div>
+  <div style="display:grid;grid-template-columns:110px 1fr 210px;gap:12px;margin-top:14px;border-top:2px solid #222;padding-top:10px">
+    <div style="font-size:12px;line-height:1.9">01 Overview<br />02 Model<br />03 Financials<br />04 Team<br />05 Terms<br />06 Documents<br />07 Verification<span style="display:block;color:#2a78d6">(sticky nav)</span></div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div><b style="font-size:13px">01 OVERVIEW</b><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px"><div style="border:1px solid #222;padding:5px;font-size:12px">Problem</div><div style="border:1px solid #222;padding:5px;font-size:12px">Solution</div><div style="border:1px solid #222;padding:5px;font-size:12px">Target market</div></div></div>
+      <div><b style="font-size:13px">02 BUSINESS MODEL CANVAS</b><div style="display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:28px 28px 22px;gap:2px;margin-top:4px;font-size:9px"><div style="grid-row:span 2;border:1px solid #222;padding:2px">Partners</div><div style="border:1px solid #222;padding:2px">Activities</div><div style="grid-row:span 2;border:2px solid #222;padding:2px;background:#ffe58f">Value prop</div><div style="border:1px solid #222;padding:2px">Relations</div><div style="grid-row:span 2;border:1px solid #222;padding:2px">Segments</div><div style="border:1px solid #222;padding:2px">Resources</div><div style="border:1px solid #222;padding:2px">Channels</div><div style="grid-column:span 2;border:1px solid #222;padding:2px">Costs</div><div style="grid-column:span 3;border:1px solid #222;padding:2px">Revenue</div></div></div>
+      <div><b style="font-size:13px">03 FINANCIALS</b><div style="display:flex;gap:8px;margin-top:4px;align-items:flex-end"><div style="display:flex;align-items:flex-end;gap:2px;height:44px;flex:1;border-bottom:1px solid #222"><sc-for list="{{ bars }}" as="b" hint-placeholder-count="12"><div style="flex:1;height:{{ b.h }};background:{{ b.c }}"></div></sc-for></div><div style="font-size:11px;line-height:1.5">MRR · Growth<br />Expenses · Break-even</div></div></div>
+      <div><b style="font-size:13px">04 TEAM</b><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px"><sc-for list="{{ four }}" as="t" hint-placeholder-count="4"><div style="height:46px;border:1px solid #222;background:linear-gradient(to top right,transparent 49%,#222 49.5%,#222 50.5%,transparent 51%),linear-gradient(to top left,transparent 49%,#222 49.5%,#222 50.5%,transparent 51%)"></div></sc-for></div></div>
+      <div style="font-size:12px"><b>05</b> Use of funds bar + terms list · <b>06</b> Documents table (some locked) · <b>07</b> 3 verification checks</div>
+    </div>
+    <div style="border:2px solid #222;padding:10px;display:flex;flex-direction:column;gap:7px;align-self:start;background:#fafafa">
+      <span style="font-size:11px">INVESTMENT SOUGHT</span><b style="font-family:Kalam;font-size:28px;background:#ffe58f;align-self:flex-start;padding:0 4px">$1,200,000</b>
+      <div style="font-size:11px;line-height:1.7;border-top:1px solid #222">Min · Max · Type · Offers</div>
+      <div style="height:5px;border:1px solid #222"><div style="width:42%;height:100%;background:#222"></div></div>
+      <span style="background:#222;color:#fff;padding:6px;text-align:center">Make an offer →</span><span style="border:2px solid #222;padding:4px;text-align:center">Contact rep ↗</span><span style="font-size:12px">☆ Save</span>
+      <span style="font-size:11px;color:#2a78d6">sticky on scroll</span>
+    </div>
+  </div>
+</div>
+    </div>
+  </div>
+</section>
+<section id="offer" data-screen-label="04 Investment Offer" style="scroll-margin-top:72px;padding:64px 0;border-top:2px solid #222">
+  <div style="display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start">
+    <div style="position:sticky;top:88px;display:flex;flex-direction:column;gap:18px;flex:1 1 280px;max-width:360px">
+      <div style="display:flex;align-items:baseline;gap:12px"><span style="font-family:'Geist Mono',monospace;font-size:13px;padding:3px 8px;background:#222;color:#fff">04</span><span style="font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.08em;color:#6b665c">INVESTORS · FOUNDERS (COUNTER)</span></div>
+      <h2 style="margin:0;font-family:Kalam,cursive;font-weight:700;font-size:40px;line-height:1">Investment Offer</h2>
+      <p style="margin:0;font-size:19px;line-height:1.4">Structure a clear, non-binding proposal both sides read the same way.</p>
+      <div><div style="font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.12em;color:#6b665c;margin-bottom:4px">KEY ELEMENTS</div><ul style="margin:0;padding:0;list-style:none;font-size:16px;line-height:1.35"><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">4-step progress: Terms → Review → Sent → Negotiation</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Amount with requested-range indicator</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Structure radio list (changes fields)</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Conditions + value beyond capital</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Live term summary panel</li></ul></div>
+      <div><div style="font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.12em;color:#6b665c;margin-bottom:4px">INTERACTIONS</div><ul style="margin:0;padding:0;list-style:none;font-size:16px;line-height:1.35"><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Valuation recalculates as you type</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Counter view shows v1 vs v2 differences</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Accept / counter / withdraw</li></ul></div>
+      <div><div style="font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.12em;color:#6b665c;margin-bottom:8px">LEADS TO</div><div style="display:flex;flex-wrap:wrap;gap:6px"><a href="#deal" style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1.5px solid #222;border-radius:999px;font-size:15px;background:#fff" style-hover="background:#ffe58f">05 Deal Room →</a><a href="#investor" style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1.5px solid #222;border-radius:999px;font-size:15px;background:#fff" style-hover="background:#ffe58f">07 Investor Dashboard →</a></div></div>
+      <a href="Investment Offer.dc.html" style="font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.06em;border-bottom:1.5px solid #222;align-self:flex-start;padding-bottom:2px">OPEN HI-FI DESIGN ↗</a>
+    </div>
+    <div style="flex:999 1 520px;min-width:0;overflow-x:auto;padding:4px 8px 12px 4px">
+      <div style="width:760px;background:#fff;border:1.5px solid #222;border-radius:6px;box-shadow:4px 4px 0 #222;overflow:hidden;padding:18px">
+  <div style="display:flex;justify-content:space-between;border-bottom:2px solid #222;padding-bottom:8px;font-size:13px"><b style="font-family:Kalam;font-size:18px">■ VenNext</b><span style="display:flex;gap:12px"><u><b>01 Terms</b></u><span>02 Review</span><span>03 Sent</span><span>04 Negotiation</span></span><span>Cancel ×</span></div>
+  <div style="display:grid;grid-template-columns:1fr 260px;gap:16px;margin-top:12px">
+    <div style="display:flex;flex-direction:column;gap:9px">
+      <div style="font-family:Kalam;font-weight:700;font-size:28px">Structure your offer.</div>
+      <div style="border-top:2px solid #222;padding-top:4px"><span style="font-size:11px">AMOUNT (USD) · in range ✓</span><div style="font-family:Kalam;font-size:34px">$ 1,200,000</div><div style="height:3px;background:#ddd;position:relative"><div style="position:absolute;left:12%;width:62%;height:3px;background:#222"></div><div style="position:absolute;left:60%;top:-5px;width:2px;height:13px;background:#2a78d6"></div></div></div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);border:2px solid #222;font-size:12px;text-align:center"><span style="background:#222;color:#fff;padding:5px">Equity</span><span style="padding:5px;border-left:2px solid #222">Rev share</span><span style="padding:5px;border-left:2px solid #222">Buyout</span><span style="padding:5px;border-left:2px solid #222">Temp.</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12px"><div style="border-bottom:2px solid #222">Equity % <b style="font-family:Kalam;font-size:22px">12.0</b></div><div style="border-bottom:2px solid #222">Vesting <b style="font-family:Kalam;font-size:22px">36</b> mo</div></div>
+      <div style="font-size:13px;line-height:1.7">☑ Board observer seat<br />☑ Pro-rata rights<br />☑ Quarterly info rights<br />☐ Use of funds as stated</div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;font-size:11px"><sc-for list="{{ vals }}" as="v" hint-placeholder-count="6"><span style="border:1px solid #222;padding:2px 6px;border-radius:10px;background:{{ v.bg }}">{{ v.t }}</span></sc-for></div>
+      <div style="border:2px solid #222;height:44px;padding:5px;font-size:12px;color:#888">Message to the founder…</div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><span style="border-bottom:2px solid #222;font-size:13px">Expires 17 Oct 📅</span><span style="background:#222;color:#fff;padding:7px 14px">Review offer →</span></div>
+    </div>
+    <div style="border:2px solid #222;padding:10px;background:#fafafa;display:flex;flex-direction:column;gap:6px;align-self:start">
+      <span style="font-size:11px">TERM SUMMARY · LIVE</span><b style="font-size:14px">Meridian → Qafla</b><b style="font-family:Kalam;font-size:28px;background:#ffe58f;align-self:flex-start;padding:0 3px">$1,200,000</b>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:12px"><span style="border:1px solid #222;padding:4px">Equity 12%</span><span style="border:1px solid #222;padding:4px">Post $10M</span><span style="border:1px solid #222;padding:4px">Pre $8.8M</span><span style="border:1px solid #222;padding:4px">Exp 17 Oct</span></div>
+      <span style="font-size:11px;color:#2a78d6">updates as you type</span>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;border-top:2px dashed #222;padding-top:10px;font-size:12px">
+    <div style="border:2px solid #222;padding:8px"><b>02 REVIEW</b><br />"You are offering $X for Y%" · summary table · [← Edit] [Send]</div>
+    <div style="border:2px solid #222;padding:8px"><b>03 SENT</b><br />○ Pending · offer ID · amount · [Preview response] [My offers]</div>
+    <div style="border:2px solid #222;padding:8px"><b>04 COUNTER</b><br />v1 vs v2 diff table (struck → new) · founder note · [Accept] [Counter] [Deal room] [Withdraw]</div>
+  </div>
+</div>
+    </div>
+  </div>
+</section>
+<section id="deal" data-screen-label="05 Deal Room" style="scroll-margin-top:72px;padding:64px 0;border-top:2px solid #222">
+  <div style="display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start">
+    <div style="position:sticky;top:88px;display:flex;flex-direction:column;gap:18px;flex:1 1 280px;max-width:360px">
+      <div style="display:flex;align-items:baseline;gap:12px"><span style="font-family:'Geist Mono',monospace;font-size:13px;padding:3px 8px;background:#222;color:#fff">05</span><span style="font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.08em;color:#6b665c">BOTH PARTIES IN A DEAL</span></div>
+      <h2 style="margin:0;font-family:Kalam,cursive;font-weight:700;font-size:40px;line-height:1">Deal Room</h2>
+      <p style="margin:0;font-size:19px;line-height:1.4">One workspace from first contact to agreement.</p>
+      <div><div style="font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.12em;color:#6b665c;margin-bottom:4px">KEY ELEMENTS</div><ul style="margin:0;padding:0;list-style:none;font-size:16px;line-height:1.35"><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Deal pipeline (Contact → Offer → Negotiation → Agreement)</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Tabs: Timeline, Messages, Files, Meetings</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Current terms rail + key dates + participants</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Notifications dropdown</li></ul></div>
+      <div><div style="font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.12em;color:#6b665c;margin-bottom:4px">INTERACTIONS</div><ul style="margin:0;padding:0;list-style:none;font-size:16px;line-height:1.35"><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Send messages</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Propose meeting times across time zones</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Revise or withdraw terms</li></ul></div>
+      <div><div style="font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.12em;color:#6b665c;margin-bottom:8px">LEADS TO</div><div style="display:flex;flex-wrap:wrap;gap:6px"><a href="#offer" style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1.5px solid #222;border-radius:999px;font-size:15px;background:#fff" style-hover="background:#ffe58f">04 Investment Offer →</a></div></div>
+      <a href="Deal Room.dc.html" style="font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.06em;border-bottom:1.5px solid #222;align-self:flex-start;padding-bottom:2px">OPEN HI-FI DESIGN ↗</a>
+    </div>
+    <div style="flex:999 1 520px;min-width:0;overflow-x:auto;padding:4px 8px 12px 4px">
+      <div style="width:760px;background:#fff;border:1.5px solid #222;border-radius:6px;box-shadow:4px 4px 0 #222;overflow:hidden;display:grid;grid-template-columns:130px 1fr">
+  <div style="border-right:2px solid #222;padding:12px;font-size:13px;line-height:2;background:#f7f7f7"><b style="font-family:Kalam;font-size:16px">■ VenNext</b><br />Dashboard<br />My offers<br /><b style="border-left:3px solid #2a78d6;padding-left:4px">Deal rooms</b><br />Messages<br />Meetings<br />Notifications<br />Settings<br />[ Find startups ]<div style="margin-top:20px;border-top:1px solid #222;padding-top:6px">◯ Layla H.</div></div>
+  <div style="padding:14px">
+    <div style="display:flex;justify-content:space-between;font-size:12px"><span>DR-0419 · opened 18 Sep</span><span style="display:flex;gap:6px"><span style="border:2px solid #222;padding:2px 6px">🔔 4</span><span style="background:#222;color:#fff;padding:2px 8px">Schedule</span></span></div>
+    <div style="display:flex;justify-content:space-between;align-items:end;margin-top:6px"><b style="font-family:Kalam;font-size:26px">Qafla × Meridian Gulf</b><span style="font-size:11px;display:flex;gap:4px"><span style="background:#ffe58f;border:1px solid #222;padding:2px 5px">● Negotiation</span><span style="border:1px solid #222;padding:2px 5px">Verified</span></span></div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px;font-size:11px"><div style="border-top:3px solid #222;padding-top:2px">Contact ✓</div><div style="border-top:3px solid #222;padding-top:2px">Offer ✓</div><div style="border-top:3px solid #2a78d6;padding-top:2px;color:#2a78d6">Negotiation (v3)</div><div style="border-top:3px solid #ccc;padding-top:2px;color:#999">Agreement</div></div>
+    <div style="display:flex;gap:16px;margin-top:10px;border-bottom:2px solid #222;font-size:13px"><u><b>Timeline 9</b></u><span>Messages 4</span><span>Files 6</span><span>Meetings 2</span></div>
+    <div style="display:grid;grid-template-columns:1fr 190px;gap:12px;margin-top:10px">
+      <div style="display:flex;flex-direction:column;gap:8px"><sc-for list="{{ tl }}" as="e" hint-placeholder-count="6"><div style="display:grid;grid-template-columns:60px 12px 1fr;gap:6px;font-size:11px;align-items:start"><span style="color:#666;text-align:right">{{ e.d }}</span><span style="width:9px;height:9px;border:2px solid #222;border-radius:50%;background:{{ e.bg }};margin-top:2px"></span><span><b style="font-size:12px">{{ e.t }}</b><div style="height:5px;background:#ccc;margin-top:3px;width:80%"></div></span></div></sc-for></div>
+      <div style="border:2px solid #222;padding:8px;font-size:12px;display:flex;flex-direction:column;gap:5px;background:#fafafa"><span style="font-size:10px">CURRENT TERMS · V3</span><b style="font-family:Kalam;font-size:22px;background:#ffe58f;align-self:flex-start;padding:0 3px">$1,200,000</b><span>Equity 10.5% · Post $11.4M</span><span>Board · Awaiting reply</span><span style="display:flex;gap:4px"><span style="border:1px solid #222;padding:2px 6px">Revise</span><span style="border:1px solid #222;padding:2px 6px">Withdraw</span></span><span style="border-top:1px solid #222;padding-top:4px">Key dates ×3</span><span>Participants ×3</span></div>
+    </div>
+    <div style="margin-top:10px;background:#ffe58f;padding:5px 8px;font-size:12px;transform:rotate(-.8deg)">Other tabs: Messages = thread + composer · Files = table + drop zone · Meetings = confirmed card + time-slot picker (time-zone aware)</div>
+  </div>
+</div>
+    </div>
+  </div>
+</section>
+<section id="founder" data-screen-label="06 Founder Dashboard" style="scroll-margin-top:72px;padding:64px 0;border-top:2px solid #222">
+  <div style="display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start">
+    <div style="position:sticky;top:88px;display:flex;flex-direction:column;gap:18px;flex:1 1 280px;max-width:360px">
+      <div style="display:flex;align-items:baseline;gap:12px"><span style="font-family:'Geist Mono',monospace;font-size:13px;padding:3px 8px;background:#222;color:#fff">06</span><span style="font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.08em;color:#6b665c">STARTUP REPRESENTATIVES</span></div>
+      <h2 style="margin:0;font-family:Kalam,cursive;font-weight:700;font-size:40px;line-height:1">Founder Dashboard</h2>
+      <p style="margin:0;font-size:19px;line-height:1.4">Track interest and compare offers side by side.</p>
+      <div><div style="font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.12em;color:#6b665c;margin-bottom:4px">KEY ELEMENTS</div><ul style="margin:0;padding:0;list-style:none;font-size:16px;line-height:1.35"><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Role switcher + sidebar nav</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">KPIs incl. 30-day profile views</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Offer comparison matrix (3 investors)</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Investment readiness checklist</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Notifications</li></ul></div>
+      <div><div style="font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.12em;color:#6b665c;margin-bottom:4px">INTERACTIONS</div><ul style="margin:0;padding:0;list-style:none;font-size:16px;line-height:1.35"><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Accept / counter / reject / request changes per offer</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Open Deal Room</li></ul></div>
+      <div><div style="font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.12em;color:#6b665c;margin-bottom:8px">LEADS TO</div><div style="display:flex;flex-wrap:wrap;gap:6px"><a href="#deal" style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1.5px solid #222;border-radius:999px;font-size:15px;background:#fff" style-hover="background:#ffe58f">05 Deal Room →</a><a href="#offer" style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1.5px solid #222;border-radius:999px;font-size:15px;background:#fff" style-hover="background:#ffe58f">04 Investment Offer →</a><a href="#startup" style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1.5px solid #222;border-radius:999px;font-size:15px;background:#fff" style-hover="background:#ffe58f">03 Startup Details →</a></div></div>
+      <a href="Founder Dashboard.dc.html" style="font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.06em;border-bottom:1.5px solid #222;align-self:flex-start;padding-bottom:2px">OPEN HI-FI DESIGN ↗</a>
+    </div>
+    <div style="flex:999 1 520px;min-width:0;overflow-x:auto;padding:4px 8px 12px 4px">
+      <div style="width:760px;background:#fff;border:1.5px solid #222;border-radius:6px;box-shadow:4px 4px 0 #222;overflow:hidden;display:grid;grid-template-columns:130px 1fr">
+  <div style="border-right:2px solid #222;padding:12px;font-size:13px;line-height:2;background:#f7f7f7"><b style="font-family:Kalam;font-size:16px">■ VenNext</b><div style="display:flex;font-size:9px;border:1px solid #222;margin:4px 0"><span style="flex:1;background:#222;color:#fff;text-align:center">FND</span><span style="flex:1;text-align:center">INV</span><span style="flex:1;text-align:center">ADM</span></div><b style="border-left:3px solid #2a78d6;padding-left:4px">Dashboard</b><br />My startup<br />Readiness<br />Team<br />Offers 3<br />Deal rooms<br />Messages<br />Meetings</div>
+  <div style="padding:14px">
+    <div style="display:flex;justify-content:space-between;align-items:end;border-bottom:2px solid #222;padding-bottom:8px"><b style="font-family:Kalam;font-size:26px">Qafla is raising $1.2M.</b><span style="font-size:11px">[Published] [Verified]</span></div>
+    <div style="display:grid;grid-template-columns:1.6fr repeat(4,1fr);border-bottom:1px solid #222">
+      <div style="padding:8px 8px 8px 0;font-size:11px">PROFILE VIEWS<div style="display:flex;align-items:end;gap:6px"><b style="font-family:Kalam;font-size:24px">2,418</b><div style="display:flex;align-items:end;gap:1px;height:24px;flex:1"><sc-for list="{{ bars }}" as="b" hint-placeholder-count="12"><div style="flex:1;height:{{ b.h }};background:#999"></div></sc-for></div></div></div>
+      <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4"><div style="padding:8px;border-left:1px solid #222;font-size:11px">{{ k.l }}<b style="display:block;font-family:Kalam;font-size:24px">{{ k.v }}</b></div></sc-for>
+    </div>
+    <b style="font-family:Kalam;font-size:18px;display:block;margin-top:10px">Compare offers</b>
+    <div style="display:grid;grid-template-columns:90px repeat(3,1fr);font-size:11px;border-top:2px solid #222;margin-top:4px">
+      <span></span><span style="padding:4px;border-left:1px solid #222;background:#ffe58f"><b>Meridian</b><br />● negotiation</span><span style="padding:4px;border-left:1px solid #222"><b>Sadeem</b><br />○ pending</span><span style="padding:4px;border-left:1px solid #222"><b>Nakheel</b><br />! changes</span>
+      <sc-for list="{{ cmp }}" as="c" hint-placeholder-count="6"><div style="display:contents"><span style="padding:4px 0;border-top:1px solid #bbb;color:#666">{{ c }}</span><div style="border-top:1px solid #bbb;border-left:1px solid #222;padding:6px 4px"><div style="height:5px;background:#ccc"></div></div><div style="border-top:1px solid #bbb;border-left:1px solid #222;padding:6px 4px"><div style="height:5px;background:#ccc"></div></div><div style="border-top:1px solid #bbb;border-left:1px solid #222;padding:6px 4px"><div style="height:5px;background:#ccc"></div></div></div></sc-for>
+      <span></span><span style="padding:4px;border-left:1px solid #222;border-top:2px solid #222">[Deal room]</span><span style="padding:4px;border-left:1px solid #222;border-top:2px solid #222">[Accept][Counter][Reject]</span><span style="padding:4px;border-left:1px solid #222;border-top:2px solid #222">[Req. changes][Reject]</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:12px;margin-top:12px">
+      <div><b style="font-family:Kalam;font-size:16px">Investment readiness 94%</b><sc-for list="{{ ready }}" as="r" hint-placeholder-count="7"><div style="display:grid;grid-template-columns:1fr 80px 30px;gap:6px;align-items:center;font-size:11px;border-bottom:1px solid #ccc;padding:3px 0"><span>{{ r.k }}</span><div style="height:4px;background:#ddd"><div style="height:4px;width:{{ r.w }};background:#222"></div></div><span>{{ r.l }}</span></div></sc-for></div>
+      <div><b style="font-family:Kalam;font-size:16px">Notifications</b><sc-for list="{{ six }}" as="n" hint-placeholder-count="6"><div style="display:flex;gap:6px;align-items:center;border-bottom:1px solid #ccc;padding:4px 0"><span style="width:6px;height:6px;border-radius:50%;background:#2a78d6"></span><div style="height:5px;background:#ccc;flex:1"></div></div></sc-for></div>
+    </div>
+  </div>
+</div>
+    </div>
+  </div>
+</section>
+<section id="investor" data-screen-label="07 Investor Dashboard" style="scroll-margin-top:72px;padding:64px 0;border-top:2px solid #222">
+  <div style="display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start">
+    <div style="position:sticky;top:88px;display:flex;flex-direction:column;gap:18px;flex:1 1 280px;max-width:360px">
+      <div style="display:flex;align-items:baseline;gap:12px"><span style="font-family:'Geist Mono',monospace;font-size:13px;padding:3px 8px;background:#222;color:#fff">07</span><span style="font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.08em;color:#6b665c">INVESTORS</span></div>
+      <h2 style="margin:0;font-family:Kalam,cursive;font-weight:700;font-size:40px;line-height:1">Investor Dashboard</h2>
+      <p style="margin:0;font-size:19px;line-height:1.4">See the pipeline filtered to your thesis and track every offer.</p>
+      <div><div style="font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.12em;color:#6b665c;margin-bottom:4px">KEY ELEMENTS</div><ul style="margin:0;padding:0;list-style:none;font-size:16px;line-height:1.35"><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Thesis statement</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">KPIs</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Matching startups with reasons</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Sent offers table with status</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Favorites + investment history</li></ul></div>
+      <div><div style="font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.12em;color:#6b665c;margin-bottom:4px">INTERACTIONS</div><ul style="margin:0;padding:0;list-style:none;font-size:16px;line-height:1.35"><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Open a match → Startup Details</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Resend expired offers</li></ul></div>
+      <div><div style="font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.12em;color:#6b665c;margin-bottom:8px">LEADS TO</div><div style="display:flex;flex-wrap:wrap;gap:6px"><a href="#startup" style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1.5px solid #222;border-radius:999px;font-size:15px;background:#fff" style-hover="background:#ffe58f">03 Startup Details →</a><a href="#deal" style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1.5px solid #222;border-radius:999px;font-size:15px;background:#fff" style-hover="background:#ffe58f">05 Deal Room →</a><a href="#offer" style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1.5px solid #222;border-radius:999px;font-size:15px;background:#fff" style-hover="background:#ffe58f">04 Investment Offer →</a></div></div>
+      <a href="Investor Dashboard.dc.html" style="font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.06em;border-bottom:1.5px solid #222;align-self:flex-start;padding-bottom:2px">OPEN HI-FI DESIGN ↗</a>
+    </div>
+    <div style="flex:999 1 520px;min-width:0;overflow-x:auto;padding:4px 8px 12px 4px">
+      <div style="width:760px;background:#fff;border:1.5px solid #222;border-radius:6px;box-shadow:4px 4px 0 #222;overflow:hidden;display:grid;grid-template-columns:130px 1fr">
+  <div style="border-right:2px solid #222;padding:12px;font-size:13px;line-height:2;background:#f7f7f7"><b style="font-family:Kalam;font-size:16px">■ VenNext</b><div style="display:flex;font-size:9px;border:1px solid #222;margin:4px 0"><span style="flex:1;text-align:center">FND</span><span style="flex:1;background:#222;color:#fff;text-align:center">INV</span><span style="flex:1;text-align:center">ADM</span></div><b style="border-left:3px solid #2a78d6;padding-left:4px">Dashboard</b><br />My offers<br />Deal rooms 2<br />Messages 3<br />Meetings<br />Notifications<br />Settings<br />[ Find startups ]</div>
+  <div style="padding:14px">
+    <div style="border-bottom:2px solid #222;padding-bottom:8px"><span style="font-size:11px">YOUR THESIS</span><div style="font-family:Kalam;font-size:22px;line-height:1.1">Logistics + fintech, Seed–Series A, <span style="background:#ffe58f">$500K–$3M</span>, GCC. <u style="font-size:13px;font-family:'Patrick Hand'">Edit</u></div></div>
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid #222"><sc-for list="{{ ikpis }}" as="k" hint-placeholder-count="5"><div style="padding:8px;border-right:1px solid #ccc;font-size:11px">{{ k.l }}<b style="display:block;font-family:Kalam;font-size:22px">{{ k.v }}</b></div></sc-for></div>
+    <b style="font-family:Kalam;font-size:18px;display:block;margin-top:10px">Matching your thesis</b>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px"><sc-for list="{{ three }}" as="c" hint-placeholder-count="3"><div style="border:2px solid #222;padding:8px;display:flex;flex-direction:column;gap:5px"><span style="font-size:10px">IND · STAGE · CITY · $X.XM</span><div style="height:12px;background:#888;width:60%"></div><div style="height:5px;background:#ccc"></div><span style="font-size:10px;display:flex;gap:3px"><span style="border:1px solid #222;padding:0 3px">✓ Industry</span><span style="border:1px solid #222;padding:0 3px">✓ Ticket</span></span></div></sc-for></div>
+    <b style="font-family:Kalam;font-size:18px;display:block;margin-top:10px">Sent offers</b>
+    <div style="border-top:2px solid #222;font-size:11px"><sc-for list="{{ offers }}" as="o" hint-placeholder-count="5"><div style="display:grid;grid-template-columns:60px 1.4fr 1fr 1fr 1.2fr 50px;gap:6px;padding:5px 0;border-bottom:1px solid #ccc;align-items:center"><span>OF-XXXX</span><div style="height:8px;background:#888;width:60%"></div><b>$X.XM</b><div style="height:5px;background:#ccc"></div><span>{{ o }}</span><u>Open</u></div></sc-for></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;font-size:12px"><div style="border:2px solid #222;padding:8px">★ Favorites list (6) · status note per row</div><div style="border:2px solid #222;padding:8px">Investment history · recorded agreements + disclaimer</div></div>
+  </div>
+</div>
+    </div>
+  </div>
+</section>
+<section id="admin" data-screen-label="08 Admin Console" style="scroll-margin-top:72px;padding:64px 0;border-top:2px solid #222">
+  <div style="display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start">
+    <div style="position:sticky;top:88px;display:flex;flex-direction:column;gap:18px;flex:1 1 280px;max-width:360px">
+      <div style="display:flex;align-items:baseline;gap:12px"><span style="font-family:'Geist Mono',monospace;font-size:13px;padding:3px 8px;background:#222;color:#fff">08</span><span style="font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.08em;color:#6b665c">VENNEXT REVIEW TEAM</span></div>
+      <h2 style="margin:0;font-family:Kalam,cursive;font-weight:700;font-size:40px;line-height:1">Admin Console</h2>
+      <p style="margin:0;font-size:19px;line-height:1.4">Review and verify startups before they become visible.</p>
+      <div><div style="font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.12em;color:#6b665c;margin-bottom:4px">KEY ELEMENTS</div><ul style="margin:0;padding:0;list-style:none;font-size:16px;line-height:1.35"><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Platform KPIs + top industries</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Review queue with 3 verification checks per startup</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Decision panel with note field</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Offer monitoring, reports, categories</li></ul></div>
+      <div><div style="font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.12em;color:#6b665c;margin-bottom:4px">INTERACTIONS</div><ul style="margin:0;padding:0;list-style:none;font-size:16px;line-height:1.35"><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Approve & publish / request changes / reject</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Decision advances to next item</li></ul></div>
+      
+      <a href="Admin Console.dc.html" style="font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.06em;border-bottom:1.5px solid #222;align-self:flex-start;padding-bottom:2px">OPEN HI-FI DESIGN ↗</a>
+    </div>
+    <div style="flex:999 1 520px;min-width:0;overflow-x:auto;padding:4px 8px 12px 4px">
+      <div style="width:760px;background:#fff;border:1.5px solid #222;border-radius:6px;box-shadow:4px 4px 0 #222;overflow:hidden;display:grid;grid-template-columns:130px 1fr">
+  <div style="border-right:2px solid #222;padding:12px;font-size:13px;line-height:2;background:#222;color:#fff"><b style="font-family:Kalam;font-size:16px">■ VenNext</b><div style="display:flex;font-size:9px;border:1px solid #fff;margin:4px 0"><span style="flex:1;text-align:center">FND</span><span style="flex:1;text-align:center">INV</span><span style="flex:1;background:#fff;color:#222;text-align:center">ADM</span></div><b style="border-left:3px solid #ffe58f;padding-left:4px">Dashboard</b><br />Users<br />Startups 6<br />Verification<br />Offers<br />Reports 2<br />Categories<br />Statistics</div>
+  <div style="padding:14px">
+    <div style="display:flex;justify-content:space-between;align-items:end;border-bottom:2px solid #222;padding-bottom:8px"><b style="font-family:Kalam;font-size:26px">6 startups awaiting review.</b><span style="font-size:11px">median 2.4 days</span></div>
+    <div style="display:grid;grid-template-columns:repeat(5,1fr) 1.6fr;border-bottom:1px solid #222"><sc-for list="{{ akpis }}" as="k" hint-placeholder-count="5"><div style="padding:8px;border-right:1px solid #ccc;font-size:11px">{{ k.l }}<b style="display:block;font-family:Kalam;font-size:22px">{{ k.v }}</b></div></sc-for><div style="padding:6px;font-size:10px">Top industries<sc-for list="{{ hb }}" as="h" hint-placeholder-count="5"><div style="height:5px;background:#888;width:{{ h }};margin-top:3px"></div></sc-for></div></div>
+    <div style="display:grid;grid-template-columns:1fr 220px;gap:12px;margin-top:10px">
+      <div><b style="font-family:Kalam;font-size:17px">Review queue</b><div style="border-top:2px solid #222;margin-top:4px"><sc-for list="{{ q }}" as="r" hint-placeholder-count="6"><div style="display:grid;grid-template-columns:1.4fr 80px 30px 70px;gap:6px;padding:6px 4px;border-bottom:1px solid #ccc;align-items:center;font-size:11px;background:{{ r.bg }}"><div style="display:flex;flex-direction:column;gap:3px"><div style="height:8px;background:#888;width:60%"></div><div style="height:4px;background:#ccc"></div></div><span style="display:flex;gap:2px"><span style="width:16px;height:16px;border:1px solid #222;background:{{ r.c1 }}"></span><span style="width:16px;height:16px;border:1px solid #222;background:{{ r.c2 }}"></span><span style="width:16px;height:16px;border:1px dashed #222"></span></span><span>3D</span><span>In review</span></div></sc-for></div><div style="font-size:10px;color:#666;margin-top:3px">■ verified ◌ pending ! changes × rejected – none</div></div>
+      <div style="border:2px solid #222;padding:8px;display:flex;flex-direction:column;gap:6px;background:#fafafa;align-self:start;font-size:12px"><span style="font-size:10px">SU-4410 · SUBMITTED 3D AGO</span><b style="font-family:Kalam;font-size:20px">Tahseel</b><span>✓ Identity · ✓ Business · ◌ Documents</span><div style="border:1px solid #222;height:30px;padding:3px;color:#888;font-size:11px">Note to representative…</div><div style="display:grid;grid-template-columns:1.2fr 1fr .8fr;gap:3px;font-size:10px;text-align:center"><span style="background:#222;color:#fff;padding:4px 0">Approve</span><span style="border:1px solid #222;padding:4px 0">Changes</span><span style="border:1px solid #222;padding:4px 0">Reject</span></div><span style="font-size:10px;color:#2a78d6">decision → advances to next item</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1.3fr 1fr .8fr;gap:10px;margin-top:10px;font-size:12px"><div style="border:2px solid #222;padding:6px">Offer monitoring (pair · amount · status)</div><div style="border:2px solid #222;padding:6px">Reports (open / resolved)</div><div style="border:2px solid #222;padding:6px">Categories + add</div></div>
+  </div>
+</div>
+    </div>
+  </div>
+</section>
+<section id="system" data-screen-label="09 Design System" style="scroll-margin-top:72px;padding:64px 0;border-top:2px solid #222">
+  <div style="display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start">
+    <div style="position:sticky;top:88px;display:flex;flex-direction:column;gap:18px;flex:1 1 280px;max-width:360px">
+      <div style="display:flex;align-items:baseline;gap:12px"><span style="font-family:'Geist Mono',monospace;font-size:13px;padding:3px 8px;background:#222;color:#fff">09</span><span style="font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.08em;color:#6b665c">DESIGN & DEV TEAM</span></div>
+      <h2 style="margin:0;font-family:Kalam,cursive;font-weight:700;font-size:40px;line-height:1">Design System</h2>
+      <p style="margin:0;font-size:19px;line-height:1.4">The shared visual rules behind every screen.</p>
+      <div><div style="font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.12em;color:#6b665c;margin-bottom:4px">KEY ELEMENTS</div><ul style="margin:0;padding:0;list-style:none;font-size:16px;line-height:1.35"><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Principles</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Color tokens</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Type scale</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Buttons, inputs, tabs, chips</li><li style="padding:5px 0;border-bottom:1px dashed #c9c4b8">Status badges, modal, notifications, loading & empty states</li></ul></div>
+      
+      
+      <a href="Design System.dc.html" style="font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.06em;border-bottom:1.5px solid #222;align-self:flex-start;padding-bottom:2px">OPEN HI-FI DESIGN ↗</a>
+    </div>
+    <div style="flex:999 1 520px;min-width:0;overflow-x:auto;padding:4px 8px 12px 4px">
+      <div style="width:760px;background:#fff;border:1.5px solid #222;border-radius:6px;box-shadow:4px 4px 0 #222;overflow:hidden;padding:18px">
+  <b style="font-family:Kalam;font-size:40px">System</b>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:2px solid #222;padding-top:6px;font-size:12px"><span><b>01</b> two grounds: dark = discover, light = work</span><span><b>02</b> one accent = capital in motion</span><span><b>03</b> lines, not boxes</span></div>
+  <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:10px;font-size:10px"><sc-for list="{{ sw }}" as="s" hint-placeholder-count="6"><div style="height:56px;border:2px solid #222;background:{{ s.bg }};color:{{ s.fg }};display:flex;align-items:flex-end;padding:4px">{{ s.t }}</div></sc-for></div>
+  <div style="margin-top:10px;border-top:2px solid #222;display:flex;flex-direction:column;gap:2px">
+    <div style="display:flex;gap:10px;align-items:baseline;border-bottom:1px solid #ccc"><span style="width:80px;font-size:11px">Display</span><b style="font-family:Kalam;font-size:40px">CAPITAL.</b></div>
+    <div style="display:flex;gap:10px;align-items:baseline;border-bottom:1px solid #ccc"><span style="width:80px;font-size:11px">H1 / H2</span><b style="font-family:Kalam;font-size:24px">Structure your offer.</b></div>
+    <div style="display:flex;gap:10px;align-items:baseline;border-bottom:1px solid #ccc"><span style="width:80px;font-size:11px">Figure</span><b style="font-family:Kalam;font-size:24px;background:#ffe58f">$1,200,000</b></div>
+    <div style="display:flex;gap:10px;align-items:center"><span style="width:80px;font-size:11px">Body / label</span><div style="height:6px;background:#ccc;width:300px"></div><span style="font-size:11px;letter-spacing:.1em">MONO LABEL</span></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;font-size:12px">
+    <div style="border:2px solid #222;padding:8px;display:flex;flex-direction:column;gap:5px"><b>Buttons</b><span style="background:#222;color:#fff;padding:4px 8px;align-self:flex-start">Primary</span><span style="background:#ffe58f;border:1px solid #222;padding:4px 8px;align-self:flex-start">Capital action</span><span style="border:2px solid #222;padding:3px 8px;align-self:flex-start">Secondary</span><u>Text link →</u></div>
+    <div style="border:2px solid #222;padding:8px;display:flex;flex-direction:column;gap:5px"><b>Inputs · tabs · chips</b><span style="border-bottom:2px solid #222">Amount</span><span style="border-bottom:2px solid #c00;color:#c00">Error state</span><span><u>Tab</u> · Tab · Tab</span><span style="display:flex;gap:3px"><span style="border:1px solid #222;padding:0 4px">Seed ×</span><span style="border:1px solid #ccc;padding:0 4px">Growth</span></span></div>
+    <div style="border:2px solid #222;padding:8px;display:flex;flex-direction:column;gap:5px"><b>Status + states</b><span>■ Verified ◌ Pending ! Changes × Rejected</span><span>○ Pending ● Negotiation ● Accepted</span><span>Modal · notification rows · skeleton · empty state</span></div>
+  </div>
+</div>
+    </div>
+  </div>
+</section>
+  <footer style="border-top:2px solid #222;padding:28px 0;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:15px;color:#6b665c">
+    <span>VenNext · wireframes v1 · October 2026</span>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const b = [22, 27, 31, 38, 46, 58, 66, 71, 84, 96, 108, 122];
+    return {
+      steps: [{ n: '01', t: 'Discover', g: 'whole globe, city labels' }, { n: '02', t: 'Evaluate', g: 'zoom to Riyadh + card' }, { n: '03', t: 'Connect', g: 'arc Dubai → Riyadh' }, { n: '04', t: 'Offer', g: 'unrolls to flat map' }, { n: '05', t: 'Deal', g: 'dims, Deal Room card' }],
+      six: ['01', '02', '03', '04', '05', '06'],
+      filters: ['Industry', 'Stage', 'Amount sought'],
+      rows: [0, 1, 2, 3, 4, 5].map(i => ({ star: i === 0 ? '★' : '☆', bg: i === 1 ? '#f2f6fc' : 'transparent' })),
+      bars: b.map((v, i) => ({ h: (v / 122 * 100).toFixed(0) + '%', c: i < 9 ? '#555' : '#ccc' })),
+      four: [1, 2, 3, 4], three: [1, 2, 3],
+      vals: ['Mentorship', 'Industry knowledge', 'Connections', 'Customer access', 'Supplier access', 'Mgmt experience'].map((t, i) => ({ t, bg: [1, 2, 3].includes(i) ? '#ffe58f' : 'transparent' })),
+      tl: [['05 OCT', 'Meeting confirmed', 'transparent'], ['04 OCT', 'Terms v3 proposed', '#ffe58f'], ['04 OCT', 'File shared', 'transparent'], ['04 OCT', 'Counter-offer v2', '#ffe58f'], ['03 OCT', 'Offer v1 sent', '#222'], ['18 SEP', 'Deal room opened', '#222']].map(([d, t, bg]) => ({ d, t, bg })),
+      kpis: [{ l: 'RECEIVED', v: '3' }, { l: 'PENDING', v: '1' }, { l: 'NEGOTIATING', v: '1' }, { l: 'ACCEPTED', v: '0' }],
+      cmp: ['Amount', 'Type', 'Equity', 'Valuation', 'Value added', 'Expires'],
+      ready: ['Company info', 'Problem & solution', 'Team', 'BMC', 'Business plan', 'Financials', 'Terms'].map((k, i) => ({ k, w: i === 4 ? '80%' : '100%', l: i === 4 ? '80%' : '✓' })),
+      ikpis: [{ l: 'SENT', v: '5' }, { l: 'NEGOTIATING', v: '1' }, { l: 'ACCEPTED', v: '2' }, { l: 'FAVORITES', v: '6' }, { l: 'COMMITTED', v: '$2.1M' }],
+      offers: ['● Negotiation', '○ Pending', '● Accepted', '○ Expired', '○ Withdrawn'],
+      akpis: [{ l: 'USERS', v: '1,284' }, { l: 'STARTUPS', v: '186' }, { l: 'INVESTORS', v: '412' }, { l: 'OFFERS', v: '327' }, { l: 'ACCEPTED', v: '41' }],
+      hb: ['100%', '85%', '70%', '55%', '40%'],
+      q: [0, 1, 2, 3, 4, 5].map(i => ({ bg: i === 0 ? '#f2f6fc' : 'transparent', c1: i < 4 ? '#222' : 'transparent', c2: i < 3 && i !== 1 ? '#222' : 'transparent' })),
+      sw: [{ t: 'Deep teal bg', bg: '#333', fg: '#fff' }, { t: 'Surface', bg: '#555', fg: '#fff' }, { t: 'Ink / text', bg: '#eee', fg: '#222' }, { t: 'Paper', bg: '#fafafa', fg: '#222' }, { t: 'Accent', bg: '#ffe58f', fg: '#222' }, { t: 'Secondary', bg: '#cfe1f7', fg: '#222' }]
+    };
+  }
+}
+</script>
+</body>
+</html>
