@@ -1,0 +1,411 @@
+import { Bell, Check } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useSearchParams } from 'react-router'
+import { Button } from '../components/Button'
+import { Status } from '../components/Status'
+import { IconButton } from '../components/ui'
+import * as deal from '../data/deal'
+import type { TimelineEvent } from '../data/deal'
+
+type Tab = 'timeline' | 'messages' | 'files' | 'meetings'
+const TABS: Tab[] = ['timeline', 'messages', 'files', 'meetings']
+
+export default function DealRoom() {
+  const [params, setParams] = useSearchParams()
+  const raw = params.get('tab') as Tab | null
+  const tab: Tab = raw && TABS.includes(raw) ? raw : 'timeline'
+  const [sent, setSent] = useState<string[]>([])
+
+  const pick = (t: Tab) => setParams(t === 'timeline' ? {} : { tab: t })
+  const labels: Record<Tab, [string, number]> = {
+    timeline: ['Timeline', deal.timeline.length],
+    messages: ['Messages', deal.messages.length + sent.length],
+    files: ['Shared files', deal.files.length],
+    meetings: ['Meetings', 2],
+  }
+
+  return (
+    <>
+      <header className="sticky top-0 z-10 border-b border-white/12 bg-ink-900 px-10 pt-5.5">
+        <div className="flex items-center justify-between gap-5">
+          <nav aria-label="Breadcrumb" className="text-[13px] text-white/64">
+            <Link to="/deals/DR-0419" className="hover:text-link-hover">Deal rooms</Link> /{' '}
+            <span aria-current="page" className="font-mono text-white">DR-0419</span> · Opened 18 Sep 2026
+          </nav>
+          <div className="flex items-center gap-2.5">
+            <Notifications />
+            <button type="button" onClick={() => pick('meetings')} className="h-9 rounded-ui bg-white px-4 text-[13px] text-ink-900 transition-colors duration-200 ease-ui hover:bg-blue-100">
+              Schedule meeting
+            </button>
+          </div>
+        </div>
+
+        <div className="mt-4.5 mb-5.5 flex flex-wrap items-end justify-between gap-6">
+          <h1 className="m-0 text-5xl leading-none font-light tracking-[-.025em]">
+            Qafla <span className="text-white/58">×</span> Meridian Gulf Partners
+          </h1>
+          <div className="flex gap-2 text-[13px]">
+            <span className="flex items-center gap-2 rounded-ui border border-white/16 bg-ink-800 px-2.5 py-1.75">
+              <span aria-hidden className="size-1.5 rounded-full bg-white" />Under negotiation
+            </span>
+            <span className="flex items-center gap-2 rounded-ui border border-white/16 bg-ink-800 px-2.5 py-1.75">
+              <span aria-hidden className="size-1.5 rounded-full bg-blue-300" />Verified startup
+            </span>
+            <span className="flex items-center gap-1 rounded-ui border border-white/28 px-2.5 py-1.75 text-white/80">
+              Investor ID <Check size={14} strokeWidth={1.5} role="img" aria-label="verified" />
+            </span>
+          </div>
+        </div>
+
+        <ol aria-label="Deal stage" className="mb-4.5 grid grid-cols-4 gap-1 max-[900px]:grid-cols-2">
+          {deal.pipeline.map(p => (
+            <li key={p.label} aria-current={p.state === 'current' ? 'step' : undefined}>
+              <div className={`h-0.5 ${p.state === 'done' ? 'bg-white' : p.state === 'current' ? 'bg-blue-300' : 'bg-white/12'}`} />
+              <div className={`mt-2.5 text-[13px] ${p.state === 'done' ? 'text-white/80' : p.state === 'current' ? 'text-blue-300' : 'text-white/58'}`}>{p.label}</div>
+            </li>
+          ))}
+        </ol>
+
+        <div
+          role="tablist"
+          aria-label="Deal room"
+          className="flex gap-7 text-sm"
+          onKeyDown={e => {
+            // Roving focus: arrows and Home/End move between tabs.
+            const i = TABS.indexOf(tab)
+            const keys: Record<string, number> = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: TABS.length - 1 }
+            const next = keys[e.key]
+            if (next === undefined) return
+            e.preventDefault()
+            const t = TABS[(next + TABS.length) % TABS.length]
+            pick(t)
+            document.getElementById(`tab-${t}`)?.focus()
+          }}
+        >
+          {TABS.map(t => (
+            <button
+              key={t}
+              type="button"
+              role="tab"
+              id={`tab-${t}`}
+              aria-selected={tab === t}
+              tabIndex={tab === t ? 0 : -1}
+              aria-controls="deal-panel"
+              onClick={() => pick(t)}
+              className={`flex gap-2 border-b-2 py-3 transition-colors duration-200 ease-ui ${tab === t ? 'border-white text-white' : 'border-transparent text-white/64 hover:text-white'}`}
+            >
+              {labels[t][0]}
+              <span className="font-mono text-[11px] text-white/58">{labels[t][1]}</span>
+            </button>
+          ))}
+        </div>
+      </header>
+
+      <div className="grid grid-cols-[minmax(0,1fr)_340px] items-start max-[1200px]:grid-cols-1">
+        <section id="deal-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="min-w-0 px-10 pt-8 pb-20">
+          {tab === 'timeline' && <Timeline />}
+          {tab === 'messages' && <Messages sent={sent} onSend={t => setSent(s => [...s, t])} />}
+          {tab === 'files' && <Files />}
+          {tab === 'meetings' && <Meetings />}
+        </section>
+        <Rail />
+      </div>
+    </>
+  )
+}
+
+function Notifications() {
+  const [open, setOpen] = useState(false)
+  const [items, setItems] = useState(deal.notifications)
+  const box = useRef<HTMLDivElement>(null)
+  const unread = items.filter(n => n.unread).length
+
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false) }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); box.current?.querySelector('button')?.focus() } }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  return (
+    <div
+      ref={box}
+      className="relative"
+      onBlur={e => { if (!box.current?.contains(e.relatedTarget as Node)) setOpen(false) }}
+    >
+      <IconButton
+        label="Notifications"
+        badge={unread}
+        title="Notifications"
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        onClick={() => setOpen(o => !o)}
+        className={open ? 'bg-white/8' : ''}
+      >
+        <Bell size={18} strokeWidth={1.5} aria-hidden />
+      </IconButton>
+      {open && (
+        <div role="dialog" aria-label="Notifications" className="absolute top-11 right-0 z-30 w-95 overflow-hidden rounded-ui border border-white/28 bg-ink-800 shadow-[0_24px_48px_-24px_rgba(0,0,0,.6)]">
+          <div className="flex justify-between border-b border-white/12 px-4.5 py-3.5 text-[13px] text-white/64">
+            <span>Notifications</span>
+            <button type="button" onClick={() => setItems(i => i.map(n => ({ ...n, unread: false })))} className="hover:text-white">Mark all read</button>
+          </div>
+          <ul>
+            {items.map(n => (
+              <li key={n.text} className="grid grid-cols-[10px_1fr_auto] gap-3 border-b border-white/8 px-4.5 py-3.5 text-[13px] leading-[1.45] last:border-b-0">
+                <span className={`mt-1.5 size-1.5 rounded-full ${n.unread ? 'bg-blue-300' : 'bg-white/28'}`} />
+                <span>{n.unread && <span className="sr-only">Unread: </span>}{n.text}</span>
+                <span className="font-mono text-[11px] text-white/64">{n.when}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function marker(e: TimelineEvent) {
+  switch (e.marker) {
+    case 'ring': return 'rounded-full border-white'
+    case 'circle': return 'rounded-full border-white bg-white'
+    case 'outline': return 'border-white/58'
+    case 'square': return e.terms ? 'border-blue-300 bg-blue-300' : 'border-white bg-white'
+  }
+}
+
+function Timeline() {
+  return (
+    <ol>
+      {deal.timeline.map(e => (
+        <li key={e.when} className="grid grid-cols-[110px_22px_minmax(0,1fr)] gap-4 pb-7">
+          <div className="pt-0.75 text-right font-mono text-[11px] tracking-[.08em] text-white/64">{e.when}</div>
+          <div aria-hidden className="flex flex-col items-center">
+            <span className={`mt-1 size-2.25 border ${marker(e)}`} />
+            <span className="mt-1.5 w-px flex-1 bg-white/12" />
+          </div>
+          <div>
+            <div className={`text-[13px] ${e.terms ? 'text-blue-300' : 'text-white/64'}`}>{e.kind}</div>
+            <h2 className="mt-1 mb-1.5 text-[22px] leading-tight font-light tracking-[-.03em]">{e.title}</h2>
+            <p className="max-w-[60ch] text-sm leading-[1.55] text-white/80">{e.body}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+function Initials({ initials, mine, size = 32 }: { initials: string; mine: boolean; size?: number }) {
+  return (
+    <span
+      aria-hidden
+      style={{ width: size, height: size }}
+      className={`grid shrink-0 place-items-center rounded-full text-[11px] ${mine ? 'bg-white text-ink-900' : 'border border-white/20'}`}
+    >
+      {initials}
+    </span>
+  )
+}
+
+function Messages({ sent, onSend }: { sent: string[]; onSend: (t: string) => void }) {
+  const [draft, setDraft] = useState('')
+  const all = [...deal.messages, ...sent.map(text => ({ initials: 'LH', who: 'Layla Haddad', org: 'Meridian', when: 'Just now', text, mine: true }))]
+  const send = () => {
+    if (!draft.trim()) return
+    onSend(draft.trim())
+    setDraft('')
+  }
+
+  return (
+    <div className="border-t border-white/12">
+      <ul aria-live="polite">
+        {all.map((m, i) => (
+          <li key={i} className="grid grid-cols-[40px_minmax(0,1fr)_auto] gap-4 border-b border-white/8 py-5">
+            <Initials initials={m.initials} mine={m.mine} />
+            <div>
+              <div className="text-sm font-medium">{m.who} <span className="font-normal text-white/64">· {m.org}</span></div>
+              <p className="mt-1.5 max-w-[64ch] text-[15px] leading-[1.6] text-white/90">{m.text}</p>
+            </div>
+            <span className="font-mono text-[11px] text-white/64">{m.when}</span>
+          </li>
+        ))}
+      </ul>
+      <form onSubmit={e => { e.preventDefault(); send() }} className="mt-5 overflow-hidden rounded-ui border border-white/20 bg-ink-800 focus-within:border-white/55">
+        <textarea
+          rows={3}
+          value={draft}
+          onChange={e => setDraft(e.target.value)}
+          onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) send() }}
+          aria-label="Message to Omar Al-Rashid"
+          placeholder="Write to Omar Al-Rashid…"
+          className="block w-full resize-none bg-transparent p-4 text-[15px] leading-normal outline-none"
+        />
+        <div className="flex items-center justify-between border-t border-white/12 py-2.5 pr-3 pl-4 text-xs text-white/64">
+          <span>Messages are kept on the deal record · Attach file</span>
+          <button type="submit" className="rounded-ui bg-white px-4.5 py-2.5 text-[13px] text-ink-900 transition-colors duration-200 ease-ui hover:bg-blue-100">Send</button>
+        </div>
+      </form>
+    </div>
+  )
+}
+
+const fileCols = 'grid grid-cols-[56px_minmax(0,1fr)_150px_160px_90px] gap-4 max-[900px]:grid-cols-[56px_minmax(0,1fr)_auto]'
+
+function Files() {
+  return (
+    <div className="border-t border-white/20">
+      <div className={`${fileCols} border-b border-white/12 py-3 text-[13px] text-white/64`}>
+        <span /><span>File</span><span>Shared by</span><span>Access</span><span className="text-right">Date</span>
+      </div>
+      <ul>
+        {deal.files.map(f => (
+          <li key={f.name} className={`${fileCols} items-center border-b border-white/8 py-4 text-sm`}>
+            <span className="rounded-badge border border-white/28 py-1 text-center font-mono text-[11px] tracking-[.08em] text-white/80">{f.ext}</span>
+            <span>{f.name}<span className="mt-0.5 block text-xs text-white/64">{f.size}</span></span>
+            <span className="text-white/80">{f.by}</span>
+            <span className="text-[13px] text-white/80">{f.access}</span>
+            <span className="text-right font-mono text-[11px] text-white/64">{f.date}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-5 rounded-ui border border-dashed border-white/44 p-7 text-center text-[13px] text-white/64">
+        Drop files to share with both parties · PDF, XLSX, DOCX up to 50 MB
+      </div>
+    </div>
+  )
+}
+
+function Meetings() {
+  const [slots, setSlots] = useState(() => new Set(deal.initialSlots))
+  const [proposed, setProposed] = useState(false)
+  const n = slots.size
+  const times = `${n} ${n === 1 ? 'time' : 'times'}`
+  const note = proposed
+    ? 'Sent. Omar will confirm one of these in Riyadh time.'
+    : n ? `${times} selected. Omar sees them in Riyadh time (1 hour earlier).` : 'No times selected yet.'
+  const toggle = (k: number) => {
+    setProposed(false)
+    setSlots(s => {
+      const next = new Set(s)
+      if (!next.delete(k)) next.add(k)
+      return next
+    })
+  }
+
+  return (
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-10">
+      <div>
+        <h2 className="mb-3 text-[15px] font-normal">Next meeting</h2>
+        <div className="rounded-ui border border-white/12 bg-white/4 p-6">
+          <Status tone="active">Confirmed</Status>
+          <div className="mt-3 text-[28px] leading-[1.1] font-light tracking-[-.025em]">Wednesday, 7 October</div>
+          <div className="mt-1.5 text-[15px] text-white/80">14:00 Riyadh · 15:00 Dubai · 45 min</div>
+          <div className="mt-4 border-t border-white/8 pt-4 text-sm leading-normal text-white/64">Term review v3: equity and pro-rata scope</div>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <Button size="sm" className="px-4.5 font-normal">Join video call</Button>
+            <Button size="sm" variant="secondary" className="px-4.5 font-normal">Add to calendar</Button>
+          </div>
+          <p className="mt-3.5 text-[13px] text-white/58">You'll get a reminder 1 hour before.</p>
+        </div>
+
+        <h2 className="mt-8 mb-1 text-[15px] font-normal">Past meetings</h2>
+        {/* ponytail: no notes view yet, so not a link */}
+        <div className="flex items-center justify-between gap-4 border-b border-white/10 py-3.5 text-sm">
+          <span>Intro call: carrier network deep-dive<span className="mt-0.5 block text-[13px] text-white/58">22 September</span></span>
+          <span className="text-[13px] whitespace-nowrap text-white/58">Notes coming soon</span>
+        </div>
+      </div>
+
+      <div>
+        <h2 className="mb-1 text-[15px] font-normal">Suggest new times</h2>
+        <p className="mb-4.5 text-[13px] text-white/58">Pick one or more. Times are in your zone (Dubai, UTC+4).</p>
+        <div className="flex flex-col gap-3.5">
+          {deal.slotDays.map((day, di) => (
+            <div key={day} role="group" aria-label={day} className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <span className="w-24 shrink-0 text-sm text-white/80">{day}</span>
+              <div className="flex flex-wrap gap-2">
+                {deal.slotTimes.map((t, ti) => {
+                  const k = di * 3 + ti
+                  const on = slots.has(k)
+                  return (
+                    <button
+                      key={t}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => toggle(k)}
+                      className={`tabular h-10 min-w-19 rounded-ui border px-4 text-sm transition-colors duration-200 ease-ui ${on ? 'border-blue-300 bg-blue-400/22' : 'border-white/16 hover:border-white/40'}`}
+                    >
+                      {t}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="mt-5.5 flex flex-wrap items-center justify-between gap-x-5 gap-y-3 border-t border-white/10 pt-4.5">
+          <span aria-live="polite" className="max-w-70 text-[13px] leading-normal text-white/64">{note}</span>
+          <button
+            type="button"
+            disabled={n === 0 || proposed}
+            onClick={() => setProposed(true)}
+            className="h-11 rounded-ui bg-white px-5.5 text-sm text-ink-900 transition-colors duration-200 ease-ui enabled:hover:bg-blue-100 disabled:cursor-not-allowed disabled:bg-white/12 disabled:text-white/50"
+          >
+            {proposed ? 'Times sent' : n ? `Send ${times}` : 'Send times'}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function Rail() {
+  return (
+    <aside aria-label="Deal summary" className="min-h-[calc(100vh-246px)] border-l border-white/12 bg-ink-800 px-7 pt-7 pb-10 max-[1200px]:static max-[1200px]:border-t max-[1200px]:border-l-0">
+      <div className="flex justify-between text-[13px] text-white/64"><span>Current terms · v3</span><span>Proposed by you</span></div>
+      <div className="mt-3.5 mb-4.5 text-[42px] leading-none font-light tracking-[-.03em]">$1,200,000</div>
+      <dl className="tabular border-t border-white/12 text-[13px]">
+        {deal.terms.map(t => (
+          <div key={t.label} className="flex justify-between border-b border-white/8 py-2.5">
+            <dt className="text-white/64">{t.label}</dt>
+            <dd>{t.value}{t.prev && <span className="text-white/58"> {t.prev}</span>}</dd>
+          </div>
+        ))}
+        <div className="flex justify-between py-2.5">
+          <dt className="text-white/64">Awaiting</dt>
+          <dd className="text-blue-300">Qafla response</dd>
+        </div>
+      </dl>
+      <div className="mt-4.5 mb-7.5 flex gap-1.5">
+        <Link to="/startups/qafla/offer" className="flex-1 rounded-ui border border-white/20 py-2.75 text-center text-[13px] transition-colors duration-200 ease-ui hover:bg-white/6">Revise terms</Link>
+        <Link to="/startups/qafla/offer" className="flex-1 rounded-ui border border-white/28 py-2.75 text-center text-[13px] text-danger transition-colors duration-200 ease-ui hover:bg-white/6">Withdraw</Link>
+      </div>
+
+      <h2 className="mb-2.5 text-[13px] font-normal text-white/64">Important dates</h2>
+      <dl className="mb-7.5 border-t border-white/12 text-[13.5px]">
+        {deal.keyDates.map(d => (
+          <div key={d.label} className="flex justify-between border-b border-white/8 py-2.5 last:border-b-0">
+            <dt>{d.label}</dt>
+            <dd className="font-mono text-[13px]">{d.date}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <h2 className="mb-2.5 text-[13px] font-normal text-white/64">Participants</h2>
+      <ul className="flex flex-col gap-2.5 text-[13.5px]">
+        {deal.participants.map(p => (
+          <li key={p.name} className="flex items-center gap-2.5">
+            <Initials initials={p.initials} mine={p.mine} size={28} />
+            {p.name} <span className="text-white/64">· {p.org}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-7 text-xs leading-[1.55] text-white/64">Agreement in the Deal Room records intent. Legal documentation and fund transfer happen outside VenNext.</p>
+    </aside>
+  )
+}
