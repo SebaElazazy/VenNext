@@ -9,8 +9,11 @@ npm install
 npm run dev
 ```
 
+Dev-only Design System site: `cd design && npm install && npm run dev` (http://localhost:5174).
+
 ## Docs
 - [AGENTS.md](AGENTS.md): conventions, commands and design rules
-- [ARCHITECTURE.md](ARCHITECTURE.md): stack, structure, routing, state
-- [TASKS.md](TASKS.md): build checklist
+- [ARCHITECTURE.md](docs/ARCHITECTURE.md): stack, structure, routing, state
+- [TASKS.md](docs/TASKS.md): build checklist
+- [WORKLOG.md](docs/WORKLOG.md): dated log of what was done and why
 - [docs/design_handoff_vennext/README.md](docs/design_handoff_vennext/README.md): full design spec

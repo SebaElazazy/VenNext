@@ -1,24 +1,28 @@
 # AGENTS.md
 
-Instructions for AI coding agents (and humans) working in this repo. Read this first, then [ARCHITECTURE.md](ARCHITECTURE.md) and [TASKS.md](TASKS.md).
+Instructions for AI coding agents (and humans) working in this repo. Read this first, then [ARCHITECTURE.md](docs/ARCHITECTURE.md) and [TASKS.md](docs/TASKS.md).
 
 ## What this is
 VenNext is a reviewed private-investment marketplace for the Gulf and North Africa. Founders publish startup profiles, investors discover them, send offers and negotiate in a Deal Room, and admins verify profiles before they go public.
 
-Right now the project is **frontend only**: 10 hi-fi screens built from a design handoff, running on fixture data. There is no backend yet.
+Right now the project is **frontend only**: 10 hi-fi screens built from a design handoff, running on fixture data. The backend will be **Supabase**, added later (see [ARCHITECTURE.md](docs/ARCHITECTURE.md)).
 
 ## Repo layout
 ```
+README.md            ← project intro + quick start
 AGENTS.md            ← you are here (canonical agent guide)
 CLAUDE.md            ← imports this file
-ARCHITECTURE.md      ← stack, folder structure, routing, state, data
-TASKS.md             ← ordered build checklist; update it as you work
+docs/
+  ARCHITECTURE.md    ← stack, folder structure, routing, state, data
+  TASKS.md           ← ordered build checklist; update it as you work
+  WORKLOG.md         ← dated log of finished work and decisions; add an entry when you finish something
 docs/design_handoff_vennext/
   README.md          ← THE design spec: tokens, rules, every screen. Source of truth.
   *.dc.html          ← hi-fi prototypes (reference, not code to copy)
   screenshots/       ← 1440px captures of each screen
   universe.js        ← 3D globe custom element (Home only)
 web/                 ← the React app
+design/              ← dev-only Design System site; renders web/src components (not shipped)
 ```
 
 ## Stack
@@ -26,13 +30,14 @@ React 19 + TypeScript + Vite 8 + Tailwind CSS v4 (via `@tailwindcss/vite`, no `t
 
 > **Note:** the handoff README says "Build in Angular". The project owner chose **React** instead. Translate the Angular advice: standalone components → function components, Angular Router → React Router, signals/RxJS → `useState`/`useReducer`, reactive forms → controlled inputs, `lucide-angular` → `lucide-react`.
 
-## Commands (run from `web/`)
+## Commands (run from `web/` unless noted)
 | Task | Command |
 |---|---|
 | Install | `npm install` |
 | Dev server | `npm run dev` |
 | Type-check + build | `npm run build` |
 | Lint | `npm run lint` |
+| Design System site (from the repo root) | `cd design && npm install && npm run dev` → http://localhost:5174 |
 | View prototypes | `npx serve docs/design_handoff_vennext` (from the repo root), then open a `.dc.html` |
 
 Before you call a task done, run `npm run build` and `npm run lint`. Both must pass.
@@ -43,7 +48,7 @@ Before you call a task done, run `npm run build` and `npm run lint`. Both must p
 3. Move the mock data into `web/src/data/` as typed fixtures.
 4. Build it from the shared components in `web/src/components/`. Add a new shared component only when a second screen needs it.
 5. Compare against the screenshot at 1440px. The fidelity bar is pixel-for-pixel.
-6. Tick the item in [TASKS.md](TASKS.md).
+6. Tick the item in [TASKS.md](docs/TASKS.md) and add a line to [WORKLOG.md](docs/WORKLOG.md).
 
 ## Binding design rules (short version; the full spec is the handoff README)
 - **Radius:** 10px on buttons, inputs, selects, tags and cards. 12px on large dashboard panels, 6px on file badges, 4px on checkboxes. **Never pill shapes** (`rounded-full` only for real circles: avatars, dots, radio buttons, icon buttons, and the notification badge).
@@ -63,7 +68,7 @@ Before you call a task done, run `npm run build` and `npm run lint`. Both must p
 - Function components and hooks only. Name the file after its component in PascalCase (`StartupRow.tsx`).
 - Style with Tailwind utility classes that use the design tokens defined in `web/src/index.css` (`bg-ink-900`, `text-white/64`). Don't hard-code a hex value that already has a token.
 - Keep state local to the screen (`useState`/`useReducer`). Lift it only when two screens share it. Don't add a state library.
-- Add no dependency without a reason. Already approved: `react-router`, `lucide-react`. `three` is approved for the globe only.
+- Add no dependency without a reason. Already approved: `react-router`, `lucide-react`, `@supabase/supabase-js` (backend phase). `three`, `world-atlas` and `topojson-client` are approved for the globe only.
 - Format money with the shared helper in `web/src/lib/format.ts` (`$1.2M`, `$500K`). USD only.
 - Keep it accessible: use semantic HTML, put a label on every input, `role="alert"` on form-level errors, and `aria-live="polite"` on result counts.
 - Don't edit anything in `docs/design_handoff_vennext/`. It's the reference.
