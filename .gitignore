@@ -1,0 +1,12 @@
+
+design/
+
+
+web/e2e/
+web/playwright.config.ts
+web/src/**/*.test.ts
+
+
+.env
+.env.*
+!.env.example
