@@ -39,7 +39,8 @@ Build order for the frontend. Each screen spec is in [design_handoff_vennext/REA
 - [x] **Admin console**: stats row, review queue + detail panel, approve / request changes
 - [x] **Home**: hero, scroll story (step bar removed at owner's request), opportunities, roles, verification, metrics, CTA, footer
 - [x] **Globe**: lazy `<vn-universe>` wrapper, off-screen pause, reduced motion
-- [x] **Design system**: dev-only site in `design/` (port 5174) rendering the real components and tokens from `web/src`
+- [x] **Home opening**: once-per-session CSS entrance + globe converge/dolly in the render loop; idle-loaded three.js, DPR 1.5, hidden-tab pause, still frame on weak devices (see WORKLOG 2026-10-28)
+- [x] **Design system**: dev-only site in `design/` (port 5174) rendering the real components and tokens from `web/src`; local only, not in the repo
 - [x] **Notifications** (`/notifications`) and **Settings** (`/settings`): not in the handoff; built in the same style
 
 ## 4. Polish
@@ -47,27 +48,63 @@ Build order for the frontend. Each screen spec is in [design_handoff_vennext/REA
 - [x] Check collapse behaviour at <1200px and <900px (no horizontal scroll on any route at 1100/860px; KPI dividers fixed)
 - [x] Accessibility pass: axe-core WCAG 2.1 AA scan on 20 page states (0 violations), keyboard tab-through with visible focus on every stop
 - [x] Hover, focus, selected and loading states match the "Interactions and states" section (checked per screen during the build and audit click-throughs)
+- [x] Motion pass: press feedback, popover/stage/status entrances, reduced motion keeps colour fades, cheaper header and progress-bar animations (see WORKLOG 2026-10-28)
+- [x] Founder dashboard "Reject" asks for confirmation (local state; persist in the backend phase)
+- [ ] Check the new motion by eye in a real browser at 1440px (the tests check the classes and timing, not how it feels); measure the Home header blur in the DevTools Performance panel with 4× CPU throttling
 
 ## Follow-ups (from the screen build)
-- [ ] Move `DotStatus` / `Kpi` (`pages/dashboard/parts.tsx`) into shared components if a 4th screen needs them; `Status` lacks a hollow-dot + white-text tone
-- [ ] Shared size variants instead of call-site overrides: 44px `Select`, `Segmented` className/background
-- [ ] "Withdraw offer" does nothing and "+ Add category" is disabled (no backend yet)
-- [ ] Home top bar: no "Menu" button below 900px (mobile is out of scope)
+- [x] `DotStatus` / `Kpi`: reviewed; still only used by the three dashboards, so they stay in `pages/dashboard/parts.tsx`. Move them to `components/` when a fourth screen needs them
+- [x] Shared size variants instead of call-site overrides: `Select size="lg|md|sm"` (48/44/36px), `Segmented className`
+- [x] "Withdraw offer" (confirm → withdrawn state) and "+ Add category" (inline form with validation) work in local state; persist them in the backend phase
+- [x] Public top bar "Menu" button below 900px (Home, Browse, Startup details), as in the prototype
+- [x] Automated tests: Vitest unit tests for `lib/` and a Playwright + axe browser suite in `e2e/` (`npm test`, `npm run test:e2e`)
+- [ ] Globe boot is one ~60ms main-thread task (~240ms at 4× throttle): split it or move the land mask to a worker if lower-end desktops show jank during the Home opening
+- [ ] Run the tests in CI (e.g. a GitHub Actions workflow running build, lint, `npm test` and `npm run test:e2e`). Blocked: the tests are git-ignored (local-only) since 2026-10-28
+
+## BRD gaps (from `docs/Startup_Investment_Platform_BRD_EN_FINAL.pdf`)
+Screens the BRD requires that the design handoff didn't cover. Build them in the existing visual language.
+- [x] **§7.4 Investor profile** (FR-015–017): `/investor/profile`, with name, photo, background, experience, expertise, previous investments, preferred industries, stages, ticket range, partnership types, markets and value added
+- [x] **§7.2–7.3 Founder startup wizard** (FR-006–013): `/founder/startup` (edit) and `/founder/startup/new` (create), 8 steps in `?step=`, with drafts, team, BMC, business plan, financials, requirements and terms, an optional pitch deck PDF, and submit for review
+  - [ ] Derive the founder dashboard's "Investment readiness" percentages from the startup draft (they show 0% until then); share the draft through `api/` once it's persisted
+  - [ ] FR-014: hide startups from Browse until they're approved and published (needs the backend's status column)
+  - [ ] Founder logo and pitch deck uploads: enforce the same types and limits (JPG/PNG/WebP up to 2 MB; PDF up to 20 MB) in the Storage bucket policy
+- [ ] **§7.6 Founder offer responses** (FR-023–024): accept, reject, request changes and counter from the founder side; all six offer statuses
+- [ ] **§7.8 Verification submission** (FR-036, FR-038): founder uploads identity, business and document checks; add the "Not submitted" and "Rejected" statuses
+- [ ] **§7.5 / §12.2 Browse:** revenue and startup-status filters; pagination
+- [ ] **§7.13 Favorites:** keep saved startups across pages; a Favorites page
+- [ ] **§14 Pages:** About; "set new password" (reset link target); standalone My offers, Messages and Meetings pages
+- [ ] **FR-041 Admin user management**; separate admin pages per §14 if the single console gets too crowded
+- [ ] **§7.11 Meetings:** request and confirm flow; deal and meeting notes
+
+## Before the backend (from the 2026-10-28 security audit)
+Do these before starting section 5.
+- [x] Keep the Design System site (`design/`) out of the repo; it stays on the owner's machine (root `.gitignore`)
+- [x] Ignore `.env` / `.env.*` everywhere (root `.gitignore`); only an `.env.example` may be committed
+- [x] Remove the URL-driven auto-login in `layouts/AppLayout.tsx`: role routes and "View as" now only select the demo workspace (`viewRole`); `logIn()` is called only by the login form (2026-10-28)
+- [ ] With Supabase: real session checks and route guards, with access enforced by RLS (route guards are UX only)
+- [x] Photo upload in `pages/InvestorProfile.tsx`: accepts only `image/jpeg`, `image/png`, `image/webp` (SVG, GIF and other `image/*` types are rejected) (2026-10-28)
+- [ ] Enforce the same photo types and 2 MB limit in the Storage bucket policy
+- [x] Globe (`vendor/universe.js`): labels, cards and the hover tooltip are built with `createElement` and text nodes instead of `innerHTML`, so a startup named `<img onerror=…>` renders as text (2026-10-28)
+- [x] Self-host Geist and Geist Mono via `@fontsource` (no Google Fonts request, so visitor IPs aren't sent to Google)
+- [x] Add a Content Security Policy: build-only `<meta>` from `vite.config.ts`, all `'self'` plus `blob:` images; no violations on any route in `vite preview` (2026-10-28)
+  - [ ] With Supabase: add its `https://` and `wss://` URLs to `connect-src`; at hosting time send the policy as a header plus `frame-ancestors 'none'` (a meta can't set it)
+- [x] Never give the Supabase `service_role` key a `VITE_` prefix (anything `VITE_` ships in the browser bundle); only the anon key belongs in `web/.env.local`. Warning and the two keys are in `web/.env.example` (2026-10-28)
 
 ## 5. Backend (Supabase)
 - [ ] Create Supabase project; add `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` to `web/.env.local`
 - [ ] Schema: profiles (role), startups, offers, deals, messages, meetings, documents, reviews
 - [ ] Row-level security policies per role
-- [ ] Swap `api/` fixtures for Supabase queries
+- [ ] Replace the empty `api/` stubs with Supabase queries (startups, startupProfiles, offers, deals, dashboards, notifications, profiles)
+- [ ] Seed data for local development (`supabase/seed.sql`), since the app no longer ships mock records
 - [ ] Auth: email + password sign-up/login, email verification code
 - [ ] Storage bucket for Deal Room documents
 - [ ] Realtime for Deal Room messages and notifications
 - [ ] Role guards on routes (once real auth exists)
 
 ## Decisions
-- **Backend:** Supabase (auth, Postgres, storage, realtime). Frontend stays on fixtures until section 5.
+- **Backend:** Supabase (auth, Postgres, storage, realtime). Mock data was removed on 2026-10-28; until section 5 the `api/` stubs return empty results. Browser tests serve their own test data (`e2e/mockApi.ts`).
 - **Assets:** logo is in `web/public/logo.svg` (white). Startup logos and team photos still to come from the owner; use placeholders until they land.
-- **Role guards:** none for now; routes stay open and "View as" switches dashboards. Add them with real auth.
-- **Design System page:** dev-only, so it lives outside the product app in `design/` and imports `web/src` directly so it can't drift.
+- **Role guards:** none for now; routes stay open and "View as" switches the demo workspace (`viewRole`), which is separate from the signed-in user. Add guards with real auth; RLS is the actual access control.
+- **Design System page:** dev-only, so it lives outside the product app in `design/` and imports `web/src` directly so it can't drift. Not tracked in git (2026-10-28): it exists only on the owner's machine.
 - **Notifications / Settings:** simple pages built without a handoff design. Admin notifications are generated from the review queue; Settings emails are placeholders until auth exists.
 - **Globe data:** land outlines are bundled from npm (`world-atlas`, `topojson-client`); no runtime CDN requests.

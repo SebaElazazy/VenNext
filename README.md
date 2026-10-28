@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Dev-only Design System site: `cd design && npm install && npm run dev` (http://localhost:5174).
+Dev-only Design System site (local only, not in the repo): `cd design && npm install && npm run dev` (http://localhost:5174).
 
 ## Docs
 - [AGENTS.md](AGENTS.md): conventions, commands and design rules
