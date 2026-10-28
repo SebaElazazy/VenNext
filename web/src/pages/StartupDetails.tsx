@@ -34,7 +34,7 @@ function Section({ i, aside, children }: {
 }) {
     const s = sections[i];
     return (<article id={s.id} className={`scroll-mt-20 ${i === 0 ? 'pb-18' : 'border-t border-white/12 pt-18'} ${i > 0 && i < 6 ? 'pb-18' : ''}`}>
-      <div className={`flex items-baseline justify-between ${aside ? 'mb-7' : 'mb-6'}`}>
+      <div className={`flex items-baseline justify-between max-[640px]:flex-wrap max-[640px]:gap-x-4 max-[640px]:gap-y-2 ${aside ? 'mb-7' : 'mb-6'}`}>
         <H2 i={i}>{s.title}</H2>
         {aside}
       </div>
@@ -62,7 +62,7 @@ function Cells({ cols, items, pad = 'pt-5', gap = 'px-5' }: {
     gap?: string;
 }) {
     return (<div className={`grid ${cols} border-t border-white/16`}>
-      {items.map((c, i) => (<div key={i} className={`${pad} ${gap} first:pl-0 last:pr-0 [&:not(:first-child)]:border-l [&:not(:first-child)]:border-white/10`}>{c}</div>))}
+      {items.map((c, i) => (<div key={i} className={`${pad} ${gap} first:pl-0 last:pr-0 [&:not(:first-child)]:border-l [&:not(:first-child)]:border-white/10 max-[900px]:odd:border-l-0! max-[900px]:odd:pl-0! max-[900px]:even:pr-0!`}>{c}</div>))}
     </div>);
 }
 export default function StartupDetails() {
@@ -128,8 +128,8 @@ export default function StartupDetails() {
           <h1 className="text-[clamp(56px,6vw,96px)] leading-[.9] font-light tracking-[-.04em]">{base.name}</h1>
           <p className="mt-5 max-w-[30ch] text-[22px] leading-[1.35] font-light tracking-[-.03em] text-white/80">{p.tagline}</p>
         </div>
-        <dl className="grid grid-cols-[repeat(auto-fit,minmax(110px,1fr))] gap-y-3 border-t border-white/16">
-          {facts.map(([k, v], i) => (<div key={k} className={`px-7 pt-3.5 first:pl-0 last:pr-0 ${i ? 'border-l border-white/10' : ''}`}>
+        <dl className="grid grid-cols-[repeat(auto-fit,minmax(110px,1fr))] gap-y-3 border-t border-white/16 max-[640px]:grid-cols-2">
+          {facts.map(([k, v], i) => (<div key={k} className={`px-7 pt-3.5 first:pl-0 last:pr-0 max-[640px]:odd:border-l-0 max-[640px]:odd:pl-0 max-[640px]:even:pr-0 ${i ? 'border-l border-white/10' : ''}`}>
               <dt className="text-[13px] text-white/58">{k}</dt>
               <dd className="m-0 mt-1 text-sm">{v}</dd>
             </div>))}
@@ -147,7 +147,7 @@ export default function StartupDetails() {
         <div className="min-w-0 pt-12 pr-[4vw] pb-30 pl-[3vw] max-[1200px]:pl-[4vw]">
           <Section i={0}>
             <p className="mb-12 max-w-[62ch] text-[17px] leading-[1.65] text-pretty text-white/80">{p.overview}</p>
-            <Cells cols="grid-cols-3 max-[1200px]:grid-cols-1 max-[900px]:grid-cols-2" pad="pt-6" gap="px-6" items={p.pillars.map(x => (<>
+            <Cells cols="grid-cols-3 max-[1200px]:grid-cols-1 max-[900px]:grid-cols-2 max-[640px]:grid-cols-1" pad="pt-6" gap="px-6 max-[640px]:border-l-0! max-[640px]:px-0!" items={p.pillars.map(x => (<>
                   <h3 className="mb-2.5 text-2xl font-light tracking-[-.03em]">{x.title}</h3>
                   <p className="text-sm leading-[1.6] text-white/64">{x.body}</p>
                 </>))}/>

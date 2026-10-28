@@ -28,7 +28,7 @@ export function Input({ invalid, className = '', ...p }: InputHTMLAttributes<HTM
 export function Textarea({ invalid, className = '', ...p }: TextareaHTMLAttributes<HTMLTextAreaElement> & Invalid) {
     return <textarea aria-invalid={invalid || undefined} {...p} className={`min-h-28 py-3 ${controlClass(invalid)} ${className}`}/>;
 }
-const selectSizes = { lg: 'h-12', md: 'h-11 pl-4.5 text-sm', sm: 'h-9 pl-3 text-[13px]' };
+const selectSizes = { lg: 'h-12', md: 'h-11 pl-4.5 text-sm max-[640px]:text-base', sm: 'h-9 pl-3 text-[13px] max-[640px]:h-10 max-[640px]:text-base' };
 export function Select({ invalid, size = 'lg', className = '', children, ...p }: Omit<SelectHTMLAttributes<HTMLSelectElement>, 'size'> & Invalid & {
     size?: keyof typeof selectSizes;
 }) {

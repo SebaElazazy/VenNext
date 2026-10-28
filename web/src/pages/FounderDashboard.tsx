@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { buttonClass } from '../components/Button';
 import { Tag } from '../components/ui';
@@ -52,7 +52,9 @@ function Dashboard({ data: { startup, views, readiness, checks, ...data } }: {
     const viewsMax = Math.max(1, ...views);
     const ready = formSteps.map((s, i) => [s.label, readiness[i] ?? 0] as const);
     const readyAvg = Math.round(ready.reduce((n, [, p]) => n + p, 0) / ready.length);
-    const cell = (i: number) => `border-l border-white/12 px-5 ${i === 0 ? 'bg-ink-800' : ''}`;
+    const cell = (i: number) => `border-l border-white/12 px-5 max-[900px]:order-(--o) max-[900px]:border-l-0 max-[900px]:px-4 ${i === 0 ? 'bg-ink-800' : ''}`;
+    const at = (i: number, n: number) => ({ '--o': i * 10 + n }) as CSSProperties;
+    const label = (k: string) => <span aria-hidden className="hidden shrink-0 text-[13px] font-normal tracking-normal text-white/64 max-[900px]:inline">{k}</span>;
     const actions = (o: ReceivedOffer, i: number) => {
         if (o.status === 'Rejected')
             return <p id={`offer-${i}-status`} tabIndex={-1} role="status" className="text-[13px] text-white/64 transition-opacity duration-200 ease-ui starting:opacity-0">Offer rejected. The investor has been notified.</p>;
@@ -76,7 +78,7 @@ function Dashboard({ data: { startup, views, readiness, checks, ...data } }: {
       <header className="flex flex-wrap items-end justify-between gap-6 border-b border-white/20 pb-7">
         <div>
           <div className="text-[13px] text-white/64">{today}</div>
-          <h1 className="mt-3 text-[56px] leading-none font-light tracking-[-.03em]">{startup ? `${startup.name} is raising ${money(startup.ask)}.` : 'Set up your startup profile.'}</h1>
+          <h1 className="mt-3 text-[56px] leading-none font-light tracking-[-.03em] max-[640px]:text-[38px]">{startup ? `${startup.name} is raising ${money(startup.ask)}.` : 'Set up your startup profile.'}</h1>
         </div>
         <div className="flex gap-2">
           {!startup && <Link to="/founder/startup/new" className={buttonClass('primary', 'sm')}>Create startup profile</Link>}
@@ -87,9 +89,9 @@ function Dashboard({ data: { startup, views, readiness, checks, ...data } }: {
       <section aria-label="Key figures" className="grid grid-cols-[1.6fr_repeat(4,1fr)] border-b border-white/12 max-[900px]:grid-cols-2">
         <div className="py-6 pr-6">
           <div className="text-[13px] text-white/64">Profile views · 30 days</div>
-          <div className="mt-2 flex items-end gap-5">
+          <div className="mt-2 flex items-end gap-5 max-[900px]:flex-col max-[900px]:items-stretch max-[900px]:gap-3">
             <div className="tabular text-[52px] leading-none font-light tracking-[-.02em]">{views.reduce((n, v) => n + v, 0).toLocaleString('en-US')}</div>
-            <div aria-hidden className="flex h-10 min-w-15 flex-1 items-end gap-px">
+            <div aria-hidden className="flex h-10 min-w-15 flex-1 items-end gap-px max-[900px]:flex-none">
               {views.map((v, i) => (<div key={i} className={`flex-1 ${i === views.length - 1 ? 'bg-blue-300' : 'bg-white/58'}`} style={{ height: `${(v / viewsMax) * 100}%` }}/>))}
             </div>
           </div>
@@ -106,22 +108,22 @@ function Dashboard({ data: { startup, views, readiness, checks, ...data } }: {
           {startup && <span className="text-[13px] text-white/64">Your ask: {money(startup.ask)} · {startup.askTerms}</span>}
         </div>
         {offers.length === 0 ? <p className={`border-t border-white/20 ${empty}`}>No offers yet. Offers from investors appear here once your profile is published.</p> : (<div className="overflow-x-auto">
-          <div role="table" aria-label="Received offers" className="grid min-w-[760px] grid-cols-[200px_repeat(3,minmax(0,1fr))] border-t border-white/20">
+          <div role="table" aria-label="Received offers" className="grid min-w-[760px] grid-cols-[200px_repeat(3,minmax(0,1fr))] border-t border-white/20 max-[900px]:min-w-0 max-[900px]:grid-cols-1">
             <div role="row" className="contents">
-              <div role="columnheader"/>
-              {offers.map((o, i) => (<div role="columnheader" key={o.who} className={`${cell(i)} py-4.5`}>
+              <div role="columnheader" className="max-[900px]:hidden"/>
+              {offers.map((o, i) => (<div role="columnheader" key={o.who} style={at(i, 0)} className={`${cell(i)} py-4.5 ${i ? 'max-[900px]:mt-8 max-[900px]:border-t max-[900px]:border-white/20' : ''}`}>
                   <DotStatus tone={tone(o.status)}>{o.status}</DotStatus>
                   <div className="mt-2 text-2xl font-light tracking-[-.03em]">{o.who}</div>
                   <div className="text-xs text-white/64">{o.kind}</div>
                 </div>))}
             </div>
-            {rows.map(r => (<div role="row" key={r.k} className="contents">
-                <div role="rowheader" className="border-t border-white/8 py-3.5 text-[13px] text-white/64">{r.k}</div>
-                {offers.map((o, i) => (<div role="cell" key={o.who} className={`${cell(i)} border-t border-t-white/8 py-3.5 ${r.cls}`}>{r.get(o)}</div>))}
+            {rows.map((r, n) => (<div role="row" key={r.k} className="contents">
+                <div role="rowheader" className="border-t border-white/8 py-3.5 text-[13px] text-white/64 max-[900px]:hidden">{r.k}</div>
+                {offers.map((o, i) => (<div role="cell" key={o.who} style={at(i, 1 + n)} className={`${cell(i)} border-t border-t-white/8 py-3.5 max-[900px]:flex max-[900px]:items-baseline max-[900px]:justify-between max-[900px]:gap-4 max-[900px]:text-right ${r.cls}`}>{label(r.k)}{r.get(o)}</div>))}
               </div>))}
             <div role="row" className="contents">
-              <div role="cell" className="border-t border-white/20"/>
-              {offers.map((o, i) => (<div role="cell" key={o.who} className={`${cell(i)} flex flex-wrap items-center gap-1.5 border-t border-t-white/20 py-4`}>{actions(o, i)}</div>))}
+              <div role="cell" className="border-t border-white/20 max-[900px]:hidden"/>
+              {offers.map((o, i) => (<div role="cell" key={o.who} style={at(i, 9)} className={`${cell(i)} flex flex-wrap items-center gap-1.5 border-t border-t-white/20 py-4`}>{actions(o, i)}</div>))}
             </div>
           </div>
         </div>)}
@@ -143,7 +145,7 @@ function Dashboard({ data: { startup, views, readiness, checks, ...data } }: {
               </li>))}
           </ul>
           <div className="mt-7 grid grid-cols-3 rounded-panel border border-white/12 bg-ink-800 max-[900px]:grid-cols-2">
-            {checks.map((c, i) => (<div key={checkLabels[i]} className="border-l border-white/12 p-4 first:border-l-0">
+            {checks.map((c, i) => (<div key={checkLabels[i]} className="border-l border-white/12 p-4 first:border-l-0 max-[900px]:odd:border-l-0 max-[900px]:nth-3:col-span-2 max-[900px]:nth-3:border-t">
                 <div className="text-[13px] text-white/64">{checkLabels[i]}</div>
                 <div className="mt-1.5 flex items-center gap-1.75 text-sm"><span aria-hidden className={`size-1.5 rounded-full ${c === 'v' ? 'bg-white' : 'border border-white/58'}`}/>{checkStatus[c]}</div>
               </div>))}

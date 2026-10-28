@@ -26,7 +26,7 @@ function RoleNotifications({ role }: {
           <div aria-live="polite" className="text-[13px] text-white/64">{unread ? `${unread} unread` : 'All caught up'}</div>
           <h1 className="mt-3 text-5xl leading-[1.05] font-light tracking-[-.025em]">Notifications</h1>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <Segmented label="Show" value={filter} onChange={setFilter} options={[{ value: 'all', label: 'All' }, { value: 'unread', label: 'Unread' }]}/>
           <Button variant="secondary" size="sm" disabled={!unread} onClick={() => setRead(new Set(loaded))}>
             Mark all read

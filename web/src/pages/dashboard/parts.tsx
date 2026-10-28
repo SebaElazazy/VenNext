@@ -2,10 +2,10 @@ import type { HTMLAttributes, ReactNode } from 'react';
 export function Page({ children }: {
     children?: ReactNode;
 }) {
-    return <div className="px-10 pt-9 pb-25">{children}</div>;
+    return <div className="px-10 pt-9 pb-25 max-[640px]:px-4 max-[640px]:pt-6 max-[640px]:pb-16">{children}</div>;
 }
 export function H2({ className = '', ...p }: HTMLAttributes<HTMLHeadingElement>) {
-    return <h2 {...p} className={`m-0 text-4xl font-light tracking-[-.02em] ${className}`}/>;
+    return <h2 {...p} className={`m-0 text-4xl font-light tracking-[-.02em] max-[640px]:text-[30px] ${className}`}/>;
 }
 export function Kpi({ label, value, active, size = 'text-[52px]', className = '' }: {
     label: string;
@@ -14,9 +14,9 @@ export function Kpi({ label, value, active, size = 'text-[52px]', className = ''
     size?: string;
     className?: string;
 }) {
-    return (<div className={`border-l border-white/12 p-6 first:border-l-0 first:pl-0 last:pr-0 max-[900px]:odd:border-l-0 max-[900px]:odd:pl-0 ${className}`}>
+    return (<div className={`border-l border-white/12 p-6 first:border-l-0 first:pl-0 last:pr-0 max-[900px]:odd:border-l-0 max-[900px]:odd:pl-0 max-[640px]:py-4 max-[640px]:pr-3 max-[640px]:pl-4 ${className}`}>
       <div className={`text-[13px] ${active ? 'text-blue-300' : 'text-white/64'}`}>{label}</div>
-      <div className={`tabular mt-2 leading-none font-light tracking-[-.03em] ${size}`}>{value}</div>
+      <div className={`tabular mt-2 leading-none font-light tracking-[-.03em] ${size} max-[640px]:text-[38px]`}>{value}</div>
     </div>);
 }
 export type DotTone = 'active' | 'filled' | 'outline' | 'muted' | 'danger';

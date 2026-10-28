@@ -44,25 +44,25 @@ function Room({ deal }: {
         meetings: ['Meetings', (deal.nextMeeting ? 1 : 0) + deal.pastMeetings.length],
     };
     return (<>
-      <header className="sticky top-0 z-10 border-b border-white/12 bg-ink-900 px-10 pt-5.5">
-        <div className="flex items-center justify-between gap-5">
-          <nav aria-label="Breadcrumb" className="text-[13px] text-white/64">
+      <header className="sticky top-0 z-10 border-b border-white/12 bg-ink-900 px-10 pt-5.5 max-[900px]:static max-[640px]:px-5">
+        <div className="relative flex items-center justify-between gap-5 max-[640px]:flex-wrap max-[640px]:gap-3">
+          <nav aria-label="Breadcrumb" className="min-w-0 text-[13px] text-white/64 max-[640px]:basis-full">
             <Link to={`/deals/${deal.id}`} className="hover:text-link-hover">Deal rooms</Link> /{' '}
             <span aria-current="page" className="font-mono text-white">{deal.id}</span> · Opened {deal.opened}
           </nav>
           <div className="flex items-center gap-2.5">
             <Notifications />
-            <button type="button" onClick={() => pick('meetings')} className="h-9 rounded-ui bg-white px-4 text-[13px] text-ink-900 transition-[color,background-color,border-color,translate,scale] duration-200 ease-ui hover:bg-blue-100 active:scale-[.97]">
+            <button type="button" onClick={() => pick('meetings')} className="h-9 rounded-ui bg-white px-4 text-[13px] whitespace-nowrap text-ink-900 max-[640px]:h-10 transition-[color,background-color,border-color,translate,scale] duration-200 ease-ui hover:bg-blue-100 active:scale-[.97]">
               Schedule meeting
             </button>
           </div>
         </div>
 
         <div className="mt-4.5 mb-5.5 flex flex-wrap items-end justify-between gap-6">
-          <h1 className="m-0 text-5xl leading-none font-light tracking-[-.025em]">
+          <h1 className="m-0 text-5xl leading-none font-light tracking-[-.025em] max-[640px]:text-[34px] max-[640px]:leading-[1.05]">
             {deal.startup.name} <span className="text-white/58">×</span> {deal.investor.name}
           </h1>
-          <div className="flex gap-2 text-[13px]">
+          <div className="flex flex-wrap gap-2 text-[13px]">
             <span className="flex items-center gap-2 rounded-ui border border-white/16 bg-ink-800 px-2.5 py-1.75">
               <span aria-hidden className="size-1.5 rounded-full bg-white"/>{deal.status}
             </span>
@@ -82,7 +82,7 @@ function Room({ deal }: {
             </li>))}
         </ol>
 
-        <div role="tablist" aria-label="Deal room" className="flex gap-7 text-sm" onKeyDown={e => {
+        <div role="tablist" aria-label="Deal room" className="flex gap-7 text-sm max-[640px]:-mx-5 max-[640px]:gap-5 max-[640px]:overflow-x-auto max-[640px]:px-5 max-[640px]:[scrollbar-width:none]" onKeyDown={e => {
             const i = TABS.indexOf(tab);
             const keys: Record<string, number> = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: TABS.length - 1 };
             const next = keys[e.key];
@@ -93,7 +93,7 @@ function Room({ deal }: {
             pick(t);
             document.getElementById(`tab-${t}`)?.focus();
         }}>
-          {TABS.map(t => (<button key={t} type="button" role="tab" id={`tab-${t}`} aria-selected={tab === t} tabIndex={tab === t ? 0 : -1} aria-controls="deal-panel" onClick={() => pick(t)} className={`flex gap-2 border-b-2 py-3 transition-colors duration-200 ease-ui ${tab === t ? 'border-white text-white' : 'border-transparent text-white/64 hover:text-white'}`}>
+          {TABS.map(t => (<button key={t} type="button" role="tab" id={`tab-${t}`} aria-selected={tab === t} tabIndex={tab === t ? 0 : -1} aria-controls="deal-panel" onClick={() => pick(t)} className={`flex shrink-0 gap-2 border-b-2 py-3 whitespace-nowrap transition-colors duration-200 ease-ui ${tab === t ? 'border-white text-white' : 'border-transparent text-white/64 hover:text-white'}`}>
               {labels[t][0]}
               <span className="font-mono text-[11px] text-white/58">{labels[t][1]}</span>
             </button>))}
@@ -101,7 +101,7 @@ function Room({ deal }: {
       </header>
 
       <div className="grid grid-cols-[minmax(0,1fr)_340px] items-start max-[1200px]:grid-cols-1">
-        <section id="deal-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="min-w-0 px-10 pt-8 pb-20">
+        <section id="deal-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="min-w-0 px-10 pt-8 pb-20 max-[640px]:px-5 max-[640px]:pt-6 max-[640px]:pb-12">
           {tab === 'timeline' && <Timeline deal={deal}/>}
           {tab === 'messages' && <Messages deal={deal} sent={sent} onSend={t => setSent(s => [...s, t])}/>}
           {tab === 'files' && <Files deal={deal}/>}
@@ -135,15 +135,15 @@ function Notifications() {
             document.removeEventListener('keydown', onKey);
         };
     }, [open]);
-    return (<div ref={box} className="relative" onBlur={e => { if (!box.current?.contains(e.relatedTarget as Node))
+    return (<div ref={box} className="relative max-[640px]:static" onBlur={e => { if (!box.current?.contains(e.relatedTarget as Node))
         setOpen(false); }}>
       <IconButton label="Notifications" badge={unread} title="Notifications" aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(o => !o)} className={open ? 'bg-white/8' : ''}>
         <Bell size={18} strokeWidth={1.5} aria-hidden/>
       </IconButton>
-      {open && (<div role="dialog" aria-label="Notifications" className="absolute top-11 right-0 z-30 w-95 origin-top-right overflow-hidden rounded-ui border border-white/28 bg-ink-800 shadow-[0_24px_48px_-24px_rgba(0,0,0,.6)] transition-[opacity,translate,scale] duration-150 ease-ui starting:scale-[.97] starting:opacity-0">
+      {open && (<div role="dialog" aria-label="Notifications" className="absolute top-11 right-0 z-30 w-95 origin-top-right max-[640px]:top-full max-[640px]:left-0 max-[640px]:mt-2 max-[640px]:w-auto overflow-hidden rounded-ui border border-white/28 bg-ink-800 shadow-[0_24px_48px_-24px_rgba(0,0,0,.6)] transition-[opacity,translate,scale] duration-150 ease-ui starting:scale-[.97] starting:opacity-0">
           <div className="flex justify-between border-b border-white/12 px-4.5 py-3.5 text-[13px] text-white/64">
             <span>Notifications</span>
-            <button type="button" onClick={() => setRead(new Set(loaded))} className="hover:text-white">Mark all read</button>
+            <button type="button" onClick={() => setRead(new Set(loaded))} className="hover:text-white max-[640px]:-my-2.5 max-[640px]:py-2.5">Mark all read</button>
           </div>
           {!items.length && <p className="px-4.5 py-3.5 text-[13px] text-white/64">No notifications yet.</p>}
           <ul>
@@ -168,13 +168,13 @@ function Timeline({ deal }: {
     deal: Deal;
 }) {
     return (<ol>
-      {deal.timeline.map(e => (<li key={e.when} className="grid grid-cols-[110px_22px_minmax(0,1fr)] gap-4 pb-7">
-          <div className="pt-0.75 text-right font-mono text-[11px] tracking-[.08em] text-white/64">{e.when}</div>
-          <div aria-hidden className="flex flex-col items-center">
+      {deal.timeline.map(e => (<li key={e.when} className="grid grid-cols-[110px_22px_minmax(0,1fr)] gap-4 pb-7 max-[640px]:grid-cols-[14px_minmax(0,1fr)] max-[640px]:gap-x-3 max-[640px]:gap-y-1.5">
+          <div className="pt-0.75 text-right font-mono max-[640px]:col-start-2 max-[640px]:row-start-1 max-[640px]:pt-0 max-[640px]:text-left text-[11px] tracking-[.08em] text-white/64">{e.when}</div>
+          <div aria-hidden className="flex flex-col items-center max-[640px]:col-start-1 max-[640px]:row-span-2 max-[640px]:row-start-1">
             <span className={`mt-1 size-2.25 border ${marker(e)}`}/>
             <span className="mt-1.5 w-px flex-1 bg-white/12"/>
           </div>
-          <div>
+          <div className="max-[640px]:col-start-2">
             <div className={`text-[13px] ${e.terms ? 'text-blue-300' : 'text-white/64'}`}>{e.kind}</div>
             <h2 className="mt-1 mb-1.5 text-[22px] leading-tight font-light tracking-[-.03em]">{e.title}</h2>
             <p className="max-w-[60ch] text-sm leading-[1.55] text-white/80">{e.body}</p>
@@ -208,40 +208,42 @@ function Messages({ deal, sent, onSend }: {
     };
     return (<div className="border-t border-white/12">
       <ul aria-live="polite">
-        {all.map((m, i) => (<li key={i} className={`grid grid-cols-[40px_minmax(0,1fr)_auto] gap-4 border-b border-white/8 py-5 ${i >= deal.messages.length ? 'transition-[opacity,translate,scale] duration-200 ease-ui starting:translate-y-1 starting:opacity-0' : ''}`}>
+        {all.map((m, i) => (<li key={i} className={`grid grid-cols-[40px_minmax(0,1fr)_auto] gap-4 border-b border-white/8 py-5 max-[640px]:grid-cols-[32px_minmax(0,1fr)] max-[640px]:gap-x-3 max-[640px]:gap-y-1.5 ${i >= deal.messages.length ? 'transition-[opacity,translate,scale] duration-200 ease-ui starting:translate-y-1 starting:opacity-0' : ''}`}>
             <Initials initials={m.initials} mine={m.mine}/>
             <div>
               <div className="text-sm font-medium">{m.who} {m.org && <span className="font-normal text-white/64">· {m.org}</span>}</div>
               <p className="mt-1.5 max-w-[64ch] text-[15px] leading-[1.6] text-white/90">{m.text}</p>
             </div>
-            <span className="font-mono text-[11px] text-white/64">{m.when}</span>
+            <span className="font-mono text-[11px] text-white/64 max-[640px]:col-start-2">{m.when}</span>
           </li>))}
       </ul>
       <form onSubmit={e => { e.preventDefault(); send(); }} className="mt-5 overflow-hidden rounded-ui border border-white/20 bg-ink-800 focus-within:border-white/55">
         <textarea rows={3} value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey))
         send(); }} aria-label={`Message to ${deal.counterpart.name}`} placeholder={`Write to ${deal.counterpart.name}…`} className="block w-full resize-none bg-transparent p-4 text-[15px] leading-normal outline-none"/>
-        <div className="flex items-center justify-between border-t border-white/12 py-2.5 pr-3 pl-4 text-xs text-white/64">
+        <div className="flex items-center justify-between gap-3 border-t border-white/12 py-2.5 pr-3 pl-4 text-xs text-white/64">
           <span>Messages are kept on the deal record · Attach file</span>
-          <button type="submit" className="rounded-ui bg-white px-4.5 py-2.5 text-[13px] text-ink-900 transition-[color,background-color,border-color,translate,scale] duration-200 ease-ui hover:bg-blue-100 active:scale-[.97]">Send</button>
+          <button type="submit" className="shrink-0 rounded-ui bg-white px-4.5 py-2.5 text-[13px] max-[640px]:h-10 max-[640px]:py-0 text-ink-900 transition-[color,background-color,border-color,translate,scale] duration-200 ease-ui hover:bg-blue-100 active:scale-[.97]">Send</button>
         </div>
       </form>
     </div>);
 }
-const fileCols = 'grid grid-cols-[56px_minmax(0,1fr)_150px_160px_90px] gap-4 max-[900px]:grid-cols-[56px_minmax(0,1fr)_auto]';
+const fileCols = 'grid grid-cols-[56px_minmax(0,1fr)_150px_160px_90px] gap-4 max-[900px]:grid-cols-[56px_minmax(0,1fr)_auto] max-[900px]:gap-y-0.5';
+// Below 900px "Shared by" and "Access" sit under the file name instead of in their own columns.
+const fileMeta = 'max-[900px]:col-start-2 max-[900px]:text-[13px] max-[900px]:text-white/64';
 function Files({ deal }: {
     deal: Deal;
 }) {
     return (<div className="border-t border-white/20">
       <div className={`${fileCols} border-b border-white/12 py-3 text-[13px] text-white/64`}>
-        <span /><span>File</span><span>Shared by</span><span>Access</span><span className="text-right">Date</span>
+        <span /><span>File</span><span className="max-[900px]:hidden">Shared by</span><span className="max-[900px]:hidden">Access</span><span className="text-right">Date</span>
       </div>
       <ul>
         {deal.files.map(f => (<li key={f.name} className={`${fileCols} items-center border-b border-white/8 py-4 text-sm`}>
-            <span className="rounded-badge border border-white/28 py-1 text-center font-mono text-[11px] tracking-[.08em] text-white/80">{f.ext}</span>
+            <span className="rounded-badge border border-white/28 py-1 text-center font-mono max-[900px]:row-span-3 max-[900px]:self-start text-[11px] tracking-[.08em] text-white/80">{f.ext}</span>
             <span>{f.name}<span className="mt-0.5 block text-xs text-white/64">{f.size}</span></span>
-            <span className="text-white/80">{f.by}</span>
-            <span className="text-[13px] text-white/80">{f.access}</span>
-            <span className="text-right font-mono text-[11px] text-white/64">{f.date}</span>
+            <span className={`text-white/80 ${fileMeta} max-[900px]:row-start-2`}>{f.by}</span>
+            <span className={`text-[13px] text-white/80 ${fileMeta} max-[900px]:row-start-3`}>{f.access}</span>
+            <span className="text-right font-mono text-[11px] text-white/64 max-[900px]:col-start-3 max-[900px]:row-start-1">{f.date}</span>
           </li>))}
       </ul>
       <div className="mt-5 rounded-ui border border-dashed border-white/44 p-7 text-center text-[13px] text-white/64">
@@ -324,7 +326,7 @@ function Rail({ deal }: {
     deal: Deal;
 }) {
     const offer = `/startups/${deal.startup.id}/offer`;
-    return (<aside aria-label="Deal summary" className="min-h-[calc(100vh-246px)] border-l border-white/12 bg-ink-800 px-7 pt-7 pb-10 max-[1200px]:static max-[1200px]:border-t max-[1200px]:border-l-0">
+    return (<aside aria-label="Deal summary" className="min-h-[calc(100vh-246px)] border-l border-white/12 bg-ink-800 px-7 pt-7 pb-10 max-[1200px]:static max-[1200px]:min-h-0 max-[1200px]:border-t max-[1200px]:border-l-0 max-[640px]:px-5">
       <div className="flex justify-between text-[13px] text-white/64"><span>Current terms · {deal.terms.version}</span><span>Proposed by {deal.terms.proposedBy}</span></div>
       <div className="mt-3.5 mb-4.5 text-[42px] leading-none font-light tracking-[-.03em]">{deal.terms.amount}</div>
       <dl className="tabular border-t border-white/12 text-[13px]">

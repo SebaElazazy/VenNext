@@ -8,7 +8,7 @@ function Dot() {
 export function Radio({ children, className = '', ...p }: RadioInput & {
     children: ReactNode;
 }) {
-    return (<label className={`inline-flex cursor-pointer items-start gap-2.5 text-sm text-white/80 ${className}`}>
+    return (<label className={`inline-flex cursor-pointer items-start gap-2.5 text-sm text-white/80 max-[640px]:min-h-10 max-[640px]:items-center ${className}`}>
       <input type="radio" {...p} className="peer sr-only"/>
       <Dot />
       <span>{children}</span>

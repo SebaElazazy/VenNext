@@ -143,7 +143,7 @@ export function DatePicker({ id, value, onChange, mode = 'date', min, max, inval
               {WEEKDAYS.map(w => <span key={w} className="py-1">{w}</span>)}
             </div>)}
           <div ref={grid} role="group" aria-labelledby={`${id}-title`} onKeyDown={onGridKey} className={`grid gap-1 ${view === 'day' ? 'grid-cols-7' : 'grid-cols-3'}`}>
-            {cells.map(d => (<button key={k(d)} type="button" data-key={k(d)} tabIndex={k(d) === k(cursor) ? 0 : -1} aria-label={view === 'year' ? undefined : fmt(d, view === 'day' ? { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' } : { month: 'long', year: 'numeric' })} aria-pressed={!!selected && k(d) === k(selected)} aria-current={k(d) === k(today) ? 'date' : undefined} aria-disabled={outside(d, view) || undefined} onClick={() => choose(d)} className={`tabular rounded-ui text-sm transition-colors duration-200 ease-ui ${view === 'day' ? 'h-9' : 'h-11'} ${cellClass(d)}`}>
+            {cells.map(d => (<button key={k(d)} type="button" data-key={k(d)} tabIndex={k(d) === k(cursor) ? 0 : -1} aria-label={view === 'year' ? undefined : fmt(d, view === 'day' ? { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' } : { month: 'long', year: 'numeric' })} aria-pressed={!!selected && k(d) === k(selected)} aria-current={k(d) === k(today) ? 'date' : undefined} aria-disabled={outside(d, view) || undefined} onClick={() => choose(d)} className={`tabular rounded-ui text-sm transition-colors duration-200 ease-ui ${view === 'day' ? 'h-9 max-[640px]:h-10' : 'h-11'} ${cellClass(d)}`}>
                 {view === 'day' ? d.getDate() : view === 'month' ? fmt(d, { month: 'long' }) : d.getFullYear()}
               </button>))}
           </div>

@@ -21,7 +21,7 @@ function Cta({ to, children, secondary, md, arrow = true }: {
     const look = secondary
         ? 'border border-white/22 bg-[rgba(5,8,15,.4)] text-white hover:border-white/40 hover:bg-white/8'
         : 'bg-white font-medium text-ink-900 hover:bg-blue-100';
-    return (<Link to={to} className={`pointer-events-auto inline-flex items-center gap-2.5 rounded-ui transition-colors duration-200 ease-ui ${size} ${look}`}>
+    return (<Link to={to} className={`pointer-events-auto inline-flex items-center justify-center gap-2.5 rounded-ui whitespace-nowrap transition-colors duration-200 ease-ui ${size} ${look}`}>
       {children}
       {arrow && <span aria-hidden>›</span>}
     </Link>);
@@ -43,7 +43,7 @@ function Dim({ children }: {
 }
 const stepBox = 'max-w-[460px] rounded-panel max-[900px]:bg-[rgba(5,8,15,.8)] max-[900px]:p-6';
 const stepScreen = 'flex h-screen items-center px-[5vw]';
-function Fact({ label, value, size = 'text-[34px]' }: {
+function Fact({ label, value, size = 'text-[34px] max-[640px]:text-[26px]' }: {
     label: string;
     value: ReactNode;
     size?: string;
@@ -109,7 +109,7 @@ export default function Home() {
                 <span className="flex items-center gap-2.5"><span aria-hidden className="h-px w-[18px] bg-[linear-gradient(90deg,rgba(124,180,239,0),#D8E9FB)]"/>Capital in motion</span>
               </div>
 
-              <div className="flex gap-3 in-[.intro]:animate-hero-rise [--d:880ms] focus-within:animate-none">
+              <div className="flex gap-3 max-[640px]:w-full max-[640px]:flex-col in-[.intro]:animate-hero-rise [--d:880ms] focus-within:animate-none">
                 <Cta to="/startups">Explore startups</Cta>
                 <Cta to="/signup?role=founder" secondary arrow={false}>For founders</Cta>
               </div>
@@ -161,7 +161,7 @@ export default function Home() {
           </div>
 
           <div className={`${stepScreen} justify-end`}>
-            <div className={`w-full max-w-[480px] rounded-panel p-9 ${glass}`}>
+            <div className={`w-full max-w-[480px] rounded-panel p-9 max-[640px]:p-6 ${glass}`}>
               <StepLabel n="04">Offer</StepLabel>
               <h2 className="mt-6 mb-3.5 text-[length:clamp(34px,3.4vw,50px)] leading-[1.04] font-light tracking-[-.035em]">Structure a proposal.</h2>
               <p className="m-0 mb-[26px] text-[15px] leading-[1.55] text-white/64">Amount, equity, conditions and expiry, read the same way by both sides.</p>
@@ -180,9 +180,9 @@ export default function Home() {
               <h2 className={`mt-6 mb-[18px] ${display}`}>From interest to <Dim>verified agreement.</Dim></h2>
               <p className="m-0 leading-[1.55] text-pretty text-white/64">Terms, history, files and meetings in one shared Deal Room.</p>
             </div>
-            <div className={`rounded-panel px-8 py-[30px] text-white ${glass}`}>
+            <div className={`rounded-panel px-8 py-[30px] text-white max-[640px]:px-6 ${glass}`}>
               <div className="flex items-center justify-between gap-4">
-                <span className="text-[13px] text-white/58">Deal Room · <span className="font-mono text-xs">DR-0419</span></span>
+                <span className="text-[13px] text-white/58">Deal Room · <span className="font-mono text-xs whitespace-nowrap">DR-0419</span></span>
                 <LiveTag>Under negotiation</LiveTag>
               </div>
               <div className="mt-5 mb-6 text-[38px] leading-[1.05] font-light tracking-[-.035em]">Qafla <Dim>×</Dim> Meridian Gulf</div>
@@ -192,10 +192,10 @@ export default function Home() {
                 <div className="h-[3px] rounded-[3px] bg-blue-300"/>
                 <div className="h-[3px] rounded-[3px] bg-white/16"/>
               </div>
-              <div className="grid grid-cols-3 gap-4 border-t border-white/10 pt-5">
-                <Fact label="Terms v3" value="$1.2M" size="text-[28px]"/>
-                <Fact label="Equity" size="text-[28px]" value={<>10.0% <span className="text-[15px] text-white/58 line-through">12.0</span></>}/>
-                <Fact label="Next meeting" value="Wed 14:00" size="text-[28px]"/>
+              <div className="grid grid-cols-3 gap-4 border-t border-white/10 pt-5 max-[640px]:grid-cols-2">
+                <Fact label="Terms v3" value="$1.2M" size="text-[28px] max-[640px]:text-[24px] whitespace-nowrap"/>
+                <Fact label="Equity" size="text-[28px] max-[640px]:text-[24px] whitespace-nowrap" value={<>10.0% <span className="text-[15px] text-white/58 line-through">12.0</span></>}/>
+                <Fact label="Next meeting" value="Wed 14:00" size="text-[28px] max-[640px]:text-[24px] whitespace-nowrap"/>
               </div>
             </div>
           </div>
@@ -213,8 +213,8 @@ export default function Home() {
             {open.length === 0 && <p className="border-b border-white/10 py-[22px] text-[15px] text-white/64">No startups are raising yet. Verified profiles appear here once they're published.</p>}
             {open.map((s, i) => {
             const meta = `${s.industry} · ${s.stage} · ${s.city}`;
-            return (<Link key={s.id} to={`/startups/${s.id}`} className="grid grid-cols-[40px_minmax(0,1.7fr)_minmax(0,1fr)_110px_30px] items-center gap-5 border-b border-white/10 py-[22px] pr-3 text-white transition-colors duration-240 ease-ui hover:bg-white/4 max-[900px]:grid-cols-[28px_minmax(0,1fr)_100px_30px]">
-                  <span className="font-mono text-xs text-white/58">{String(i + 1).padStart(2, '0')}</span>
+            return (<Link key={s.id} to={`/startups/${s.id}`} className="grid grid-cols-[40px_minmax(0,1.7fr)_minmax(0,1fr)_110px_30px] items-center gap-5 border-b border-white/10 py-[22px] pr-3 text-white transition-colors duration-240 ease-ui hover:bg-white/4 max-[900px]:grid-cols-[28px_minmax(0,1fr)_100px_30px] max-[640px]:grid-cols-[minmax(0,1fr)_auto] max-[640px]:gap-4 max-[640px]:pr-0">
+                  <span className="font-mono text-xs text-white/58 max-[640px]:hidden">{String(i + 1).padStart(2, '0')}</span>
                   <span>
                     <span className="text-[28px] font-light tracking-[-.03em]">{s.name}</span>
                     <span className="mt-1.5 block text-sm leading-[1.45] text-white/58">{s.line}</span>
@@ -222,7 +222,7 @@ export default function Home() {
                   </span>
                   <span className="text-sm text-white/64 max-[900px]:hidden">{meta}</span>
                   <span className="text-right text-2xl font-light tracking-[-.03em] tabular">{money(s.ask)}</span>
-                  <span aria-hidden className="grid size-[30px] place-items-center rounded-full border border-white/16 text-white/64">
+                  <span aria-hidden className="grid size-[30px] place-items-center rounded-full border border-white/16 text-white/64 max-[640px]:hidden">
                     <ChevronRight size={14} strokeWidth={1.5}/>
                   </span>
                 </Link>);
@@ -232,7 +232,7 @@ export default function Home() {
 
 
         <section className="relative grid grid-cols-[repeat(auto-fit,minmax(min(100%,420px),1fr))] gap-5 bg-ink-900 px-[5vw] pb-[120px]">
-          <div className={`relative flex flex-col justify-between gap-10 overflow-hidden rounded-panel border border-white/16 px-10 pt-12 pb-10 ${gradient}`}>
+          <div className={`relative flex flex-col justify-between gap-10 overflow-hidden rounded-panel border border-white/16 px-10 pt-12 pb-10 max-[640px]:px-6 max-[640px]:pt-9 max-[640px]:pb-7 ${gradient}`}>
             <div>
               <div className="text-[13px] text-white/64">For founders</div>
               <h2 className="mt-5 max-w-[12ch] text-[length:clamp(38px,4vw,60px)] leading-[1.02] font-light tracking-[-.04em]">Present the company the way investors read it.</h2>
@@ -240,7 +240,7 @@ export default function Home() {
             <RoleSteps line="border-white/20" num="text-white/64" items={['Build a structured profile', 'Define the amount and acceptable terms', 'Submit for review, then publish', 'Compare and counter offers side by side']}/>
             <div><Cta to="/signup?role=founder" md>Create a startup profile</Cta></div>
           </div>
-          <div className="relative flex flex-col justify-between gap-10 overflow-hidden rounded-panel border border-white/10 bg-ink-850 px-10 pt-12 pb-10">
+          <div className="relative flex flex-col justify-between gap-10 overflow-hidden rounded-panel border border-white/10 bg-ink-850 px-10 pt-12 pb-10 max-[640px]:px-6 max-[640px]:pt-9 max-[640px]:pb-7">
             <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_70%_at_50%_100%,rgba(74,147,224,.30)_0%,rgba(36,99,171,.10)_45%,rgba(5,8,15,0)_75%)]"/>
             <div className="relative">
               <div className="text-[13px] text-white/64">For investors</div>
@@ -279,14 +279,14 @@ export default function Home() {
           <h2 className="m-0 max-w-[14ch] text-[length:clamp(40px,5vw,76px)] leading-none font-light tracking-[-.04em] text-balance">From interest <span className="text-white/64">to agreement.</span></h2>
           <p className="mt-[18px] mb-0 max-w-[440px] text-[17px] leading-normal text-white/80">Browse verified startups or publish your company for review.</p>
           <div className="mt-10 flex flex-wrap items-end justify-between gap-10">
-            <div className="flex gap-3">
+            <div className="flex gap-3 max-[640px]:w-full max-[640px]:flex-col">
               <Cta to="/startups">Explore startups</Cta>
               <Cta to="/signup?role=founder" secondary arrow={false}>For founders</Cta>
             </div>
-            <div className="text-right text-[13px] leading-[1.8] text-white/64">Riyadh · Dubai · Cairo<br />© 2026 VenNext</div>
+            <div className="text-right text-[13px] leading-[1.8] text-white/64 max-[640px]:text-left">Riyadh · Dubai · Cairo<br />© 2026 VenNext</div>
           </div>
           <footer className="mt-22 flex flex-wrap justify-between gap-6 border-t border-white/20 pt-6 text-[13px] text-white/64">
-            <nav aria-label="Footer" className="flex gap-7">
+            <nav aria-label="Footer" className="flex flex-wrap gap-x-7 gap-y-3">
               <a href="#narrative" className="hover:text-link-hover">How it works</a>
               <Link to="/startups" className="hover:text-link-hover">Browse startups</Link>
               <a href="#trust" className="hover:text-link-hover">Verification</a>

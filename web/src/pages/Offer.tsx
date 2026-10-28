@@ -146,13 +146,13 @@ function OfferFlow({ startup, ctx }: {
       <header className="sticky top-0 z-20 border-b border-white/8 bg-ink-900">
         <div className="flex h-15 items-center justify-between gap-6 px-[4vw]">
           <div className="flex min-w-0 items-center gap-5">
-            <Logo />
-            <span aria-hidden className="h-4.5 w-px bg-white/14"/>
-            <span className="text-sm whitespace-nowrap text-white/80">
+            <Logo className="shrink-0"/>
+            <span aria-hidden className="h-4.5 w-px shrink-0 bg-white/14"/>
+            <span className="text-sm whitespace-nowrap text-white/80 max-[640px]:truncate">
               New offer <span className="text-white/58">— {stepText[idx]}</span>
             </span>
           </div>
-          <Link to={back} className="text-sm text-white/80 hover:text-link-hover">Cancel</Link>
+          <Link to={back} className="shrink-0 text-sm text-white/80 hover:text-link-hover">Cancel</Link>
         </div>
         <div aria-hidden className="h-0.5 bg-white/6">
           <div className="h-0.5 origin-left bg-blue-300 transition-transform duration-300 ease-ui" style={{ transform: `scaleX(${progress[idx]})` }}/>
@@ -239,7 +239,7 @@ function OfferFlow({ startup, ctx }: {
               </Row>
 
               <div className="flex items-center justify-end gap-4 border-t border-white/8 py-6">
-                <Link to={back} className="text-sm text-white/80 hover:text-link-hover">Cancel</Link>
+                <Link to={back} className="shrink-0 text-sm text-white/80 hover:text-link-hover">Cancel</Link>
                 <Button size="md" onClick={go('review')} className="px-5.5 font-normal">Continue to review</Button>
               </div>
             </div>

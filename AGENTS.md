@@ -64,7 +64,7 @@ Before you call a task done, run `npm run build`, `npm run lint`, `npm test` and
 - Every interactive element gets `outline: 2px solid #7CB4EF; outline-offset: 3px` on `:focus-visible`.
 - Status is always shown as a dot or icon **plus** a text label. Never rely on colour alone.
 - Honour `prefers-reduced-motion`.
-- Desktop (1280–1600px) is the target. Mobile is out of scope, but keep the existing collapse points at 1200px and 900px.
+- Fully responsive from 360px up. Desktop (1280–1600px) stays pixel-for-pixel with the screenshots; below that, collapse at 1200px, 900px and 640px (`max-[1200px]:`, `max-[900px]:`, `max-[640px]:`). No horizontal page scroll at any width, touch targets at least 40px on phones, and wide tables become stacked rows (or scroll inside their own container) below 640px.
 
 ## Code conventions
 - Function components and hooks only. Name the file after its component in PascalCase (`StartupRow.tsx`).

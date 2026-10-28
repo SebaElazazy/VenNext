@@ -46,6 +46,9 @@ Build order for the frontend. Each screen spec is in [design_handoff_vennext/REA
 ## 4. Polish
 - [x] Check every screen against its screenshot at 1440px
 - [x] Check collapse behaviour at <1200px and <900px (no horizontal scroll on any route at 1100/860px; KPI dividers fixed)
+- [x] Fully responsive from 360px (2026-10-28): app sidebar becomes a menu bar below 900px, a 640px phone breakpoint, stacked tables, 40px tap targets, 16px inputs; `e2e/responsive.spec.ts` sweeps 25 routes at 360/390/768/1024 for sideways scroll
+- [ ] Home scroll story on phones: the full-height steps (they pace the globe) leave long empty gaps; consider shorter steps below 640px
+- [ ] Check the phone layouts on a real device (iOS Safari and Android Chrome); the tests use desktop Chromium at phone widths
 - [x] Accessibility pass: axe-core WCAG 2.1 AA scan on 20 page states (0 violations), keyboard tab-through with visible focus on every stop
 - [x] Hover, focus, selected and loading states match the "Interactions and states" section (checked per screen during the build and audit click-throughs)
 - [x] Motion pass: press feedback, popover/stage/status entrances, reduced motion keeps colour fades, cheaper header and progress-bar animations (see WORKLOG 2026-10-28)

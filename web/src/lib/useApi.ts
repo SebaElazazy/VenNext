@@ -9,6 +9,7 @@ export function useApi<T>(load: () => Promise<T>, deps: unknown[]): T | undefine
         load().then(value => { if (live)
             setState({ deps, value }); });
         return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the caller lists the deps
     }, deps);
     return state && state.deps.length === deps.length && state.deps.every((d, i) => Object.is(d, deps[i])) ? state.value : undefined;
 }

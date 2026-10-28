@@ -4,6 +4,20 @@ A dated record of what was done and why. Newest first. Add an entry whenever you
 
 ---
 
+## 2026-10-28 — Fully responsive from 360px
+- **Why:** the owner wants the site 100% responsive. Mobile was out of scope before, and AGENTS.md now says "fully responsive from 360px up", with desktop still pixel-for-pixel.
+- **Approach:** phone-only variants (`max-[640px]:`, plus the existing 1200/900px collapse points) instead of changing base classes, so 1280–1440px renders as before. Each screen was pixel-diffed at 1440 before and after. The only difference is anti-aliasing on the investor favourites star.
+- **App sidebar:** below 900px it's a 64px sticky bar with a Menu button. The panel (View as, nav, Find startups, account) closes on Escape (focus back to the button), on an outside click and after navigating, the same as the public Menu.
+- **Screens:**
+  - **Founder "Compare offers" and investor sent offers:** stack per offer or row below 900px.
+  - **Deal Room:** the tabs scroll inside their own bar, the timeline date sits above each event, and the files show as blocks. The header stops sticking and the notification popover fits the width.
+  - **Startup details:** the facts row is 2 columns, and the pillars stack.
+  - **Home:** the hero and closing buttons stack, and the raising rows are compact.
+  - **Wizard:** the step nav is a scrolling row that keeps the current step centred.
+- **Components:** 40px phone tap targets on checkboxes, radios, Switch, Segmented and DatePicker days, plus a new phone-only `tap` utility for text links. Select `md`/`sm` use 16px text on phones so iOS doesn't zoom.
+- **Lint:** restored the `exhaustive-deps` suppression in `lib/useApi.ts`, which the comment strip had removed.
+- Checks: build passes; lint has the 4 known warnings; `npm test` 41/41; `npm run test:e2e` 126/126 (new `responsive.spec.ts`: menu bar behaviour and a sideways-scroll sweep).
+
 ## 2026-10-28 — Mock data removed; tests local-only
 - **Why:** the owner is moving to Supabase and wants no mock data in the app.
 - **App:** `data/` now holds only types and fixed reference lists. Every record (startups, the Qafla profile and draft, the DR-0419 deal, offers, dashboards, notifications, the admin queue, Layla's investor profile, the persona users) is gone. Screens load through async `api/` functions (`startups`, `startupProfiles`, `offers`, `deals`, `dashboards`, `notifications`, `profiles`) via the new `lib/useApi.ts`. Each returns empty data with a `ponytail:` comment until Supabase. Screens show empty or "not found" states. The session has no built-in users: log in builds the user from the form (email local part, or the sign-up name and org). The sidebar drops the Deal rooms, Messages and Meetings links and their badge counts (no list pages yet), and Home drops the fake platform metrics. The globe and the Home Deal Room card are still illustrations.

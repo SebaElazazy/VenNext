@@ -92,6 +92,14 @@
   }
 }
 
+/* Small text links and buttons: a 40px-tall tap area on phones, with no visual change. */
+@utility tap {
+  @media (width < 640px) {
+    position: relative;
+    &::after { content: ''; position: absolute; inset: -10px 0; }
+  }
+}
+
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }

@@ -81,13 +81,13 @@ function Console({ data: { queue: reviewQueue, stats, industries, offerMonitorin
       <header className="flex flex-wrap items-end justify-between gap-6 border-b border-white/20 pb-6">
         <div>
           <div className="text-[13px] text-white/64">Platform operations · {today}</div>
-          <h1 className="mt-3 text-[52px] leading-none font-light tracking-[-.03em]">{pending} {pending === 1 ? 'startup' : 'startups'} awaiting review.</h1>
+          <h1 className="mt-3 text-[52px] leading-none font-light tracking-[-.03em] max-[640px]:text-[36px]">{pending} {pending === 1 ? 'startup' : 'startups'} awaiting review.</h1>
         </div>
       </header>
 
       <section aria-label="Platform figures" className="grid grid-cols-[repeat(5,1fr)_1.6fr] border-b border-white/12 max-[1200px]:grid-cols-3 min-[900px]:max-[1200px]:[&>*:nth-child(3n+1)]:border-l-0 min-[900px]:max-[1200px]:[&>*:nth-child(3n+1)]:pl-0 max-[900px]:grid-cols-2">
         {adminStats.map(s => <Kpi key={s.label} label={s.label} value={s.value.toLocaleString('en-US')} active={s.active} size="text-[44px]"/>)}
-        <div className="border-l border-white/12 py-4.5 pl-6">
+        <div className="border-l border-white/12 py-4.5 pl-6 max-[900px]:col-span-2 max-[900px]:border-t max-[900px]:border-l-0 max-[900px]:pl-0">
           <div className="mb-2 text-[13px] text-white/64">Most active industries · offers</div>
           <ul aria-label="Offers by industry">
             {industries.length === 0 && <li className="text-[13px] text-white/64">No offers yet.</li>}
@@ -104,8 +104,8 @@ function Console({ data: { queue: reviewQueue, stats, industries, offerMonitorin
 
       <section id="queue" className="grid grid-cols-[minmax(0,1fr)_400px] items-start gap-8 pt-11 max-[1200px]:grid-cols-1">
         <div>
-          <div className="mb-4 flex items-baseline justify-between gap-4">
-            <h2 className={`${h2} text-[34px]`}>Review queue</h2>
+          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <h2 className={`${h2} text-[34px] max-[640px]:text-[30px]`}>Review queue</h2>
             <span className="text-[13px] text-white/64">ID · business · documents</span>
           </div>
           <ul aria-label="Startups awaiting review" className="border-t border-white/20">
@@ -135,12 +135,12 @@ function Console({ data: { queue: reviewQueue, stats, industries, offerMonitorin
         </div>
 
         {q && <aside aria-label={`Review ${q.name}`} className="sticky top-6 rounded-panel border border-white/20 bg-ink-800 max-[1200px]:static">
-          <div className="border-b border-white/12 px-5.5 py-5">
+          <div className="border-b border-white/12 px-5.5 py-5 max-[640px]:px-4">
             <div className="text-[13px] text-white/64"><span className="font-mono text-xs">{q.code}</span> · submitted {age(q.submitted)}</div>
-            <div className="mt-1.5 text-[34px] font-light tracking-[-.01em]">{q.name}</div>
+            <div className="mt-1.5 text-[34px] font-light tracking-[-.01em] max-[640px]:text-[28px]">{q.name}</div>
             <div className="text-[13px] text-white/80">{q.meta} · Rep: {q.rep}</div>
           </div>
-          <div className="px-5.5 py-1.5">
+          <div className="px-5.5 py-1.5 max-[640px]:px-4">
             <ul>
               {q.checks.map((c, j) => (<li key={j} className="grid grid-cols-[22px_1fr_auto] items-center gap-3 border-b border-white/8 py-3 text-sm">
                   <Glyph c={c}/>
@@ -149,7 +149,7 @@ function Console({ data: { queue: reviewQueue, stats, industries, offerMonitorin
                 </li>))}
             </ul>
           </div>
-          <div className="border-t border-white/12 px-5.5 pt-4 pb-5">
+          <div className="border-t border-white/12 px-5.5 pt-4 pb-5 max-[640px]:px-4">
             <label htmlFor="review-note" className="sr-only">Note to representative</label>
             <textarea id="review-note" rows={2} value={note} disabled={!!d} onChange={e => { setNote(e.target.value); if (error)
             setError(null); }} aria-invalid={!!error || undefined} aria-describedby={error ? 'review-note-error' : undefined} placeholder="Note to representative (required for changes or rejection)" className={`block w-full resize-none rounded-ui border bg-ink-900 p-2.5 text-[13px] outline-none transition-colors duration-200 ease-ui focus:border-white/55 disabled:opacity-50 ${error ? 'border-danger focus:border-danger' : 'border-white/12'}`}/>

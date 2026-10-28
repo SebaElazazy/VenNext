@@ -167,7 +167,7 @@ function ProfileForm({ p }: {
                 {photo ? 'Replace photo' : 'Upload photo'}
                 <input id="photo" type="file" accept={PHOTO_TYPES.join(',')} aria-invalid={!!errors.photo || undefined} aria-describedby={errors.photo ? 'photo-error' : 'photo-helper'} onChange={pickPhoto} className="sr-only"/>
               </label>
-              {photo && (<button type="button" onClick={() => { setPhoto(null); about.reset(); }} className="text-sm text-white/80 underline underline-offset-3 hover:text-link-hover">
+              {photo && (<button type="button" onClick={() => { setPhoto(null); about.reset(); }} className="tap text-sm text-white/80 underline underline-offset-3 hover:text-link-hover">
                   Remove
                 </button>)}
             </div>
@@ -178,7 +178,7 @@ function ProfileForm({ p }: {
 
           <div className="flex flex-col gap-1">
             <span className="text-sm">Name</span>
-            <p className="text-[15px]">{user?.name ?? <span className="text-white/64">Not set</span>} <Link to="/settings" className="ml-2 text-[13px] text-white/64 underline underline-offset-3 hover:text-link-hover">Change in Settings</Link></p>
+            <p className="text-[15px]">{user?.name ?? <span className="text-white/64">Not set</span>} <Link to="/settings" className="tap ml-2 text-[13px] text-white/64 underline underline-offset-3 hover:text-link-hover">Change in Settings</Link></p>
           </div>
 
           <Field label="Professional background" htmlFor="background" error={errors.background} helper={`${background.length} / ${BACKGROUND_MAX} characters`}>
@@ -237,12 +237,12 @@ function ProfileForm({ p }: {
                   <Field label={i === 0 ? 'Amount' : <span className="sr-only max-[900px]:not-sr-only">Amount</span>} htmlFor={`inv-${i}-amount`}>
                     <Input id={`inv-${i}-amount`} placeholder="Optional" value={r.amount} onChange={e => editRow(i, 'amount', e.target.value)}/>
                   </Field>
-                  <button type="button" onClick={() => removeRow(i)} aria-label={`Remove ${r.company || `investment ${i + 1}`}`} className={`h-12 rounded-ui px-3 text-sm text-white/80 transition-colors duration-200 ease-ui hover:bg-white/6 hover:text-white ${i === 0 ? 'mt-7 max-[900px]:mt-0' : ''}`}>
+                  <button type="button" onClick={() => removeRow(i)} aria-label={`Remove ${r.company || `investment ${i + 1}`}`} className={`h-12 rounded-ui px-3 text-sm text-white/80 transition-colors duration-200 ease-ui hover:bg-white/6 hover:text-white max-[900px]:self-end ${i === 0 ? 'mt-7 max-[900px]:mt-0' : ''}`}>
                     Remove
                   </button>
                 </li>))}
             </ul>) : (<p className="text-sm text-white/64">No investments listed yet.</p>)}
-          <button id="add-investment" type="button" onClick={addRow} className="self-start border-b border-white/20 text-[13px] transition-colors duration-200 ease-ui hover:text-link-hover">
+          <button id="add-investment" type="button" onClick={addRow} className="tap self-start border-b border-white/20 text-[13px] transition-colors duration-200 ease-ui hover:text-link-hover">
             + Add investment
           </button>
           <SaveRow label="Save investments" {...track}/>

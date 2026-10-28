@@ -7,7 +7,8 @@ import { useApi } from '../lib/useApi';
 import { DotStatus, H2, Kpi, Page, type DotTone } from './dashboard/parts';
 const tones: Record<SentStatus, DotTone> = { 'Under negotiation': 'active', Pending: 'outline', Accepted: 'filled', Expired: 'muted', Withdrawn: 'muted', Rejected: 'danger' };
 const noteTone = { active: 'text-blue-300', neutral: 'text-white', muted: 'text-white/64' };
-const cols = 'grid grid-cols-[90px_minmax(0,1.4fr)_1fr_1fr_.8fr_1.3fr_90px] gap-4 max-[900px]:grid-cols-[90px_minmax(0,1fr)_auto]';
+const cols = 'grid grid-cols-[90px_minmax(0,1.4fr)_1fr_1fr_.8fr_1.3fr_90px] gap-4 max-[900px]:grid-cols-[90px_minmax(0,1fr)_auto] max-[900px]:gap-y-1.5 max-[640px]:grid-cols-[56px_minmax(0,1fr)_auto] max-[640px]:gap-x-3';
+const under = (col: 2 | 3, row: 2 | 3) => `${col === 2 ? 'max-[900px]:col-start-2' : 'max-[900px]:col-start-3 max-[900px]:text-right'} ${row === 2 ? 'max-[900px]:row-start-2' : 'max-[900px]:row-start-3'}`;
 const wide = 'max-[900px]:hidden';
 const figure = 'text-[22px] font-light tracking-[-.03em] tabular';
 const empty = 'border-b border-white/8 py-3.25 text-[13.5px] text-white/64';
@@ -17,10 +18,10 @@ export default function InvestorDashboard() {
         return <Page />;
     const { thesis, matches, sentOffers, favorites, history, committed } = data;
     return (<Page>
-      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-6 border-b border-white/20 pb-7">
+      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-6 border-b border-white/20 pb-7 max-[640px]:grid-cols-1 max-[640px]:justify-items-start max-[640px]:gap-4">
         <div>
           <div className="text-[13px] text-white/64">Your thesis</div>
-          <h1 className="mt-3 max-w-[26ch] text-5xl leading-[1.05] font-light tracking-[-.025em]">{thesis || 'Set your thesis to see matching startups.'}</h1>
+          <h1 className="mt-3 max-w-[26ch] text-5xl leading-[1.05] font-light tracking-[-.025em] max-[640px]:text-[34px]">{thesis || 'Set your thesis to see matching startups.'}</h1>
         </div>
         <Link to="/investor/profile#thesis" className="border-b border-white/20 pb-0.75 text-[13px] transition-colors duration-200 ease-ui hover:text-link-hover">Edit thesis</Link>
       </header>
@@ -70,10 +71,10 @@ export default function InvestorDashboard() {
                 <span role="cell" className="font-mono text-[11px] text-white/64">{o.id}</span>
                 <span role="cell" className={figure}>{o.name}</span>
                 <span role="cell" className={`${figure} text-right`}>{o.amt}</span>
-                <span role="cell" className={wide}>{o.terms}</span>
-                <span role="cell" className={`font-mono text-[11px] ${wide}`}>{o.exp}</span>
-                <span role="cell" className={wide}><DotStatus tone={tones[o.status]}>{o.status}</DotStatus></span>
-                <span role="cell" className={`text-right ${wide}`}>
+                <span role="cell" className={under(2, 2)}>{o.terms}</span>
+                <span role="cell" className={`font-mono text-[11px] ${under(2, 3)}`}><span className="hidden font-sans text-[13px] text-white/64 max-[900px]:inline">Expires </span>{o.exp}</span>
+                <span role="cell" className={under(3, 2)}><DotStatus tone={tones[o.status]}>{o.status}</DotStatus></span>
+                <span role="cell" className={`text-right ${under(3, 3)}`}>
                   {o.href.startsWith('#')
                         ? <a href={o.href} className="text-[13px] text-white transition-colors duration-200 ease-ui hover:text-link-hover">{o.cta}</a>
                         : <Link to={o.href} className="text-[13px] text-white transition-colors duration-200 ease-ui hover:text-link-hover">{o.cta}</Link>}
@@ -105,12 +106,12 @@ export default function InvestorDashboard() {
           <H2 id="history-h" className="mb-4">Investment history</H2>
           <ul className="border-t border-white/20">
             {history.length === 0 && <li className={empty}>No agreements recorded yet.</li>}
-            {history.map(h => (<li key={h.name} className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-baseline gap-5 border-b border-white/8 py-4">
+            {history.map(h => (<li key={h.name} className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-baseline gap-5 border-b border-white/8 py-4 max-[640px]:grid-cols-[minmax(0,1fr)_auto] max-[640px]:gap-y-1">
                 <span>
                   <span className="text-xl font-light tracking-[-.03em]">{h.name}</span>
                   <span className="mt-0.5 block text-[12.5px] text-white/64">{h.meta}</span>
                 </span>
-                <span className="text-[13px]">{h.terms}</span>
+                <span className="text-[13px] max-[640px]:col-start-1 max-[640px]:row-start-2 max-[640px]:text-white/80">{h.terms}</span>
                 <span className={figure}>{h.amt}</span>
               </li>))}
           </ul>

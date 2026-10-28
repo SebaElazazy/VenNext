@@ -51,7 +51,7 @@ function FileButton({ id, accept, error, helperId, onChange, children }: {
 const Row = ({ children }: {
     children: ReactNode;
 }) => <div className="grid grid-cols-2 items-start gap-4 max-[900px]:grid-cols-1">{children}</div>;
-const linkBtn = 'text-sm text-white/80 underline underline-offset-3 hover:text-link-hover';
+const linkBtn = 'tap text-sm text-white/80 underline underline-offset-3 hover:text-link-hover';
 export default function StartupWizard({ isNew = false }: {
     isNew?: boolean;
 }) {
@@ -80,6 +80,11 @@ function Wizard({ initial, isNew }: {
             return;
         shown.current = step;
         document.getElementById('step-h')?.focus();
+    }, [step]);
+    useEffect(() => {
+        const list = document.getElementById('step-list'), cur = list?.querySelector<HTMLElement>('[aria-current]');
+        if (list && cur)
+            list.scrollLeft = cur.offsetLeft - (list.clientWidth - cur.offsetWidth) / 2;
     }, [step]);
     const done = formSteps.filter(s => isStepComplete(s.id, d));
     const clear = (...keys: string[]) => setErrors(e => ({ ...e, ...Object.fromEntries(keys.map(k => [k, undefined])) }));
@@ -223,7 +228,7 @@ function Wizard({ initial, isNew }: {
                 </button>
               </li>))}
           </ul>) : (<p className="text-sm text-white/64">No team members yet.</p>)}
-        <button id="add-member" type="button" onClick={addMember} aria-describedby={errors['add-member'] ? 'add-member-error' : undefined} className="self-start border-b border-white/20 text-[13px] transition-colors duration-200 ease-ui hover:text-link-hover">
+        <button id="add-member" type="button" onClick={addMember} aria-describedby={errors['add-member'] ? 'add-member-error' : undefined} className="tap self-start border-b border-white/20 text-[13px] transition-colors duration-200 ease-ui hover:text-link-hover">
           + Add team member
         </button>
         {errors['add-member'] && <p id="add-member-error" role="alert" className="text-[13px] text-danger">{errors['add-member']}</p>}
@@ -317,17 +322,17 @@ function Wizard({ initial, isNew }: {
         <div className="flex flex-col items-end gap-2 max-[900px]:items-start">
           <Status tone={st.tone}>{st.label}</Status>
           <p aria-live="polite" className="text-[13px] text-white/64">{done.length} of {formSteps.length} steps complete</p>
-          {!isNew && <Link to="/founder/startup/new" className="text-[13px] text-white/80 underline underline-offset-3 hover:text-link-hover">Add another startup</Link>}
+          {!isNew && <Link to="/founder/startup/new" className="tap text-[13px] text-white/80 underline underline-offset-3 hover:text-link-hover">Add another startup</Link>}
         </div>
       </header>
 
       <div className="grid grid-cols-[240px_minmax(0,640px)] gap-x-14 gap-y-8 pt-10 max-[900px]:grid-cols-1">
         <nav aria-label="Profile steps" className="sticky top-6 self-start max-[900px]:static">
-          <ol className="flex flex-col gap-0.5">
+          <ol id="step-list" className="relative flex flex-col gap-0.5 max-[900px]:-m-1.5 max-[900px]:flex-row max-[900px]:overflow-x-auto max-[900px]:p-1.5">
             {steps.map((s, i) => {
             const ok = s.id !== 'submit' && isStepComplete(s.id, d);
-            return (<li key={s.id}>
-                  <button type="button" onClick={() => go(s.id)} aria-current={s.id === step ? 'step' : undefined} className={`flex w-full items-start gap-3 rounded-ui px-3 py-2.5 text-left transition-colors duration-200 ease-ui ${s.id === step ? 'bg-white/8' : 'hover:bg-white/6'}`}>
+            return (<li key={s.id} className="max-[900px]:shrink-0">
+                  <button type="button" onClick={() => go(s.id)} aria-current={s.id === step ? 'step' : undefined} className={`flex w-full items-start gap-3 rounded-ui px-3 py-2.5 text-left max-[900px]:w-auto max-[900px]:whitespace-nowrap transition-colors duration-200 ease-ui ${s.id === step ? 'bg-white/8' : 'hover:bg-white/6'}`}>
                     <span className="tabular w-4 shrink-0 text-[13px] leading-5 text-white/64">{i + 1}</span>
                     <span className="flex flex-col gap-1">
                       <span className="text-sm leading-5">{s.label}</span>
