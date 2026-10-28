@@ -1,11 +1,7 @@
-import { startups } from '../data/startups'
-import type { Startup } from '../types'
-
-// ponytail: fixtures; swap for Supabase queries in TASKS section 5
+import type { Startup } from '../types';
 export async function getStartups(): Promise<Startup[]> {
-  return startups
+    return [];
 }
-
-export async function getStartup(id: string): Promise<Startup | undefined> {
-  return startups.find(s => s.id === id)
+export async function getStartup(_id: string): Promise<Startup | undefined> {
+    return undefined;
 }
