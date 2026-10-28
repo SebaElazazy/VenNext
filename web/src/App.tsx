@@ -1,71 +1,68 @@
-import { lazy, Suspense, useEffect } from 'react'
-import { Route, Routes, useLocation } from 'react-router'
-import AppLayout from './layouts/AppLayout'
-import AuthLayout from './layouts/AuthLayout'
-import PublicLayout from './layouts/PublicLayout'
-
-// One chunk per page, so each route only downloads its own code.
-const AdminConsole = lazy(() => import('./pages/AdminConsole'))
-const Auth = lazy(() => import('./pages/Auth'))
-const Browse = lazy(() => import('./pages/Browse'))
-const DealRoom = lazy(() => import('./pages/DealRoom'))
-const FounderDashboard = lazy(() => import('./pages/FounderDashboard'))
-const Home = lazy(() => import('./pages/Home'))
-const Notifications = lazy(() => import('./pages/Notifications'))
-const InvestorDashboard = lazy(() => import('./pages/InvestorDashboard'))
-const Offer = lazy(() => import('./pages/Offer'))
-const Settings = lazy(() => import('./pages/Settings'))
-const StartupDetails = lazy(() => import('./pages/StartupDetails'))
-
-/** Scroll to top on navigation, or to the #hash target when there is one. */
+import { lazy, Suspense, useEffect } from 'react';
+import { Route, Routes, useLocation } from 'react-router';
+import AppLayout from './layouts/AppLayout';
+import AuthLayout from './layouts/AuthLayout';
+import PublicLayout from './layouts/PublicLayout';
+const AdminConsole = lazy(() => import('./pages/AdminConsole'));
+const Auth = lazy(() => import('./pages/Auth'));
+const Browse = lazy(() => import('./pages/Browse'));
+const DealRoom = lazy(() => import('./pages/DealRoom'));
+const FounderDashboard = lazy(() => import('./pages/FounderDashboard'));
+const Home = lazy(() => import('./pages/Home'));
+const Notifications = lazy(() => import('./pages/Notifications'));
+const InvestorDashboard = lazy(() => import('./pages/InvestorDashboard'));
+const InvestorProfile = lazy(() => import('./pages/InvestorProfile'));
+const Offer = lazy(() => import('./pages/Offer'));
+const Settings = lazy(() => import('./pages/Settings'));
+const StartupDetails = lazy(() => import('./pages/StartupDetails'));
+const StartupWizard = lazy(() => import('./pages/StartupWizard'));
 function ScrollManager() {
-  const { pathname, hash } = useLocation()
-  useEffect(() => {
-    if (!hash) {
-      window.scrollTo(0, 0)
-      return
-    }
-    // Pages are lazy-loaded, so the target may not exist yet; retry for up to ~1s.
-    let raf = 0, tries = 60
-    const find = () => {
-      const el = document.getElementById(hash.slice(1))
-      if (el) el.scrollIntoView()
-      else if (tries-- > 0) raf = requestAnimationFrame(find)
-    }
-    find()
-    return () => cancelAnimationFrame(raf)
-  }, [pathname, hash])
-  return null
+    const { pathname, hash } = useLocation();
+    useEffect(() => {
+        if (!hash) {
+            window.scrollTo(0, 0);
+            return;
+        }
+        let raf = 0, tries = 60;
+        const find = () => {
+            const el = document.getElementById(hash.slice(1));
+            if (el)
+                el.scrollIntoView();
+            else if (tries-- > 0)
+                raf = requestAnimationFrame(find);
+        };
+        find();
+        return () => cancelAnimationFrame(raf);
+    }, [pathname, hash]);
+    return null;
 }
-
 export default function App() {
-  return (
-    <>
+    return (<>
       <ScrollManager />
       <Suspense>
         <Routes>
           <Route element={<PublicLayout />}>
-            <Route index element={<Home />} />
-            <Route path="startups" element={<Browse />} />
-            <Route path="startups/:id" element={<StartupDetails />} />
+            <Route index element={<Home />}/>
+            <Route path="startups" element={<Browse />}/>
+            <Route path="startups/:id" element={<StartupDetails />}/>
           </Route>
           <Route element={<AuthLayout />}>
-            {['login', 'signup', 'forgot-password', 'verify'].map(p => (
-              <Route key={p} path={p} element={<Auth />} />
-            ))}
+            {['login', 'signup', 'forgot-password', 'verify'].map(p => (<Route key={p} path={p} element={<Auth />}/>))}
           </Route>
-          <Route path="startups/:id/offer" element={<Offer />} />
+          <Route path="startups/:id/offer" element={<Offer />}/>
           <Route element={<AppLayout />}>
-            <Route path="founder" element={<FounderDashboard />} />
-            <Route path="investor" element={<InvestorDashboard />} />
-            <Route path="admin" element={<AdminConsole />} />
-            <Route path="deals/:id" element={<DealRoom />} />
-            <Route path="notifications" element={<Notifications />} />
-            <Route path="settings" element={<Settings />} />
+            <Route path="founder" element={<FounderDashboard />}/>
+            <Route path="founder/startup" element={<StartupWizard key="edit"/>}/>
+            <Route path="founder/startup/new" element={<StartupWizard key="new" isNew/>}/>
+            <Route path="investor" element={<InvestorDashboard />}/>
+            <Route path="investor/profile" element={<InvestorProfile />}/>
+            <Route path="admin" element={<AdminConsole />}/>
+            <Route path="deals/:id" element={<DealRoom />}/>
+            <Route path="notifications" element={<Notifications />}/>
+            <Route path="settings" element={<Settings />}/>
           </Route>
-          <Route path="*" element={<p className="px-[4vw] py-18 text-white/64">Page not found.</p>} />
+          <Route path="*" element={<p className="px-[4vw] py-18 text-white/64">Page not found.</p>}/>
         </Routes>
       </Suspense>
-    </>
-  )
+    </>);
 }
