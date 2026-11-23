@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <UserSecretsId>5b1f3c2e-8a4d-4c7e-9d11-3f6a2b7c9e01</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\VenNext.Application\VenNext.Application.csproj" />
+    <ProjectReference Include="..\VenNext.Domain\VenNext.Domain.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Floating patch versions: pin exact versions once restored. Use 9.0.* if your SDK is .NET 9. -->
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.*" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+</Project>

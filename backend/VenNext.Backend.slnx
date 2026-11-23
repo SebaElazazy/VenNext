@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/VenNext.Domain/VenNext.Domain.csproj" />
+    <Project Path="src/VenNext.Application/VenNext.Application.csproj" />
+    <Project Path="src/VenNext.Infrastructure/VenNext.Infrastructure.csproj" />
+    <Project Path="src/VenNext.Api/VenNext.Api.csproj" />
+  </Folder>
+</Solution>
