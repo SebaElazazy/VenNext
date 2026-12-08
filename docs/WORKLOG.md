@@ -4,6 +4,66 @@ A dated record of what was done and why. Newest first. Add an entry whenever you
 
 ---
 
+## 2026-12-03 — Fix reference-data routes and investor profile bootstrap
+- **Why:** the frontend requested `/api/v1/reference-data/...` while ASP.NET generated `/api/v1/ReferenceData/...`, and newly registered investor accounts had no investor-profile row.
+- **Routes:** made the ReferenceData controller route explicit so categories and countries resolve at the paths the frontend already uses.
+- **Investor accounts:** profile creation now creates the corresponding empty investor profile; retrying profile creation also repairs an existing investor account with a missing subprofile. The investor profile endpoint's 404 remains the expected not-yet-saved state for existing accounts until the user saves a section.
+- **Checks:** pending.
+
+---
+
+## 2026-12-03 — Add least-privilege API database access and RLS
+- **Why:** Supabase Auth login succeeded, but the API returned 500 because the application schema was not migrated. Applying the schema without a runtime role and row policies would leave the API dependent on the database owner.
+- **Database access:** added a `vennext_api` role and row policies for profiles, startups, offers, deals, files, notifications and related rows. The API now sets JWT-verified user id, role and suspension state transaction-locally, derives authorization claims from the database profile, and rejects owner-role runtime connections.
+- **Existing Auth accounts:** login can create a missing application profile from validated signup metadata after the backend schema is provisioned; role values from editable metadata remain restricted to Founder/Investor.
+- **Setup and safety:** documented separate migration-owner and API-runtime connections in `backend/docs/RLS_SETUP.md`. The migration has not been applied to Supabase, and the API remains stopped until the non-owner runtime login is provisioned. The exposed Auth session should be revoked and the shared database password rotated by the owner.
+- **Checks:** backend solution build succeeded with three existing nullable warnings in `EfUserProfileRepository.cs`; application tests passed 26/26; EF generated the migration SQL without applying it. No Supabase migration or database write was performed.
+
+---
+
+## 2026-12-03 — Restore signup data from Supabase Auth
+- **Why:** confirmation links can open in a new tab where `sessionStorage` from the signup tab is unavailable, preventing creation of the application profile after email verification.
+- **Registration flow:** the verified Supabase session's user metadata now supplies the original signup fields to the backend profile request; incomplete or unsupported metadata fails visibly rather than submitting an invalid profile.
+- **Confirmation messaging:** removed the inaccurate six-digit-code claim and clarified that email delivery is handled by the configured Supabase Auth provider, without presenting provider acceptance as proof of delivery.
+- **Checks:** frontend build passed; Vitest 35/35; Playwright 1/1; lint passed with 8 existing warnings. Backend Release solution build passed with 0 warnings; application tests passed 22/22. No signup, email send, authenticated API operation, or database write was performed.
+
+---
+
+## 2026-12-03 — Persist Admin console actions
+- **Why:** review decisions and category creation previously changed only page-local state, while the dashboard response omitted fields that the Admin UI assumed existed.
+- **Admin actions:** review decisions now POST to the existing Admin review endpoint, and the decision/status line changes only after success. Category creation calls the authenticated categories endpoint and updates the list only after the returned category is validated. Errors remain visible; the UI no longer claims the representative was notified when no notification is sent.
+- **Dashboard data:** the backend now returns database-derived category startup/offer counts, offer monitoring with latest-version amounts, review checks and report statuses. The startup listing query includes the owner and checks required by this admin view. The frontend maps the response to the existing screen model and distinguishes dismissed reports from resolved ones.
+- **Checks:** frontend build passed; unit tests 33/33; E2E 1/1; lint passed with 8 warnings in existing files. Backend Release solution build passed with 3 existing nullable warnings in `EfUserProfileRepository.cs`; application tests passed 22/22. No authenticated Admin session was available, so no Admin write was performed or live-verified. The running API was not restarted for these new changes.
+
+---
+
+## 2026-12-03 — Enforce private Storage upload limits
+- **Why:** the private `vennext-files` bucket only allows JPEG, PNG, WebP and PDF up to 20 MiB, while Deal Room accepted larger XLSX/DOCX files that Storage would reject.
+- **Frontend:** added per-folder validation before Storage access; Deal Room now accepts only PDF files up to 20 MiB and reports the supported limit.
+- **Backend:** file metadata registration and deal association now enforce the same folder-specific MIME and size restrictions. The private bucket and its policies were not changed.
+- **Checks:** frontend build passed; unit tests 29/29; available E2E test 1/1; lint completed with 8 warnings; backend Release build passed with 3 existing nullable warnings and backend tests passed 21/21. The Debug build passed after the approved API restart. `git diff --check` still reports a pre-existing trailing blank line in `web/src/pages/Auth.tsx`, which was not changed.
+
+---
+
+## 2026-12-03 — Backend integration stabilization
+- **Why:** investor profile refreshes and dashboard values must reflect persisted backend records, while unsupported data must not be presented as real.
+- **Investor profile:** first save now creates the missing investor profile through the existing authenticated upsert endpoint. Replacing preferred industries no longer clears expertise (and vice versa); the update is read back before the frontend confirms success. Lookup data must be available before a form submits replacement lists.
+- **Startup details:** replaced the incompatible backend-DTO cast with explicit field mapping, retained 404 as not found, and surfaced other API failures. Unsupported offers, committed totals, use-of-funds, verification checks and signed document downloads now remain unavailable instead of using fabricated values.
+- **Favorites and dashboards:** Browse and Startup Details now load and mutate favorites through the investor-only API; favorite state changes only after API success. Investor dashboards use persisted preferences, offers and favorites, and keep unavailable matching/history/committed totals null. Founder view totals use the existing daily view records.
+- **Auth and storage:** backend role claims are derived from the user profile rather than token-provided application-role claims. Upload paths now put the authenticated user UUID in the first storage folder segment required by the existing private-bucket policy; no policy or bucket setting was changed.
+- **Checks:** frontend build passed; Vitest 25/25 across 8 files; Playwright 1/1 available test; lint completed with 8 warnings (existing React Fast Refresh, hook/ref, and Auth warnings); backend solution build passed with 3 existing nullable warnings; backend tests 15/15. No live authenticated write/read-back was performed, no migration or SQL ran, and no Git state was changed.
+- **Remaining blockers:** live API/database role and RLS behavior remain unverified; profile-table policies were absent in the earlier read-only inspection. The deployed bucket's file-size/MIME limits do not match deal-file acceptance, and signed downloads require an authorized signing mechanism that is not confirmed in configuration. Approval is required before changing policies or bucket settings.
+
+## 2026-11-27 — .NET 10 backend complete (replaces planned Supabase backend)
+- **Why:** the owner asked to complete the project; the existing .NET Domain model was complete but the Application and API layers were empty stubs, so the backend could not serve the frontend.
+- **Application layer (`VenNext.Application`):** DTOs for startups (with Canvas/Plan/Financial/Terms sections), offers (with versions), deals (with messages, events, files, meetings, slots), user/investor profiles, categories, countries, notifications, dashboards, admin; service interfaces + implementations for `IStartupService`, `IOfferService`, `IDealService`, `IProfileService`, `IReferenceDataService`, `INotificationService`, `IDashboardService`, `IAdminService`; repository interfaces including generic `IRepository<T,TKey>` plus `IStartupRepository`, `IOfferRepository`, `IDealRepository`, `IUserProfileRepository`, `INotificationRepository`, `ICategoryRepository`, `ICountryRepository`, `IReportRepository`.
+- **Infrastructure layer (`VenNext.Infrastructure`):** EF Core repositories (`EfStartupRepository`, `EfOfferRepository`, `EfDealRepository`, `EfUserProfileRepository`, `EfNotificationRepository`, `EfCategoryRepository`, `EfCountryRepository`, `EfReportRepository`) sharing the scoped `AppDbContext`; `DependencyInjection.AddInfrastructure` now registers repositories alongside `AppDbContext`.
+- **API layer (`VenNext.Api`):** controllers `StartupsController`, `OffersController`, `DealsController`, `ProfilesController`, `ReferenceDataController`, `NotificationsController`, `DashboardsController`, `AdminController` — all under `api/v1/`, with JWT Bearer auth (Supabase ECDSA Sha256), policies `FounderOnly`/`InvestorOnly`/`AdminOnly`, `app_suspended` check, and existing `PingController`/`TestController` preserved.
+- **Frontend wiring:** `web/.env.example` gained `VITE_API_URL`; new `web/src/lib/apiClient.ts` (fetch with bearer token) and `web/src/lib/sessionToken.ts` (localStorage token); all 7 `api/*.ts` stubs now call backend endpoints instead of returning empty data.
+- **Checks:** `dotnet build VenNext.Backend.slnx` → 0 warnings, 0 errors.
+
+---
+
 ## 2026-10-28 — Fully responsive from 360px
 - **Why:** the owner wants the site 100% responsive. Mobile was out of scope before, and AGENTS.md now says "fully responsive from 360px up", with desktop still pixel-for-pixel.
 - **Approach:** phone-only variants (`max-[640px]:`, plus the existing 1200/900px collapse points) instead of changing base classes, so 1280–1440px renders as before. Each screen was pixel-diffed at 1440 before and after. The only difference is anti-aliasing on the investor favourites star.

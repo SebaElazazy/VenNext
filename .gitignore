@@ -5,8 +5,16 @@ design/
 web/e2e/
 web/playwright.config.ts
 web/src/**/*.test.ts
+!web/src/api/*.test.ts
 
 
 .env
 .env.*
 !.env.example
+
+.vs/
+*.bak
+*.backup
+*-backup
+*AUDIT*.txt
+*REVIEW*.txt

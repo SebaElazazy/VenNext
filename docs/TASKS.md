@@ -36,7 +36,7 @@ Build order for the frontend. Each screen spec is in [design_handoff_vennext/REA
 - [x] **Deal Room**: pipeline, tabs, meetings (slot picker, "Send N times"), notification dropdown, right rail
 - [x] **Founder dashboard**: stats, offers list, readiness checklist, notifications
 - [x] **Investor dashboard**: metrics, thesis matches, sent offers table, favourites, history
-- [x] **Admin console**: stats row, review queue + detail panel, approve / request changes
+- [x] **Admin console**: backend-backed stats, review queue + detail panel, persisted review decisions, offer monitoring, reports and category creation
 - [x] **Home**: hero, scroll story (step bar removed at owner's request), opportunities, roles, verification, metrics, CTA, footer
 - [x] **Globe**: lazy `<vn-universe>` wrapper, off-screen pause, reduced motion
 - [x] **Home opening**: once-per-session CSS entrance + globe converge/dolly in the render loop; idle-loaded three.js, DPR 1.5, hidden-tab pause, still frame on weak devices (see WORKLOG 2026-10-28)
@@ -58,7 +58,7 @@ Build order for the frontend. Each screen spec is in [design_handoff_vennext/REA
 ## Follow-ups (from the screen build)
 - [x] `DotStatus` / `Kpi`: reviewed; still only used by the three dashboards, so they stay in `pages/dashboard/parts.tsx`. Move them to `components/` when a fourth screen needs them
 - [x] Shared size variants instead of call-site overrides: `Select size="lg|md|sm"` (48/44/36px), `Segmented className`
-- [x] "Withdraw offer" (confirm → withdrawn state) and "+ Add category" (inline form with validation) work in local state; persist them in the backend phase
+- [x] "+ Add category" (inline form with validation) persists through the authenticated Admin API and displays failures; offer withdrawal behavior is unchanged
 - [x] Public top bar "Menu" button below 900px (Home, Browse, Startup details), as in the prototype
 - [x] Automated tests: Vitest unit tests for `lib/` and a Playwright + axe browser suite in `e2e/` (`npm test`, `npm run test:e2e`)
 - [ ] Globe boot is one ~60ms main-thread task (~240ms at 4× throttle): split it or move the land mask to a worker if lower-end desktops show jank during the Home opening
@@ -74,7 +74,8 @@ Screens the BRD requires that the design handoff didn't cover. Build them in the
 - [ ] **§7.6 Founder offer responses** (FR-023–024): accept, reject, request changes and counter from the founder side; all six offer statuses
 - [ ] **§7.8 Verification submission** (FR-036, FR-038): founder uploads identity, business and document checks; add the "Not submitted" and "Rejected" statuses
 - [ ] **§7.5 / §12.2 Browse:** revenue and startup-status filters; pagination
-- [ ] **§7.13 Favorites:** keep saved startups across pages; a Favorites page
+- [x] **§7.13 Saved startups:** persist favorites across Browse, Startup Details and the investor dashboard through the authenticated API
+- [ ] **§7.13 Favorites page:** standalone page remains unimplemented
 - [ ] **§14 Pages:** About; "set new password" (reset link target); standalone My offers, Messages and Meetings pages
 - [ ] **FR-041 Admin user management**; separate admin pages per §14 if the single console gets too crowded
 - [ ] **§7.11 Meetings:** request and confirm flow; deal and meeting notes
@@ -93,16 +94,36 @@ Do these before starting section 5.
   - [ ] With Supabase: add its `https://` and `wss://` URLs to `connect-src`; at hosting time send the policy as a header plus `frame-ancestors 'none'` (a meta can't set it)
 - [x] Never give the Supabase `service_role` key a `VITE_` prefix (anything `VITE_` ships in the browser bundle); only the anon key belongs in `web/.env.local`. Warning and the two keys are in `web/.env.example` (2026-10-28)
 
-## 5. Backend (Supabase)
-- [ ] Create Supabase project; add `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` to `web/.env.local`
-- [ ] Schema: profiles (role), startups, offers, deals, messages, meetings, documents, reviews
-- [ ] Row-level security policies per role
-- [ ] Replace the empty `api/` stubs with Supabase queries (startups, startupProfiles, offers, deals, dashboards, notifications, profiles)
-- [ ] Seed data for local development (`supabase/seed.sql`), since the app no longer ships mock records
-- [ ] Auth: email + password sign-up/login, email verification code
-- [ ] Storage bucket for Deal Room documents
-- [ ] Realtime for Deal Room messages and notifications
-- [ ] Role guards on routes (once real auth exists)
+## 5. Backend (.NET 10 + Supabase Postgres)
+- [x] Domain layer: entities, enums, complex types, BaseEntity (complete, pre-existing)
+- [x] Infrastructure layer: AppDbContext, migrations, configurations, seed data (complete, pre-existing)
+- [x] Application layer: DTOs, service interfaces, repository interfaces, service implementations
+- [x] Infrastructure repositories: EF Core implementations for startups, offers, deals, profiles, notifications, categories, countries, reports
+- [x] Dependency injection: `AddInfrastructure` + `AddApplication` registered in Program.cs
+- [x] API controllers: Startups, Offers, Deals, Profiles, ReferenceData, Notifications, Dashboards, Admin (+ existing Ping, Test)
+- [x] Auth: JWT Bearer (Supabase ECDSA Sha256), policies FounderOnly/InvestorOnly/AdminOnly, app_suspended check
+- [x] `web/.env.example`: added `VITE_API_URL`
+- [x] Frontend `api/` stubs: wired to backend endpoints via `lib/apiClient.ts` + `lib/sessionToken.ts`
+- [x] `dotnet build`: 0 warnings, 0 errors
+- [x] `web/.env.local`: created with `VITE_API_URL=http://localhost:5180` (local only, never committed)
+- [x] CORS: `http://localhost:5173` already in `appsettings.Development.json` (Vite dev port); production origin to be added at hosting time
+- [ ] Configure the API's `ConnectionStrings:Supabase` with the Session Pooler and `vennext_api` login; keep the owner connection migration-only and uncommitted
+
+### Integration stabilization (2026-12-03)
+- [x] Align the reference-data API route with the frontend and create the empty investor profile when an investor account is created
+- [x] Investor profile upsert creates the missing investor profile on first save, preserves omitted relationship lists, and the UI confirms a persisted read-back
+- [x] Startup details map the backend DTO, surface request failures, and avoid presenting unsupported matching, use-of-funds, offer-count, committed-amount, or document-download data as fact
+- [x] Investor favorites use the backend API; dashboard metrics no longer substitute fabricated matching, history, or committed totals
+- [x] Enforce the private bucket's MIME and size limits in the upload helper, deal UI, and backend validation
+- [ ] Verify investor profile, favorites, offers and startup workflows with the approved authenticated account and read-back
+- [x] Implement the `vennext_api` least-privilege runtime role, transaction-scoped verified user context, and table RLS policies (migration not applied)
+- [ ] Apply migrations with the owner connection, provision the `vennext_api` login, and live-test profile creation and row access with separate accounts
+- [ ] Configure an authorized signer for private Storage downloads
+
+### Admin integration (2026-12-03)
+- [x] Persist startup review decisions and category creation through the existing authenticated Admin endpoints; show success only after API confirmation
+- [x] Return real category/startup/offer counts, offer monitoring, and verification checks from the admin dashboard; preserve report Open/Resolved/Dismissed distinctions
+- [ ] Restart the running API to load the new Admin dashboard DTO, then live-test with an existing authorized Admin session; Admin user/offer management endpoints are not implemented
 
 ## Decisions
 - **Backend:** Supabase (auth, Postgres, storage, realtime). Mock data was removed on 2026-10-28; until section 5 the `api/` stubs return empty results. Browser tests serve their own test data (`e2e/mockApi.ts`).
