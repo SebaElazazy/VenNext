@@ -5,6 +5,7 @@ export interface CanvasCell {
     highlight?: boolean;
 }
 export interface Doc {
+    fileId: string;
     ext: string;
     name: string;
     size: string;
@@ -30,13 +31,8 @@ export interface StartupProfile {
     }[];
     revenue: {
         actual: number[];
-        projected: number[];
         max: number;
-        labels: [
-            string,
-            string,
-            string
-        ];
+        labels: string[];
     };
     finance: [
         string,
@@ -62,9 +58,9 @@ export interface StartupProfile {
         title: string;
         detail: string;
     }[];
-    maxTicket: number;
-    offersReceived: number;
-    committedPct: number;
+    maxTicket: number | null;
+    offersReceived: number | null;
+    committedPct: number | null;
     rep: {
         name: string;
         first: string;

@@ -6,8 +6,10 @@ import { VerificationStatus } from '../components/Status';
 import { Avatar, Tag } from '../components/ui';
 import { getStartupProfile } from '../api/startupProfiles';
 import { getStartup } from '../api/startups';
+import { addFavorite, getFavoriteState, removeFavorite } from '../api/favorites';
 import { moneyFull } from '../lib/format';
-import { useApi } from '../lib/useApi';
+import { useApiState } from '../lib/useApi';
+import { useSession } from '../session';
 const sections = [
     { id: 'overview', nav: 'Overview', title: 'Overview' },
     { id: 'business-model', nav: 'Business model', title: 'Business model' },
@@ -67,9 +69,52 @@ function Cells({ cols, items, pad = 'pt-5', gap = 'px-5' }: {
 }
 export default function StartupDetails() {
     const { id = '' } = useParams();
-    const data = useApi(() => Promise.all([getStartup(id), getStartupProfile(id)]), [id]);
+    const { data, error, loading } = useApiState(() => Promise.all([getStartup(id), getStartupProfile(id)]), [id]);
+    const { user } = useSession();
     const [sec, setSec] = useState(0);
-    const [saved, setSaved] = useState(false);
+    const [favoriteState, setFavoriteState] = useState<{ id: string; saved: boolean; loaded: boolean } | null>(null);
+    const [favoriteSaving, setFavoriteSaving] = useState(false);
+    const [favoriteErrorState, setFavoriteErrorState] = useState<{ id: string; message: string } | null>(null);
+    const favoriteLoaded = user?.role !== 'investor' || (favoriteState?.id === id && favoriteState.loaded);
+    const saved = favoriteState?.id === id && favoriteState.saved;
+    const favoriteError = favoriteErrorState?.id === id ? favoriteErrorState.message : '';
+    useEffect(() => {
+        let live = true;
+        if (user?.role !== 'investor')
+            return () => { live = false; };
+        void getFavoriteState(id)
+            .then(isFavorite => { if (live) setFavoriteState({ id, saved: isFavorite, loaded: true }); })
+            .catch(error => {
+                if (live) {
+                    setFavoriteState({ id, saved: false, loaded: false });
+                    setFavoriteErrorState({
+                        id,
+                        message: error instanceof Error ? error.message : 'Unable to load favorite status.',
+                    });
+                }
+            });
+        return () => { live = false; };
+    }, [id, user?.role]);
+    const toggleFavorite = async () => {
+        if (favoriteSaving || !favoriteLoaded)
+            return;
+        setFavoriteSaving(true);
+        setFavoriteErrorState(null);
+        try {
+            if (saved)
+                await removeFavorite(id);
+            else
+                await addFavorite(id);
+            setFavoriteState({ id, saved: !saved, loaded: true });
+        } catch (error) {
+            setFavoriteErrorState({
+                id,
+                message: error instanceof Error ? error.message : 'Unable to update the favorite.',
+            });
+        } finally {
+            setFavoriteSaving(false);
+        }
+    };
     useEffect(() => {
         const onScroll = () => {
             let a = 0;
@@ -84,7 +129,9 @@ export default function StartupDetails() {
         window.addEventListener('scroll', onScroll, { passive: true });
         return () => window.removeEventListener('scroll', onScroll);
     }, [data]);
-    if (!data)
+    if (error)
+        return <main className="px-[4vw] py-18"><p role="alert" className="text-sm text-danger">Unable to load this startup profile: {error.message}</p></main>;
+    if (loading || !data)
         return null;
     const [base, p] = data;
     if (!base || !p) {
@@ -93,7 +140,7 @@ export default function StartupDetails() {
         <p className="mt-3 text-white/64">We couldn't find that profile. <Link to="/startups" className="underline underline-offset-3">Back to browse</Link></p>
       </main>);
     }
-    const bars = [...p.revenue.actual, ...p.revenue.projected];
+    const bars = p.revenue.actual;
     const facts: [
         string,
         ReactNode
@@ -121,8 +168,8 @@ export default function StartupDetails() {
                 Verified startup
               </Tag>) : (<VerificationStatus value={base.verification}/>)}
             <span className="flex items-center gap-2 text-[13px] text-white/80">
-              <span aria-hidden className="size-1.5 rounded-full bg-blue-300"/>
-              Raising now
+              <span aria-hidden className={`size-1.5 rounded-full ${base.verification === 'verified' ? 'bg-blue-300' : 'bg-white/35'}`}/>
+              {base.verification === 'verified' ? 'Profile published' : 'Profile not published'}
             </span>
           </div>
           <h1 className="text-[clamp(56px,6vw,96px)] leading-[.9] font-light tracking-[-.04em]">{base.name}</h1>
@@ -178,18 +225,15 @@ export default function StartupDetails() {
               <figure className="m-0">
                 <figcaption className="mb-3.5 flex justify-between gap-4 text-[13px] text-white/58">
                   <span>Monthly revenue, USD</span>
-                  <span className="flex gap-4">
-                    <span className="flex items-center gap-1.5"><span aria-hidden className="size-2 rounded-[2px] bg-white"/>Actual</span>
-                    <span className="flex items-center gap-1.5"><span aria-hidden className="size-2 rounded-[2px] border border-white/20 bg-blue-700"/>Projected</span>
-                  </span>
+                  <span>Reported monthly amount</span>
                 </figcaption>
-                <div role="img" aria-label={`Monthly revenue in thousands of USD. Actual, ${p.revenue.labels[0]} onward: ${p.revenue.actual.join(', ')}. Projected: ${p.revenue.projected.join(', ')}.`} className="flex h-45 items-end gap-1.5 border-b border-white/30">
+                {!bars.length && <p className="border-t border-white/12 py-4 text-[13px] text-white/64">Monthly revenue data is not available.</p>}
+                {!!bars.length && <div role="img" aria-label={`Reported monthly revenue in USD: ${bars.join(', ')}.`} className="flex h-45 items-end gap-1.5 border-b border-white/30">
                   {bars.map((v, i) => {
-            const actual = i < p.revenue.actual.length;
             const latest = i === p.revenue.actual.length - 1;
-            return <div key={i} style={{ height: `${(v / p.revenue.max) * 100}%` }} className={`flex-1 ${latest ? 'bg-blue-300' : actual ? 'bg-white' : 'bg-blue-700'}`}/>;
+            return <div key={i} style={{ height: `${(v / p.revenue.max) * 100}%` }} className={`flex-1 ${latest ? 'bg-blue-300' : 'bg-white'}`}/>;
         })}
-                </div>
+                </div>}
                 <div className="mt-2 flex justify-between font-mono text-[11px] text-white/58">
                   {p.revenue.labels.map(l => <span key={l}>{l}</span>)}
                 </div>
@@ -199,6 +243,7 @@ export default function StartupDetails() {
           </Section>
 
           <Section i={3}>
+            {!p.team.length && <p className="border-t border-white/12 py-4 text-[13px] text-white/64">No team members have been added to this profile.</p>}
             <div className="grid grid-cols-4 gap-6 max-[900px]:grid-cols-2">
               {p.team.map(m => (<div key={m.name}>
                   <div aria-hidden className="flex aspect-[4/5] items-end rounded-ui border border-white/10 bg-ink-800 p-2.5 text-xs text-white/50">Photo · {m.initials}</div>
@@ -213,6 +258,7 @@ export default function StartupDetails() {
             <div className="grid grid-cols-2 gap-12 max-[1200px]:grid-cols-1">
               <div>
                 <div className="mb-4 text-[13px] text-white/58">Use of funds</div>
+                {!p.funds.length && <p className="text-[13px] text-white/64">A use-of-funds breakdown is not available.</p>}
                 <div aria-hidden className="mb-4.5 flex h-2.5 gap-0.5">
                   {p.funds.map(f => <div key={f.label} style={{ flex: f.pct }} className={f.color}/>)}
                 </div>
@@ -229,11 +275,12 @@ export default function StartupDetails() {
 
           <Section i={5}>
             <ul className="border-t border-white/16">
+              {!p.docs.length && <li className="py-4 text-sm text-white/64">No documents have been added to this profile.</li>}
               {p.docs.map(d => (<li key={d.name} className="grid grid-cols-[52px_minmax(0,1fr)_120px_160px] items-center gap-4.5 border-b border-white/10 py-4 text-sm max-[900px]:grid-cols-[52px_minmax(0,1fr)_auto]">
                   <span className="rounded-badge border border-white/20 py-1 text-center font-mono text-[11px] tracking-[.1em] text-white/58">{d.ext}</span>
                   <span>{d.name}</span>
                   <span className="font-mono text-[11px] text-white/58 max-[900px]:hidden">{d.size}</span>
-                  {d.access === 'Download' ? (<a href="#" onClick={e => e.preventDefault()} className="text-right text-[13px] hover:text-link-hover">Download<span className="sr-only"> {d.name}</span></a>) : (<span className="text-right text-[13px] text-white/58">{d.access}</span>)}
+                  {d.access === 'Download' ? (<span className="text-right text-[13px] text-white/58">Download unavailable<span className="sr-only"> {d.name}</span></span>) : (<span className="text-right text-[13px] text-white/58">{d.access}</span>)}
                 </li>))}
             </ul>
           </Section>
@@ -243,6 +290,7 @@ export default function StartupDetails() {
                 <VerificationStatus value={base.verification}/>
                 {base.name} is still in VenNext's review. Checks are shown once they pass.
               </p>) : (<>
+            {!p.verification.length && <p className="text-[15px] text-white/80">Verification check details are not available.</p>}
             <Cells cols="grid-cols-3 max-[900px]:grid-cols-2" items={p.verification.map(v => (<>
                   <div className="flex items-center gap-2 text-[13px] text-white/80">
                     <Check aria-hidden strokeWidth={2.5} className="size-3.25 text-blue-300"/>
@@ -261,24 +309,24 @@ export default function StartupDetails() {
         <aside aria-label="Investment" className="sticky top-[69px] flex min-h-[calc(100vh-69px)] flex-col gap-7 border-l border-white/12 bg-ink-850 px-8 py-10 max-[900px]:static max-[900px]:min-h-0 max-[900px]:border-t max-[900px]:border-l-0">
           <div>
             <div className="text-[13px] text-white/58">Investment sought</div>
-            <div className="tabular mt-2.5 text-[50px] leading-none font-light tracking-[-.03em]">{moneyFull(base.ask)}</div>
+            <div className="tabular mt-2.5 text-[50px] leading-none font-light tracking-[-.03em]">{base.ask == null ? '—' : moneyFull(base.ask)}</div>
           </div>
           <div className="border-t border-white/16">
             <Rows line="border-white/8" rows={[
-            ['Minimum ticket', moneyFull(base.minTicket)],
-            ['Maximum ticket', moneyFull(p.maxTicket)],
-            ['Partnership', base.type],
-            ['Offers received', p.offersReceived],
+            ['Minimum ticket', base.minTicket == null ? '—' : moneyFull(base.minTicket)],
+            ['Maximum ticket', p.maxTicket == null ? '—' : moneyFull(p.maxTicket)],
+            ['Partnership', base.type || '—'],
+            ['Offers received', p.offersReceived ?? '—'],
         ]}/>
           </div>
           <div>
             <div className="mb-2 flex justify-between text-[13px] text-white/58">
               <span id="committed-label">Committed in negotiation</span>
-              <span className="text-white">{p.committedPct}%</span>
+              <span className="text-white">{p.committedPct == null ? 'Not available' : `${p.committedPct}%`}</span>
             </div>
-            <div role="progressbar" aria-labelledby="committed-label" aria-valuenow={p.committedPct} aria-valuemin={0} aria-valuemax={100} className="h-0.5 bg-white/15">
+            {p.committedPct != null && <div role="progressbar" aria-labelledby="committed-label" aria-valuenow={p.committedPct} aria-valuemin={0} aria-valuemax={100} className="h-0.5 bg-white/15">
               <div style={{ transform: `scaleX(${p.committedPct / 100})` }} className="h-0.5 origin-left bg-white transition-transform duration-300 ease-ui"/>
-            </div>
+            </div>}
           </div>
           <div className="flex flex-col gap-2.5">
             <Link to={`/startups/${base.id}/offer`} className={buttonClass('primary', 'lg', 'justify-between! px-5')}>
@@ -287,10 +335,11 @@ export default function StartupDetails() {
             {p.dealId && (<Link to={`/deals/${p.dealId}?tab=messages`} className={buttonClass('secondary', 'lg', 'justify-between! px-5 font-normal')}>
                 Message {p.rep.first} <ChevronRight aria-hidden strokeWidth={1.5} className="size-4"/>
               </Link>)}
-            <button type="button" aria-pressed={saved} onClick={() => setSaved(v => !v)} className={`flex h-10 items-center gap-2 rounded-ui px-1 text-left text-sm transition-colors duration-200 ease-ui hover:text-white ${saved ? 'text-white' : 'text-white/64'}`}>
+            {user?.role === 'investor' && <button type="button" aria-pressed={saved} disabled={!favoriteLoaded || favoriteSaving} onClick={() => void toggleFavorite()} className={`flex h-10 items-center gap-2 rounded-ui px-1 text-left text-sm transition-colors duration-200 ease-ui hover:text-white disabled:cursor-not-allowed disabled:opacity-58 ${saved ? 'text-white' : 'text-white/64'}`}>
               <Star aria-hidden strokeWidth={1.5} className="size-4" fill={saved ? 'currentColor' : 'none'}/>
-              {saved ? 'Saved to favorites' : 'Save to favorites'}
-            </button>
+              {favoriteSaving ? 'Saving…' : favoriteError ? 'Favorite unavailable' : !favoriteLoaded ? 'Loading favorite…' : saved ? 'Saved to favorites' : 'Save to favorites'}
+            </button>}
+            {favoriteError && <p role="alert" className="text-[13px] text-danger">{favoriteError}</p>}
           </div>
           <div className="mt-auto flex items-center gap-3 border-t border-white/10 pt-5">
             <Avatar initials={p.rep.initials} size={34}/>

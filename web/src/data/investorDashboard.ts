@@ -1,4 +1,4 @@
-export type SentStatus = 'Under negotiation' | 'Pending' | 'Accepted' | 'Expired' | 'Withdrawn' | 'Rejected';
+export type SentStatus = 'Under negotiation' | 'Changes requested' | 'Pending' | 'Accepted' | 'Expired' | 'Withdrawn' | 'Rejected';
 export interface ThesisMatch {
     id: string;
     name: string;
@@ -21,8 +21,6 @@ export interface Favorite {
     id: string;
     n: string;
     m: string;
-    note: string;
-    tone: 'active' | 'neutral' | 'muted';
 }
 export interface PastDeal {
     name: string;
@@ -31,10 +29,10 @@ export interface PastDeal {
     amt: string;
 }
 export interface InvestorDashboardData {
-    thesis: string;
-    matches: ThesisMatch[];
+    thesis: string | null;
+    matches: ThesisMatch[] | null;
     sentOffers: SentOffer[];
-    favorites: Favorite[];
-    history: PastDeal[];
-    committed: number;
+    favorites: Favorite[] | null;
+    history: PastDeal[] | null;
+    committed: number | null;
 }

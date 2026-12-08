@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Search, Star, X } from 'lucide-react';
 import { Select } from '../components/Field';
@@ -6,21 +6,29 @@ import { VerificationStatus } from '../components/Status';
 import { Switch } from '../components/Switch';
 import { Segmented } from '../components/ui';
 import { getStartups } from '../api/startups';
+import { addFavorite, getFavorites, removeFavorite } from '../api/favorites';
 import { industries } from '../data/startups';
 import { money } from '../lib/format';
-import { useApi } from '../lib/useApi';
+import { useApiState } from '../lib/useApi';
 import type { Startup } from '../types';
+import { useSession } from '../session';
 const stages = ['Pre-seed', 'Seed', 'Series A', 'Growth'];
 const types = ['Equity', 'Revenue share', 'Buyout', 'Temporary partnership'];
 const markets = ['Saudi Arabia', 'UAE', 'Egypt', 'Jordan', 'Qatar', 'Bahrain', 'Oman', 'Morocco'];
 const amounts: Record<string, string> = { lt1: 'Under $1M', '1to3': '$1M – $3M', gt3: 'Over $3M' };
 const sorters: Record<string, (a: Startup, b: Startup) => number> = {
     recent: (a, b) => b.published - a.published,
-    high: (a, b) => b.ask - a.ask,
-    low: (a, b) => a.ask - b.ask,
+    high: (a, b) => compareAmount(a.ask, b.ask, true),
+    low: (a, b) => compareAmount(a.ask, b.ask, false),
     name: (a, b) => a.name.localeCompare(b.name),
 };
-const inAmount = (amt: string, ask: number) => amt === 'lt1' ? ask < 1e6 : amt === '1to3' ? ask >= 1e6 && ask <= 3e6 : amt === 'gt3' ? ask > 3e6 : true;
+const inAmount = (amt: string, ask: number | null) => ask === null
+    ? !amt
+    : amt === 'lt1' ? ask < 1e6 : amt === '1to3' ? ask >= 1e6 && ask <= 3e6 : amt === 'gt3' ? ask > 3e6 : true;
+const compareAmount = (a: number | null, b: number | null, descending: boolean) =>
+    a === null ? b === null ? 0 : 1
+        : b === null ? -1
+            : descending ? b - a : a - b;
 const code = (all: Startup[], s: Startup) => 'VN-' + String(1000 + all.indexOf(s) * 37).slice(-4);
 const listCols = 'grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)_minmax(0,1fr)_120px_40px] max-[900px]:grid-cols-[minmax(0,1fr)_auto]';
 function FilterSelect({ label, value, onChange, children }: {
@@ -38,8 +46,46 @@ function FilterSelect({ label, value, onChange, children }: {
 }
 export default function Browse() {
     const [params, setParams] = useSearchParams();
-    const all = useApi(getStartups, []) ?? [];
+    const { data: loaded = [], error } = useApiState(getStartups, []);
+    const all = loaded;
     const [fav, setFav] = useState<Record<string, boolean>>({});
+    const [favoriteError, setFavoriteError] = useState('');
+    const [savingFavorite, setSavingFavorite] = useState<string | null>(null);
+    const { user } = useSession();
+    useEffect(() => {
+        let live = true;
+        if (user?.role !== 'investor') {
+            return () => { live = false; };
+        }
+        void getFavorites()
+            .then(favorites => {
+                if (live)
+                    setFav(Object.fromEntries(favorites.map(favorite => [favorite.startupId, true])));
+            })
+            .catch(error => {
+                if (live)
+                    setFavoriteError(error instanceof Error ? error.message : 'Unable to load favorites.');
+            });
+        return () => { live = false; };
+    }, [user?.role]);
+    const toggleFavorite = async (startupId: string) => {
+        if (user?.role !== 'investor' || savingFavorite)
+            return;
+        const wasSaved = Boolean(fav[startupId]);
+        setSavingFavorite(startupId);
+        setFavoriteError('');
+        try {
+            if (wasSaved)
+                await removeFavorite(startupId);
+            else
+                await addFavorite(startupId);
+            setFav(current => ({ ...current, [startupId]: !wasSaved }));
+        } catch (reason) {
+            setFavoriteError(reason instanceof Error ? reason.message : 'Unable to update the favorite.');
+        } finally {
+            setSavingFavorite(null);
+        }
+    };
     const get = (k: string) => params.get(k) ?? '';
     const set = (k: string, v: string) => setParams(prev => {
         const p = new URLSearchParams(prev);
@@ -77,6 +123,8 @@ export default function Browse() {
         return p;
     }, { replace: true });
     return (<main className="px-[4vw] pb-30">
+      {error && <p role="alert" className="pt-8 text-sm text-danger">Unable to load startups: {error.message}</p>}
+      {favoriteError && <p role="alert" className="pt-4 text-sm text-danger">{favoriteError}</p>}
       <section className="pt-14 pb-7">
         <h1 className="text-[clamp(40px,5vw,72px)] leading-none font-light tracking-[-.04em]">Browse startups</h1>
         <p className="mt-3.5 max-w-[520px] text-base leading-normal text-pretty text-white/64">
@@ -174,12 +222,12 @@ export default function Browse() {
               <span className="text-sm text-white/80 max-[900px]:hidden">{s.industry} · {s.stage}</span>
               <span className="text-sm text-white/80 max-[900px]:hidden">{s.city}, {s.country}</span>
               <span className="text-right max-[900px]:col-start-1 max-[900px]:text-left">
-                <span className="tabular block text-xl font-light tracking-[-.02em]">{money(s.ask)}</span>
+                <span className="tabular block text-xl font-light tracking-[-.02em]">{s.ask === null ? '—' : money(s.ask)}</span>
                 <span className="mt-0.5 block text-xs text-white/58">{s.type}</span>
               </span>
-              <button type="button" aria-pressed={!!fav[s.id]} aria-label={`Save ${s.name}`} title="Save to favorites" onClick={() => setFav(f => ({ ...f, [s.id]: !f[s.id] }))} className={`grid size-10 place-items-center justify-self-end rounded-full border border-white/14 transition-[color,background-color,border-color,translate,scale] duration-200 ease-ui active:scale-[.95] hover:border-white/28 hover:bg-white/8 max-[900px]:col-start-2 max-[900px]:row-start-1 ${fav[s.id] ? 'text-blue-300' : 'text-white/64'}`}>
+              {user?.role === 'investor' && <button type="button" disabled={savingFavorite === s.id} aria-pressed={!!fav[s.id]} aria-label={`${fav[s.id] ? 'Remove' : 'Save'} ${s.name} ${fav[s.id] ? 'from' : 'to'} favorites`} title={fav[s.id] ? 'Remove from favorites' : 'Save to favorites'} onClick={() => void toggleFavorite(s.id)} className={`grid size-10 place-items-center justify-self-end rounded-full border border-white/14 transition-[color,background-color,border-color,translate,scale] duration-200 ease-ui active:scale-[.95] hover:border-white/28 hover:bg-white/8 max-[900px]:col-start-2 max-[900px]:row-start-1 disabled:opacity-58 ${fav[s.id] ? 'text-blue-300' : 'text-white/64'}`}>
                 <Star aria-hidden strokeWidth={1.5} className="size-4" fill={fav[s.id] ? 'currentColor' : 'none'}/>
-              </button>
+              </button>}
             </div>))}
         </section>) : (<section aria-label="Startups" className="grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-px border border-white/12 bg-white/12 max-[900px]:grid-cols-[repeat(auto-fill,minmax(min(100%,280px),1fr))]">
           {rows.map(s => (<Link key={s.id} to={`/startups/${s.id}`} className="flex min-h-[340px] flex-col justify-between gap-10 bg-ink-900 p-6.5 text-white transition-colors duration-200 ease-ui hover:bg-ink-800">
@@ -194,7 +242,7 @@ export default function Browse() {
               <div className="grid grid-cols-[1.2fr_1fr] items-end gap-3 border-t border-white/12 pt-4">
                 <div>
                   <div className="text-[13px] text-white/58">Seeking · {s.type}</div>
-                  <div className="tabular text-[34px] font-light tracking-[-.03em]">{money(s.ask)}</div>
+                  <div className="tabular text-[34px] font-light tracking-[-.03em]">{s.ask === null ? '—' : money(s.ask)}</div>
                 </div>
                 <div className="text-right text-[13px] leading-normal text-white/64">{s.stage}<br />{s.city}</div>
               </div>

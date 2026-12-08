@@ -1,26 +1,28 @@
 import { Bell, Check } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
-import { getDeal } from '../api/deals';
-import { getNotifications, type AppNotification } from '../api/notifications';
+import { addDealFile, addDealMessage, confirmDealMeeting, createDealMeeting, getDeal, getDealFileDownloadUrl } from '../api/dealsLive';
+import { getNotifications, markAllNotificationsRead, markNotificationRead } from '../api/notificationsLive';
+import { registerFileAsset } from '../api/profiles';
 import { Button } from '../components/Button';
 import { Status } from '../components/Status';
 import { IconButton } from '../components/ui';
-import type { Deal, TimelineEvent } from '../data/deal';
-import { useApi } from '../lib/useApi';
+import type { Deal, DealFile, TimelineEvent } from '../data/deal';
+import { validatePrivateFile, uploadPrivateFile } from '../lib/privateStorage';
+import { useApiState } from '../lib/useApi';
 import { useSession } from '../session';
 type Tab = 'timeline' | 'messages' | 'files' | 'meetings';
 const TABS: Tab[] = ['timeline', 'messages', 'files', 'meetings'];
 export default function DealRoom() {
     const { id = '' } = useParams();
-    const deal = useApi(() => getDeal(id).then(d => d ?? null), [id]);
-    if (deal === undefined)
+    const { data: deal, error, loading } = useApiState(() => getDeal(id), [id]);
+    if (loading)
         return null;
-    if (!deal) {
+    if (error || !deal) {
         return (<div className="px-10 pt-9 pb-25">
         <h1 className="m-0 text-5xl leading-none font-light tracking-[-.025em]">Deal room not found</h1>
         <p className="mt-4 text-[15px] text-white/64">
-          There's no deal room <span className="font-mono">{id}</span>, or you're not a participant.
+          <span role={error ? 'alert' : undefined}>{error?.message ?? `There's no deal room ${id}, or you're not a participant.`}</span>
         </p>
       </div>);
     }
@@ -29,26 +31,93 @@ export default function DealRoom() {
 function Room({ deal }: {
     deal: Deal;
 }) {
+    const [currentDeal, setCurrentDeal] = useState(deal);
+    const [actionError, setActionError] = useState('');
+    const [uploadingFile, setUploadingFile] = useState(false);
     const [params, setParams] = useSearchParams();
     const raw = params.get('tab') as Tab | null;
     const tab: Tab = raw && TABS.includes(raw) ? raw : 'timeline';
-    const [sent, setSent] = useState<string[]>([]);
     const pick = (t: Tab) => setParams(t === 'timeline' ? {} : { tab: t });
     const labels: Record<Tab, [
         string,
         number
     ]> = {
-        timeline: ['Timeline', deal.timeline.length],
-        messages: ['Messages', deal.messages.length + sent.length],
-        files: ['Shared files', deal.files.length],
-        meetings: ['Meetings', (deal.nextMeeting ? 1 : 0) + deal.pastMeetings.length],
+        timeline: ['Timeline', currentDeal.timeline.length],
+        messages: ['Messages', currentDeal.messages.length],
+        files: ['Shared files', currentDeal.files.length],
+        meetings: ['Meetings', (currentDeal.nextMeeting ? 1 : 0) + currentDeal.pastMeetings.length + currentDeal.pendingMeetings.length],
+    };
+    const reload = async () => setCurrentDeal(await getDeal(currentDeal.id));
+    const sendMessage = async (text: string) => {
+        setActionError('');
+        try {
+            await addDealMessage(currentDeal.id, text);
+            await reload();
+        } catch (error) {
+            setActionError(error instanceof Error ? error.message : 'Unable to send the message.');
+            throw error;
+        }
+    };
+    const proposeMeeting = async (timestamps: string[]) => {
+        setActionError('');
+        try {
+            await createDealMeeting(currentDeal.id, {
+                title: 'Deal room meeting',
+                agenda: '',
+                durationMinutes: 30,
+                proposedSlots: timestamps,
+            });
+            await reload();
+        } catch (error) {
+            setActionError(error instanceof Error ? error.message : 'Unable to propose meeting times.');
+            throw error;
+        }
+    };
+    const confirmMeeting = async (meetingId: string, slotId: string) => {
+        setActionError('');
+        try {
+            await confirmDealMeeting(meetingId, slotId);
+            await reload();
+        } catch (error) {
+            setActionError(error instanceof Error ? error.message : 'Unable to confirm the meeting.');
+        }
+    };
+    const shareFile = async (file: File) => {
+        setActionError('');
+        try {
+            validatePrivateFile(file, 'deals');
+        } catch (error) {
+            setActionError(error instanceof Error ? error.message : 'Choose a PDF file up to 20 MB.');
+            return;
+        }
+        setUploadingFile(true);
+        try {
+            const upload = await uploadPrivateFile(file, 'deals');
+            const asset = await registerFileAsset(upload) as { id?: string; path?: string };
+            if (!asset || typeof asset.id !== 'string' || asset.path !== upload.path)
+                throw new Error('The server did not confirm file metadata registration.');
+            await addDealFile(currentDeal.id, asset.id);
+            await reload();
+        } catch (error) {
+            setActionError(error instanceof Error ? error.message : 'Unable to share the file.');
+        } finally {
+            setUploadingFile(false);
+        }
+    };
+    const downloadFile = async (file: DealFile) => {
+        setActionError('');
+        try {
+            window.location.assign(await getDealFileDownloadUrl(currentDeal.id, file.fileId));
+        } catch (error) {
+            setActionError(error instanceof Error ? error.message : 'Unable to download the file.');
+        }
     };
     return (<>
       <header className="sticky top-0 z-10 border-b border-white/12 bg-ink-900 px-10 pt-5.5 max-[900px]:static max-[640px]:px-5">
         <div className="relative flex items-center justify-between gap-5 max-[640px]:flex-wrap max-[640px]:gap-3">
           <nav aria-label="Breadcrumb" className="min-w-0 text-[13px] text-white/64 max-[640px]:basis-full">
-            <Link to={`/deals/${deal.id}`} className="hover:text-link-hover">Deal rooms</Link> /{' '}
-            <span aria-current="page" className="font-mono text-white">{deal.id}</span> · Opened {deal.opened}
+            <Link to={`/deals/${currentDeal.id}`} className="hover:text-link-hover">Deal rooms</Link> /{' '}
+            <span aria-current="page" className="font-mono text-white">{currentDeal.id}</span> · Opened {currentDeal.opened}
           </nav>
           <div className="flex items-center gap-2.5">
             <Notifications />
@@ -60,23 +129,23 @@ function Room({ deal }: {
 
         <div className="mt-4.5 mb-5.5 flex flex-wrap items-end justify-between gap-6">
           <h1 className="m-0 text-5xl leading-none font-light tracking-[-.025em] max-[640px]:text-[34px] max-[640px]:leading-[1.05]">
-            {deal.startup.name} <span className="text-white/58">×</span> {deal.investor.name}
+            {currentDeal.startup.name} <span className="text-white/58">×</span> {currentDeal.investor.name}
           </h1>
           <div className="flex flex-wrap gap-2 text-[13px]">
             <span className="flex items-center gap-2 rounded-ui border border-white/16 bg-ink-800 px-2.5 py-1.75">
-              <span aria-hidden className="size-1.5 rounded-full bg-white"/>{deal.status}
+              <span aria-hidden className="size-1.5 rounded-full bg-white"/>{currentDeal.status}
             </span>
-            {deal.startup.verified && (<span className="flex items-center gap-2 rounded-ui border border-white/16 bg-ink-800 px-2.5 py-1.75">
+            {currentDeal.startup.verified && (<span className="flex items-center gap-2 rounded-ui border border-white/16 bg-ink-800 px-2.5 py-1.75">
                 <span aria-hidden className="size-1.5 rounded-full bg-blue-300"/>Verified startup
               </span>)}
-            {deal.investor.idVerified && (<span className="flex items-center gap-1 rounded-ui border border-white/28 px-2.5 py-1.75 text-white/80">
+            {currentDeal.investor.idVerified && (<span className="flex items-center gap-1 rounded-ui border border-white/28 px-2.5 py-1.75 text-white/80">
                 Investor ID <Check size={14} strokeWidth={1.5} role="img" aria-label="verified"/>
               </span>)}
           </div>
         </div>
 
         <ol aria-label="Deal stage" className="mb-4.5 grid grid-cols-4 gap-1 max-[900px]:grid-cols-2">
-          {deal.pipeline.map(p => (<li key={p.label} aria-current={p.state === 'current' ? 'step' : undefined}>
+          {currentDeal.pipeline.map(p => (<li key={p.label} aria-current={p.state === 'current' ? 'step' : undefined}>
               <div className={`h-0.5 ${p.state === 'done' ? 'bg-white' : p.state === 'current' ? 'bg-blue-300' : 'bg-white/12'}`}/>
               <div className={`mt-2.5 text-[13px] ${p.state === 'done' ? 'text-white/80' : p.state === 'current' ? 'text-blue-300' : 'text-white/58'}`}>{p.label}</div>
             </li>))}
@@ -102,23 +171,34 @@ function Room({ deal }: {
 
       <div className="grid grid-cols-[minmax(0,1fr)_340px] items-start max-[1200px]:grid-cols-1">
         <section id="deal-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="min-w-0 px-10 pt-8 pb-20 max-[640px]:px-5 max-[640px]:pt-6 max-[640px]:pb-12">
-          {tab === 'timeline' && <Timeline deal={deal}/>}
-          {tab === 'messages' && <Messages deal={deal} sent={sent} onSend={t => setSent(s => [...s, t])}/>}
-          {tab === 'files' && <Files deal={deal}/>}
-          {tab === 'meetings' && <Meetings deal={deal}/>}
+          {actionError && <p role="alert" className="mb-5 text-sm text-danger">{actionError}</p>}
+          {tab === 'timeline' && <Timeline deal={currentDeal}/>}
+          {tab === 'messages' && <Messages deal={currentDeal} onSend={sendMessage}/>}
+          {tab === 'files' && <Files deal={currentDeal} uploading={uploadingFile} onUpload={shareFile} onDownload={downloadFile}/>}
+          {tab === 'meetings' && <Meetings deal={currentDeal} onPropose={proposeMeeting} onConfirm={confirmMeeting}/>}
         </section>
-        <Rail deal={deal}/>
+        <Rail deal={currentDeal}/>
       </div>
     </>);
 }
 function Notifications() {
     const { viewRole } = useSession();
     const [open, setOpen] = useState(false);
-    const loaded = useApi(() => getNotifications(viewRole), [viewRole]);
-    const [read, setRead] = useState<Set<AppNotification>>(() => new Set());
-    const items = (loaded ?? []).map(n => ({ ...n, unread: n.unread && !read.has(n) }));
+    const { data: loaded, error: loadError } = useApiState(() => getNotifications(), [viewRole]);
+    const [read, setRead] = useState<Set<string>>(() => new Set());
+    const [actionError, setActionError] = useState('');
+    const items = (loaded ?? []).map(n => ({ ...n, unread: n.unread && !read.has(n.id) }));
     const box = useRef<HTMLDivElement>(null);
     const unread = items.filter(n => n.unread).length;
+    const markRead = async (id: string) => {
+        setActionError('');
+        try {
+            await markNotificationRead(id);
+            setRead(ids => new Set(ids).add(id));
+        } catch (error) {
+            setActionError(error instanceof Error ? error.message : 'Unable to mark the notification as read.');
+        }
+    };
     useEffect(() => {
         if (!open)
             return;
@@ -143,13 +223,20 @@ function Notifications() {
       {open && (<div role="dialog" aria-label="Notifications" className="absolute top-11 right-0 z-30 w-95 origin-top-right max-[640px]:top-full max-[640px]:left-0 max-[640px]:mt-2 max-[640px]:w-auto overflow-hidden rounded-ui border border-white/28 bg-ink-800 shadow-[0_24px_48px_-24px_rgba(0,0,0,.6)] transition-[opacity,translate,scale] duration-150 ease-ui starting:scale-[.97] starting:opacity-0">
           <div className="flex justify-between border-b border-white/12 px-4.5 py-3.5 text-[13px] text-white/64">
             <span>Notifications</span>
-            <button type="button" onClick={() => setRead(new Set(loaded))} className="hover:text-white max-[640px]:-my-2.5 max-[640px]:py-2.5">Mark all read</button>
+            <button type="button" onClick={() => {
+                void markAllNotificationsRead()
+                    .then(() => setRead(new Set((loaded ?? []).map(n => n.id))))
+                    .catch(error => setActionError(error instanceof Error ? error.message : 'Unable to mark notifications read.'));
+            }} className="hover:text-white max-[640px]:-my-2.5 max-[640px]:py-2.5">Mark all read</button>
           </div>
-          {!items.length && <p className="px-4.5 py-3.5 text-[13px] text-white/64">No notifications yet.</p>}
+          {(loadError || actionError) && <p role="alert" className="px-4.5 py-3.5 text-[13px] text-danger">{actionError || `Unable to load notifications: ${loadError?.message}`}</p>}
+          {!items.length && !loadError && <p className="px-4.5 py-3.5 text-[13px] text-white/64">No notifications yet.</p>}
           <ul>
-            {items.map(n => (<li key={n.text} className="grid grid-cols-[10px_1fr_auto] gap-3 border-b border-white/8 px-4.5 py-3.5 text-[13px] leading-[1.45] last:border-b-0">
+            {items.map(n => (<li key={n.id} className="grid grid-cols-[10px_1fr_auto] gap-3 border-b border-white/8 px-4.5 py-3.5 text-[13px] leading-[1.45] last:border-b-0">
                 <span className={`mt-1.5 size-1.5 rounded-full ${n.unread ? 'bg-blue-300' : 'bg-white/28'}`}/>
-                <span>{n.unread && <span className="sr-only">Unread: </span>}{n.text}</span>
+                <button type="button" disabled={!n.unread} onClick={() => void markRead(n.id)} className={`text-left disabled:cursor-default ${n.unread ? 'text-white' : 'text-white/80'}`} aria-label={n.unread ? `Mark as read: ${n.text}` : n.text}>
+                  {n.unread && <span className="sr-only">Unread: </span>}{n.text}
+                </button>
                 <span className="font-mono text-[11px] text-white/64">{n.when}</span>
               </li>))}
           </ul>
@@ -191,24 +278,30 @@ function Initials({ initials, mine, size = 32 }: {
       {initials}
     </span>);
 }
-function Messages({ deal, sent, onSend }: {
+function Messages({ deal, onSend }: {
     deal: Deal;
-    sent: string[];
-    onSend: (t: string) => void;
+    onSend: (text: string) => Promise<void>;
 }) {
-    const { user } = useSession();
     const [draft, setDraft] = useState('');
-    const me = { initials: user?.initials ?? '', who: user?.name ?? 'You', org: user?.org ?? '' };
-    const all = [...deal.messages, ...sent.map(text => ({ ...me, when: 'Just now', text, mine: true }))];
-    const send = () => {
+    const [saving, setSaving] = useState(false);
+    const [error, setError] = useState('');
+    const send = async () => {
         if (!draft.trim())
             return;
-        onSend(draft.trim());
-        setDraft('');
+        setSaving(true);
+        setError('');
+        try {
+            await onSend(draft.trim());
+            setDraft('');
+        } catch (reason) {
+            setError(reason instanceof Error ? reason.message : 'Unable to send the message.');
+        } finally {
+            setSaving(false);
+        }
     };
     return (<div className="border-t border-white/12">
       <ul aria-live="polite">
-        {all.map((m, i) => (<li key={i} className={`grid grid-cols-[40px_minmax(0,1fr)_auto] gap-4 border-b border-white/8 py-5 max-[640px]:grid-cols-[32px_minmax(0,1fr)] max-[640px]:gap-x-3 max-[640px]:gap-y-1.5 ${i >= deal.messages.length ? 'transition-[opacity,translate,scale] duration-200 ease-ui starting:translate-y-1 starting:opacity-0' : ''}`}>
+        {deal.messages.map((m, i) => (<li key={`${m.when}-${i}`} className="grid grid-cols-[40px_minmax(0,1fr)_auto] gap-4 border-b border-white/8 py-5 max-[640px]:grid-cols-[32px_minmax(0,1fr)] max-[640px]:gap-x-3 max-[640px]:gap-y-1.5">
             <Initials initials={m.initials} mine={m.mine}/>
             <div>
               <div className="text-sm font-medium">{m.who} {m.org && <span className="font-normal text-white/64">· {m.org}</span>}</div>
@@ -217,12 +310,13 @@ function Messages({ deal, sent, onSend }: {
             <span className="font-mono text-[11px] text-white/64 max-[640px]:col-start-2">{m.when}</span>
           </li>))}
       </ul>
-      <form onSubmit={e => { e.preventDefault(); send(); }} className="mt-5 overflow-hidden rounded-ui border border-white/20 bg-ink-800 focus-within:border-white/55">
+      {error && <p role="alert" className="mt-3 text-sm text-danger">{error}</p>}
+      <form onSubmit={e => { e.preventDefault(); void send(); }} className="mt-5 overflow-hidden rounded-ui border border-white/20 bg-ink-800 focus-within:border-white/55">
         <textarea rows={3} value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey))
-        send(); }} aria-label={`Message to ${deal.counterpart.name}`} placeholder={`Write to ${deal.counterpart.name}…`} className="block w-full resize-none bg-transparent p-4 text-[15px] leading-normal outline-none"/>
+        void send(); }} aria-label={`Message to ${deal.counterpart.name}`} placeholder={`Write to ${deal.counterpart.name}…`} className="block w-full resize-none bg-transparent p-4 text-[15px] leading-normal outline-none"/>
         <div className="flex items-center justify-between gap-3 border-t border-white/12 py-2.5 pr-3 pl-4 text-xs text-white/64">
           <span>Messages are kept on the deal record · Attach file</span>
-          <button type="submit" className="shrink-0 rounded-ui bg-white px-4.5 py-2.5 text-[13px] max-[640px]:h-10 max-[640px]:py-0 text-ink-900 transition-[color,background-color,border-color,translate,scale] duration-200 ease-ui hover:bg-blue-100 active:scale-[.97]">Send</button>
+          <button type="submit" disabled={saving || !draft.trim()} className="shrink-0 rounded-ui bg-white px-4.5 py-2.5 text-[13px] max-[640px]:h-10 max-[640px]:py-0 text-ink-900 transition-[color,background-color,border-color,translate,scale] duration-200 ease-ui hover:bg-blue-100 active:scale-[.97] disabled:cursor-not-allowed disabled:opacity-50">{saving ? 'Sending…' : 'Send'}</button>
         </div>
       </form>
     </div>);
@@ -230,33 +324,59 @@ function Messages({ deal, sent, onSend }: {
 const fileCols = 'grid grid-cols-[56px_minmax(0,1fr)_150px_160px_90px] gap-4 max-[900px]:grid-cols-[56px_minmax(0,1fr)_auto] max-[900px]:gap-y-0.5';
 // Below 900px "Shared by" and "Access" sit under the file name instead of in their own columns.
 const fileMeta = 'max-[900px]:col-start-2 max-[900px]:text-[13px] max-[900px]:text-white/64';
-function Files({ deal }: {
+function Files({ deal, uploading, onUpload, onDownload }: {
     deal: Deal;
+    uploading: boolean;
+    onUpload: (file: File) => void;
+    onDownload: (file: DealFile) => void;
 }) {
     return (<div className="border-t border-white/20">
       <div className={`${fileCols} border-b border-white/12 py-3 text-[13px] text-white/64`}>
         <span /><span>File</span><span className="max-[900px]:hidden">Shared by</span><span className="max-[900px]:hidden">Access</span><span className="text-right">Date</span>
       </div>
       <ul>
-        {deal.files.map(f => (<li key={f.name} className={`${fileCols} items-center border-b border-white/8 py-4 text-sm`}>
+        {deal.files.map(f => (<li key={f.id} className={`${fileCols} items-center border-b border-white/8 py-4 text-sm`}>
             <span className="rounded-badge border border-white/28 py-1 text-center font-mono max-[900px]:row-span-3 max-[900px]:self-start text-[11px] tracking-[.08em] text-white/80">{f.ext}</span>
-            <span>{f.name}<span className="mt-0.5 block text-xs text-white/64">{f.size}</span></span>
+            <span><button type="button" onClick={() => onDownload(f)} className="text-left underline-offset-3 hover:underline">{f.name}</button><span className="mt-0.5 block text-xs text-white/64">{f.size}</span></span>
             <span className={`text-white/80 ${fileMeta} max-[900px]:row-start-2`}>{f.by}</span>
             <span className={`text-[13px] text-white/80 ${fileMeta} max-[900px]:row-start-3`}>{f.access}</span>
             <span className="text-right font-mono text-[11px] text-white/64 max-[900px]:col-start-3 max-[900px]:row-start-1">{f.date}</span>
           </li>))}
       </ul>
-      <div className="mt-5 rounded-ui border border-dashed border-white/44 p-7 text-center text-[13px] text-white/64">
-        Drop files to share with both parties · PDF, XLSX, DOCX up to 50 MB
-      </div>
+      <label
+        onDragOver={event => event.preventDefault()}
+        onDrop={event => {
+            event.preventDefault();
+            const file = event.dataTransfer.files[0];
+            if (file) onUpload(file);
+        }}
+        className="mt-5 block cursor-pointer rounded-ui border border-dashed border-white/44 p-7 text-center text-[13px] text-white/64"
+      >
+        <input
+          type="file"
+          accept=".pdf,application/pdf"
+          disabled={uploading}
+          className="sr-only"
+          onChange={event => {
+              const file = event.currentTarget.files?.[0];
+              if (file) onUpload(file);
+              event.currentTarget.value = '';
+          }}
+        />
+        {uploading ? 'Uploading file…' : 'Drop files to share with both parties · PDF up to 20 MB'}
+      </label>
     </div>);
 }
-function Meetings({ deal }: {
+function Meetings({ deal, onPropose, onConfirm }: {
     deal: Deal;
+    onPropose: (timestamps: string[]) => Promise<void>;
+    onConfirm: (meetingId: string, slotId: string) => Promise<void>;
 }) {
     const { first, zone, zoneNote } = deal.counterpart;
     const [slots, setSlots] = useState(() => new Set(deal.initialSlots));
     const [proposed, setProposed] = useState(false);
+    const [saving, setSaving] = useState(false);
+    const [meetingError, setMeetingError] = useState('');
     const n = slots.size;
     const times = `${n} ${n === 1 ? 'time' : 'times'}`;
     const note = proposed
@@ -270,6 +390,18 @@ function Meetings({ deal }: {
                 next.add(k);
             return next;
         });
+    };
+    const sendTimes = async () => {
+        setSaving(true);
+        setMeetingError('');
+        try {
+            await onPropose([...slots].map(index => deal.slotStartsAt[index]).filter((value): value is string => !!value));
+            setProposed(true);
+        } catch (error) {
+            setMeetingError(error instanceof Error ? error.message : 'Unable to propose meeting times.');
+        } finally {
+            setSaving(false);
+        }
     };
     return (<div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-10">
       <div>
@@ -285,6 +417,15 @@ function Meetings({ deal }: {
             </div>
             <p className="mt-3.5 text-[13px] text-white/58">You'll get a reminder 1 hour before.</p>
           </div>) : (<p className="text-sm text-white/64">No meeting scheduled yet.</p>)}
+
+        {deal.pendingMeetings.map(meeting => (<div key={meeting.id} className="mt-4 rounded-ui border border-white/12 p-4">
+            <h3 className="text-sm">{meeting.title}</h3>
+            {meeting.agenda && <p className="mt-1 text-[13px] text-white/64">{meeting.agenda}</p>}
+            <p className="mt-3 text-[13px] text-white/64">Choose a proposed time</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {meeting.slots.map(slot => <button key={slot.id} type="button" onClick={() => void onConfirm(meeting.id, slot.id)} className="h-10 rounded-ui border border-white/20 px-3 text-[13px] hover:bg-white/6">{new Date(slot.startsAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</button>)}
+            </div>
+          </div>))}
 
         {deal.pastMeetings.length > 0 && (<>
             <h2 className="mt-8 mb-1 text-[15px] font-normal">Past meetings</h2>
@@ -315,10 +456,11 @@ function Meetings({ deal }: {
         </div>
         <div className="mt-5.5 flex flex-wrap items-center justify-between gap-x-5 gap-y-3 border-t border-white/10 pt-4.5">
           <span aria-live="polite" className="max-w-70 text-[13px] leading-normal text-white/64">{note}</span>
-          <button type="button" disabled={n === 0 || proposed} onClick={() => setProposed(true)} className="h-11 rounded-ui bg-white px-5.5 text-sm text-ink-900 transition-[color,background-color,border-color,translate,scale] duration-200 ease-ui active:scale-[.97] enabled:hover:bg-blue-100 disabled:cursor-not-allowed disabled:bg-white/12 disabled:text-white/50">
-            {proposed ? 'Times sent' : n ? `Send ${times}` : 'Send times'}
+          <button type="button" disabled={n === 0 || proposed || saving} onClick={() => void sendTimes()} className="h-11 rounded-ui bg-white px-5.5 text-sm text-ink-900 transition-[color,background-color,border-color,translate,scale] duration-200 ease-ui active:scale-[.97] enabled:hover:bg-blue-100 disabled:cursor-not-allowed disabled:bg-white/12 disabled:text-white/50">
+            {saving ? 'Sending…' : proposed ? 'Times sent' : n ? `Send ${times}` : 'Send times'}
           </button>
         </div>
+        {meetingError && <p role="alert" className="mt-3 text-sm text-danger">{meetingError}</p>}
       </div>
     </div>);
 }

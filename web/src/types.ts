@@ -1,5 +1,5 @@
 export type Role = 'founder' | 'investor' | 'admin';
-export type Verification = 'verified' | 'in-review' | 'changes-requested';
+export type Verification = 'verified' | 'in-review' | 'changes-requested' | 'draft' | 'rejected';
 export type Industry = 'Logistics' | 'Health' | 'Fintech' | 'Energy' | 'Education' | 'Proptech';
 export type Stage = 'Pre-seed' | 'Seed' | 'Series A' | 'Growth';
 export type PartnershipType = 'Equity' | 'Revenue share' | 'Buyout' | 'Temporary partnership';
@@ -8,13 +8,13 @@ export interface Startup {
     name: string;
     line: string;
     pitch: string;
-    industry: Industry;
-    stage: Stage;
+    industry: Industry | '';
+    stage: Stage | '';
     city: string;
     country: string;
-    ask: number;
-    minTicket: number;
-    type: PartnershipType;
+    ask: number | null;
+    minTicket: number | null;
+    type: PartnershipType | '';
     verification: Verification;
     revenue: string;
     founded: string;

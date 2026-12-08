@@ -7,7 +7,6 @@ import { Field, Input, MoneyInput, Select, Textarea } from '../components/Field'
 import { RadioCard } from '../components/Radio';
 import { Status } from '../components/Status';
 import { Fade } from '../components/ui';
-import { getStartupDraft } from '../api/profiles';
 import { countries } from '../data/auth';
 import { partnershipOptions, stageOptions, valueOptions } from '../data/investorProfile';
 import { canvasFields, emptyDraft, finFields, investorTypeOptions, planFields, signedFin, statusOptions, type ProfileStatus, type StartupDraft, type TeamMember, } from '../data/startupDraft';
@@ -15,17 +14,36 @@ import { industries } from '../data/startups';
 import { thisMonth } from '../lib/date';
 import { focusFirst } from '../lib/form';
 import { DESCRIPTION_MAX, formSteps, isStepComplete, steps, validateStep, type StepId } from '../lib/startupDraft';
-import { useApi } from '../lib/useApi';
-import { useFakeSave } from '../lib/useFakeSave';
+import { useApiState } from '../lib/useApi';
+import { createStartup, getStartupDraft, updateStartup, submitStartupForReview, startupDraftToRequest } from '../api/startupMutations';
+import { registerFileAsset } from '../api/profiles';
+import { getOwnedFileUrl } from '../api/investorProfile';
+import { MAX_PDF_BYTES, MAX_IMAGE_BYTES, IMAGE_TYPES, uploadPrivateFile } from '../lib/privateStorage';
 import { useSession } from '../session';
 import { H2, Page } from './dashboard/parts';
 type Errors = Record<string, string | undefined>;
-type StrKey = {
-    [K in keyof StartupDraft]: StartupDraft[K] extends string ? K : never;
-}[keyof StartupDraft];
-const MAX_LOGO = 2 * 1024 * 1024;
-const MAX_DECK = 20 * 1024 * 1024;
-const LOGO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+type StrKey =
+    | 'name'
+    | 'industry'
+    | 'founded'
+    | 'city'
+    | 'country'
+    | 'website'
+    | 'description'
+    | 'stage'
+    | 'employees'
+    | 'current'
+    | 'problem'
+    | 'solution'
+    | 'market'
+    | 'model'
+    | 'users'
+    | 'growth'
+    | 'purpose'
+    | 'investorType'
+    | 'equity'
+    | 'duration'
+    | 'terms';
 const mb = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 const profileStatus: Record<ProfileStatus, {
     tone: 'pending' | 'active';
@@ -33,6 +51,8 @@ const profileStatus: Record<ProfileStatus, {
 }> = {
     draft: { tone: 'pending', label: 'Draft' },
     'in-review': { tone: 'pending', label: 'In review' },
+    'changes-requested': { tone: 'pending', label: 'Changes requested' },
+    rejected: { tone: 'pending', label: 'Rejected' },
     published: { tone: 'active', label: 'Published' },
 };
 function FileButton({ id, accept, error, helperId, onChange, children }: {
@@ -55,8 +75,13 @@ const linkBtn = 'tap text-sm text-white/80 underline underline-offset-3 hover:te
 export default function StartupWizard({ isNew = false }: {
     isNew?: boolean;
 }) {
-    const initial = useApi(async () => (isNew ? undefined : await getStartupDraft()) ?? emptyDraft, [isNew]);
-    return initial ? <Wizard initial={initial} isNew={isNew}/> : <Page>{null}</Page>;
+    const { data: initial, error, loading } = useApiState(
+        async () => (isNew ? undefined : await getStartupDraft()) ?? emptyDraft,
+        [isNew],
+    );
+    if (error)
+        return <Page><p role="alert" className="text-sm text-danger">Unable to load your startup draft: {error.message}</p></Page>;
+    return initial ? <Wizard initial={initial} isNew={isNew}/> : <Page>{loading ? <p className="text-sm text-white/64">Loading startup draft…</p> : null}</Page>;
 }
 function Wizard({ initial, isNew }: {
     initial: StartupDraft;
@@ -67,13 +92,32 @@ function Wizard({ initial, isNew }: {
     const step: StepId = steps.find(s => s.id === params.get('step'))?.id ?? 'company';
     const idx = steps.findIndex(s => s.id === step);
     const [d, setD] = useState<StartupDraft>(initial);
-    const [logo, setLogo] = useState<string | null>(null);
+    const [logo, setLogo] = useState<string | null>(initial.logoUrl ?? null);
+    const [startupId, setStartupId] = useState<string | null>(initial.id ?? null);
+    const [logoFileId, setLogoFileId] = useState<string | null>(initial.logoFileId ?? null);
+    const [deckFileId, setDeckFileId] = useState<string | null>(initial.deckFileId ?? null);
+    const [logoUploading, setLogoUploading] = useState(false);
+    const [deckUploading, setDeckUploading] = useState(false);
     const [errors, setErrors] = useState<Errors>({});
     const [formError, setFormError] = useState('');
-    const draft = useFakeSave();
-    const submit = useFakeSave();
+    const [draftSaving, setDraftSaving] = useState(false);
+    const [submitSaving, setSubmitSaving] = useState(false);
+    const [draftDone, setDraftDone] = useState('');
+    const [submitDone, setSubmitDone] = useState('');
     useEffect(() => () => { if (logo)
         URL.revokeObjectURL(logo); }, [logo]);
+    useEffect(() => {
+        if (!initial.logoFileId || initial.logoUrl)
+            return;
+        let live = true;
+        void getOwnedFileUrl(initial.logoFileId)
+            .then(url => { if (live) setLogo(url); })
+            .catch(error => { if (live) setErrors(current => ({
+                ...current,
+                logo: error instanceof Error ? error.message : 'Unable to load the startup logo.',
+            })); });
+        return () => { live = false; };
+    }, [initial.logoFileId, initial.logoUrl]);
     const shown = useRef(step);
     useEffect(() => {
         if (shown.current === step)
@@ -92,13 +136,13 @@ function Wizard({ initial, isNew }: {
         setD(x => ({ ...x, ...patch }));
         clear(...errKeys, ...Object.keys(patch));
         setFormError('');
-        draft.reset();
+        setDraftDone('');
     };
     const go = (id: StepId) => {
         setParams({ step: id });
         setErrors({});
         setFormError('');
-        draft.reset();
+        setDraftDone('');
         window.scrollTo(0, 0);
     };
     const next = (e: FormEvent) => {
@@ -118,20 +162,79 @@ function Wizard({ initial, isNew }: {
             return;
         }
         setFormError('');
-        submit.save('Submitted for review. An admin will check your profile before investors can see it.', () => setD(x => ({ ...x, status: 'in-review' })));
+        setSubmitSaving(true);
+        setSubmitDone('');
+        void saveDraft(true).catch(error => setFormError(error instanceof Error ? error.message : 'Unable to submit.'))
+            .finally(() => setSubmitSaving(false));
+    };
+
+    const saveDraft = async (submit = false) => {
+        setDraftSaving(true);
+        setDraftDone('');
+        setFormError('');
+        try {
+            if (logoUploading || deckUploading)
+                throw new Error('Wait for file uploads to finish before saving.');
+            if (logo && !logoFileId)
+                throw new Error('The logo upload did not finish. Choose the logo again before saving.');
+            if (d.deck && !deckFileId)
+                throw new Error('The pitch deck upload did not finish. Choose the deck again before saving.');
+            const body = await startupDraftToRequest({
+                ...d,
+                logoFileId,
+                deckFileId,
+            }, !startupId);
+            let saved: { id: string };
+            if (startupId) {
+                saved = await updateStartup(startupId, body);
+            } else {
+                saved = await createStartup(body);
+                setStartupId(saved.id);
+            }
+            if (submit) {
+                await submitStartupForReview(saved.id);
+            }
+            const persisted = await getStartupDraft();
+            if (!persisted || persisted.id !== saved.id || persisted.name !== d.name)
+                throw new Error('The server did not confirm the saved startup profile.');
+            setD(persisted);
+            setLogoFileId(persisted.logoFileId ?? null);
+            setDeckFileId(persisted.deckFileId ?? null);
+            if (submit) {
+                if (persisted.status !== 'in-review')
+                    throw new Error('The server did not confirm submission for review.');
+                setSubmitDone('Submitted for review. An admin will check your profile before investors can see it.');
+            } else {
+                setDraftDone('Draft saved.');
+            }
+        } finally {
+            setDraftSaving(false);
+        }
     };
     const pickLogo = (e: ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         e.target.value = '';
         if (!file)
             return;
-        if (!LOGO_TYPES.includes(file.type))
+        if (!(IMAGE_TYPES as readonly string[]).includes(file.type))
             return setErrors(x => ({ ...x, logo: 'Choose a JPG, PNG or WebP image.' }));
-        if (file.size > MAX_LOGO)
+        if (file.size > MAX_IMAGE_BYTES)
             return setErrors(x => ({ ...x, logo: 'Choose an image under 2 MB.' }));
         clear('logo');
-        draft.reset();
         setLogo(URL.createObjectURL(file));
+        setLogoUploading(true);
+        void uploadPrivateFile(file, 'startups')
+            .then(upload => registerFileAsset({
+                path: upload.path,
+                originalName: upload.originalName,
+                contentType: upload.contentType,
+                sizeBytes: upload.sizeBytes,
+            }).then((asset: any) => setLogoFileId(asset.id)))
+            .catch(error => setErrors(x => ({
+                ...x,
+                logo: error instanceof Error ? error.message : 'Unable to upload the logo.',
+            })))
+            .finally(() => setLogoUploading(false));
     };
     const pickDeck = (e: ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -140,9 +243,23 @@ function Wizard({ initial, isNew }: {
             return;
         if (file.type !== 'application/pdf')
             return setErrors(x => ({ ...x, deck: 'Choose a PDF file.' }));
-        if (file.size > MAX_DECK)
+        if (file.size > MAX_PDF_BYTES)
             return setErrors(x => ({ ...x, deck: 'Choose a PDF under 20 MB.' }));
         update({ deck: { name: file.name, size: mb(file.size) } });
+        setDeckUploading(true);
+        void uploadPrivateFile(file, 'startups')
+            .then(upload => registerFileAsset({
+                path: upload.path,
+                originalName: upload.originalName,
+                contentType: upload.contentType,
+                sizeBytes: upload.sizeBytes,
+            }))
+            .then((asset: any) => setDeckFileId(asset.id))
+            .catch(error => setErrors(x => ({
+                ...x,
+                deck: error instanceof Error ? error.message : 'Unable to upload the pitch deck.',
+            })))
+            .finally(() => setDeckUploading(false));
     };
     const describedBy = (id: string, helper?: ReactNode) => (errors[id] ? `${id}-error` : helper ? `${id}-helper` : undefined);
     const text = (id: StrKey, label: string, p: {
@@ -179,10 +296,10 @@ function Wizard({ initial, isNew }: {
             {logo
                 ? <img src={logo} alt="Startup logo" className="size-16 rounded-ui object-cover"/>
                 : <span aria-hidden className="grid size-16 place-items-center rounded-ui border border-white/14 bg-ink-800 text-2xl font-light">{d.name.trim()[0]?.toUpperCase() ?? '–'}</span>}
-            <FileButton id="logo" accept={LOGO_TYPES.join(',')} error={errors.logo} helperId="logo-helper" onChange={pickLogo}>
+            <FileButton id="logo" accept={IMAGE_TYPES.join(',')} error={errors.logo} helperId="logo-helper" onChange={pickLogo}>
               {logo ? 'Replace logo' : 'Upload logo'}
             </FileButton>
-            {logo && <button type="button" onClick={() => { setLogo(null); draft.reset(); }} className={linkBtn}>Remove</button>}
+            {logo && <button type="button" onClick={() => { setLogo(null); setLogoFileId(null); setDraftDone(''); }} className={linkBtn}>Remove</button>}
           </div>
           {errors.logo
                 ? <p id="logo-error" role="alert" className="text-[13px] text-danger">{errors.logo}</p>
@@ -355,10 +472,10 @@ function Wizard({ initial, isNew }: {
           <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-white/12 pt-6">
             {step !== 'submit'
             ? <Button type="submit" size="md">Continue</Button>
-            : d.status !== 'in-review' && <Button type="submit" size="md" loading={submit.saving} loadingLabel="Submitting…">Submit for review</Button>}
-            <Button variant="secondary" size="md" loading={draft.saving} loadingLabel="Saving…" onClick={() => draft.save('Draft saved.')}>Save draft</Button>
+            : d.status !== 'in-review' && <Button type="submit" size="md" loading={submitSaving} loadingLabel="Submitting…">Submit for review</Button>}
+            <Button variant="secondary" size="md" loading={draftSaving} loadingLabel="Saving…" onClick={() => void saveDraft().catch(error => setFormError(error instanceof Error ? error.message : 'Unable to save the draft.'))}>Save draft</Button>
             {idx > 0 && <Button variant="secondary" size="md" onClick={() => go(steps[idx - 1].id)}>Back</Button>}
-            <p role="status" className="text-sm text-white/80"><Fade key={submit.done || draft.done}>{submit.done || draft.done}</Fade></p>
+            <p role="status" className="text-sm text-white/80"><Fade key={submitDone || draftDone}>{submitDone || draftDone}</Fade></p>
           </div>
         </form>
       </div>

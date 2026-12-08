@@ -44,8 +44,13 @@ export interface TeamMember {
     role: string;
     experience: string;
 }
-export type ProfileStatus = 'draft' | 'in-review' | 'published';
+export type ProfileStatus = 'draft' | 'in-review' | 'changes-requested' | 'rejected' | 'published';
 export interface StartupDraft {
+    id?: string;
+    logoFileId?: string | null;
+    logoUrl?: string | null;
+    deckFileId?: string | null;
+    deckUrl?: string | null;
     status: ProfileStatus;
     name: string;
     industry: Industry | '';
@@ -88,6 +93,10 @@ const blank = <K extends string>(fields: readonly (readonly [
 ])[]) => Object.fromEntries(fields.map(([k]) => [k, ''])) as Record<K, string>;
 export const emptyDraft: StartupDraft = {
     status: 'draft',
+    logoFileId: null,
+    logoUrl: null,
+    deckFileId: null,
+    deckUrl: null,
     name: '', industry: '', founded: '', city: '', country: '', website: '', description: '', stage: '', employees: '', current: '',
     problem: '', solution: '', market: '', model: '', users: '', growth: '',
     team: [{ name: '', role: '', experience: '' }],

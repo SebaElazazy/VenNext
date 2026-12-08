@@ -221,7 +221,7 @@ export default function Home() {
                     <span className="mt-1.5 hidden text-[13px] text-white/64 max-[900px]:block">{meta}</span>
                   </span>
                   <span className="text-sm text-white/64 max-[900px]:hidden">{meta}</span>
-                  <span className="text-right text-2xl font-light tracking-[-.03em] tabular">{money(s.ask)}</span>
+                  <span className="text-right text-2xl font-light tracking-[-.03em] tabular">{s.ask === null ? '—' : money(s.ask)}</span>
                   <span aria-hidden className="grid size-[30px] place-items-center rounded-full border border-white/16 text-white/64 max-[640px]:hidden">
                     <ChevronRight size={14} strokeWidth={1.5}/>
                   </span>

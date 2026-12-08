@@ -1,5 +1,6 @@
-import { lazy, Suspense, useEffect } from 'react';
-import { Route, Routes, useLocation } from 'react-router';
+﻿import { lazy, Suspense, useEffect } from 'react';
+import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
+import { useSession } from './session';
 import AppLayout from './layouts/AppLayout';
 import AuthLayout from './layouts/AuthLayout';
 import PublicLayout from './layouts/PublicLayout';
@@ -36,6 +37,32 @@ function ScrollManager() {
     }, [pathname, hash]);
     return null;
 }
+function AuthenticatedLayout() {
+    const { user, ready, sessionError } = useSession();
+    const location = useLocation();
+
+    if (!ready) return null;
+    if (sessionError) {
+        return <main className="px-[4vw] py-18">
+          <p role="alert" className="text-sm text-danger">Unable to restore your account: {sessionError.message}</p>
+        </main>;
+    }
+    if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+
+    const rolePrefix = location.pathname.startsWith('/admin')
+        ? 'admin'
+        : location.pathname.startsWith('/founder')
+            ? 'founder'
+            : location.pathname.startsWith('/investor')
+                ? 'investor'
+                : null;
+
+    if (rolePrefix && rolePrefix !== user.role)
+        return <Navigate to={`/${user.role}`} replace />;
+
+    return <Outlet />;
+}
+
 export default function App() {
     return (<>
       <ScrollManager />
@@ -47,9 +74,10 @@ export default function App() {
             <Route path="startups/:id" element={<StartupDetails />}/>
           </Route>
           <Route element={<AuthLayout />}>
-            {['login', 'signup', 'forgot-password', 'verify'].map(p => (<Route key={p} path={p} element={<Auth />}/>))}
+            {['login', 'signup', 'forgot-password', 'reset-password', 'verify'].map(p => (<Route key={p} path={p} element={<Auth />}/>))}
           </Route>
           <Route path="startups/:id/offer" element={<Offer />}/>
+          <Route element={<AuthenticatedLayout />}>
           <Route element={<AppLayout />}>
             <Route path="founder" element={<FounderDashboard />}/>
             <Route path="founder/startup" element={<StartupWizard key="edit"/>}/>
@@ -60,6 +88,7 @@ export default function App() {
             <Route path="deals/:id" element={<DealRoom />}/>
             <Route path="notifications" element={<Notifications />}/>
             <Route path="settings" element={<Settings />}/>
+          </Route>
           </Route>
           <Route path="*" element={<p className="px-[4vw] py-18 text-white/64">Page not found.</p>}/>
         </Routes>

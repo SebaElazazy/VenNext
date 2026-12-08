@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type InputHTMLAttributes } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent, type InputHTMLAttributes } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { Button } from '../components/Button';
 import { Checkbox } from '../components/Checkbox';
@@ -7,10 +7,15 @@ import { RadioCard } from '../components/Radio';
 import { countries, nextSteps, roleOptions } from '../data/auth';
 import { isEmail, isStrongPassword, passwordRules } from '../lib/validation';
 import { initials, useSession } from '../session';
-type Mode = 'login' | 'forgot' | 'signup' | 'verify';
+import { supabase } from '../lib/supabase';
+import { ApiError, apiJson } from '../lib/apiClient';
+import { createProfileFromSignup, type UserProfileDto } from '../api/userProfile';
+import { setSessionToken } from '../lib/sessionToken';
+import { signupProfileFromMetadata, type SignupProfileDetails } from '../lib/signupMetadata';
+type Mode = 'login' | 'forgot' | 'reset' | 'signup' | 'verify';
 type AuthRole = 'founder' | 'investor';
 type Errors = Partial<Record<'email' | 'pw' | 'name' | 'org' | 'terms' | 'code' | 'form', string>>;
-const modes: Record<string, Mode> = { '/login': 'login', '/forgot-password': 'forgot', '/signup': 'signup', '/verify': 'verify' };
+const modes: Record<string, Mode> = { '/login': 'login', '/forgot-password': 'forgot', '/reset-password': 'reset', '/signup': 'signup', '/verify': 'verify' };
 const h1 = 'm-0 text-[40px] leading-[1.05] font-light tracking-[-.035em]';
 const sub = 'mt-2.5 mb-0 text-[15px] leading-normal text-white/64';
 const inlineLink = 'text-white underline underline-offset-3 hover:text-link-hover';
@@ -34,17 +39,32 @@ export default function Auth() {
     const paramRole = params.get('role');
     const [role, setRole] = useState<AuthRole>(paramRole === 'founder' ? 'founder' : 'investor');
     const [email, setEmail] = useState('');
+
+    useEffect(() => {
+        if (mode !== 'verify') return;
+
+        try {
+            const pending = sessionStorage.getItem('vennext_pending_signup');
+            if (pending) {
+                const details = JSON.parse(pending);
+                if (details.email) setEmail(details.email);
+            }
+        } catch {
+            setErrors({ form: 'Unable to restore signup details. Please register again.' });
+        }
+    }, [mode]);
     const [pw, setPw] = useState('');
+    const [confirmPw, setConfirmPw] = useState('');
     const [name, setName] = useState('');
     const [org, setOrg] = useState('');
     const [country, setCountry] = useState(countries[0]);
     const [terms, setTerms] = useState(false);
     const [remember, setRemember] = useState(true);
-    const [code, setCode] = useState('');
     const [errors, setErrors] = useState<Errors>({});
     const [loading, setLoading] = useState(false);
     const [sent, setSent] = useState(false);
-    const [resendIn, setResendIn] = useState(mode === 'verify' ? 30 : 0);
+    const [verifyMessage, setVerifyMessage] = useState('Waiting for email confirmation...');
+    const verificationStarted = useRef(false);
     const [route, setRoute] = useState(pathname + search);
     if (route !== pathname + search) {
         setRoute(pathname + search);
@@ -54,77 +74,239 @@ export default function Auth() {
         if (paramRole === 'founder' || paramRole === 'investor')
             setRole(paramRole);
         if (mode === 'verify') {
-            setCode('');
-            setResendIn(30);
         }
     }
-    useEffect(() => {
-        if (!resendIn)
-            return;
-        const t = setTimeout(() => setResendIn(n => n - 1), 1000);
-        return () => clearTimeout(t);
-    }, [resendIn]);
-    const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-    useEffect(() => () => clearTimeout(timer.current), [pathname, search]);
-    const wait = (fn: () => void) => {
-        setLoading(true);
-        clearTimeout(timer.current);
-        timer.current = setTimeout(() => {
-            setLoading(false);
-            fn();
-        }, 700);
-    };
     const clear = (...keys: (keyof Errors)[]) => setErrors(e => ({ ...e, ...Object.fromEntries(keys.map(k => [k, undefined])) }));
-    const enter = (r: AuthRole) => {
-        const n = name.trim() || email.split('@')[0];
-        logIn({ name: n, initials: initials(n), org: org.trim(), role: r });
-        navigate(`/${r}`);
-    };
-    const submitLogin = (e: FormEvent) => {
-        e.preventDefault();
-        const er: Errors = {};
-        if (!isEmail(email))
-            er.email = 'Enter a valid email address.';
-        if (!pw)
-            er.pw = 'Enter your password.';
-        if (Object.keys(er).length)
-            return setErrors(er);
-        wait(() => {
-            if (pw.toLowerCase() === 'wrong')
-                setErrors({ form: "That email and password don't match. Try again or reset your password." });
-            else
-                enter(/founder/i.test(email) ? 'founder' : 'investor');
+
+    const enter = useCallback((profile: UserProfileDto) => {
+        const roleByNumber: Record<number, 'founder' | 'investor' | 'admin'> = {
+            0: 'founder',
+            1: 'investor',
+            2: 'admin',
+        };
+        const r = typeof profile.role === 'number'
+            ? roleByNumber[profile.role]
+            : String(profile.role).toLowerCase();
+
+        if (r !== 'founder' && r !== 'investor' && r !== 'admin') {
+            throw new Error('Your account has an unsupported role.');
+        }
+        const n = profile.fullName || profile.email.split('@')[0];
+        logIn({
+            name: n,
+            initials: initials(n),
+            org: profile.organization || '',
+            role: r,
         });
-    };
-    const submitForgot = (e: FormEvent) => {
-        e.preventDefault();
-        if (!isEmail(email))
-            return setErrors({ email: 'Enter a valid email address.' });
-        wait(() => setSent(true));
-    };
-    const submitSignup = (e: FormEvent) => {
+        navigate(`/${r}`);
+    }, [logIn, navigate]);
+
+    const createBackendProfile = useCallback(async (accessToken: string, details: SignupProfileDetails) => {
+        const profile = await createProfileFromSignup(accessToken, details);
+
+        setSessionToken(accessToken);
+        sessionStorage.removeItem('vennext_pending_signup');
+        enter(profile);
+    }, [enter]);
+
+    const submitLogin = async (e: FormEvent) => {
         e.preventDefault();
         const er: Errors = {};
-        if (!name.trim())
-            er.name = 'Enter your name.';
-        if (!org.trim())
-            er.org = role === 'founder' ? 'Enter your company name.' : 'Enter your fund or firm.';
-        if (!isEmail(email))
-            er.email = 'Enter a valid work email.';
-        if (!isStrongPassword(pw))
-            er.pw = "Password doesn't meet the rules.";
-        if (!terms)
-            er.terms = 'Please accept the terms to continue.';
-        if (Object.keys(er).length)
-            return setErrors(er);
-        wait(() => navigate('/verify'));
+        if (!isEmail(email)) er.email = 'Enter a valid email address.';
+        if (!pw) er.pw = 'Enter your password.';
+        if (Object.keys(er).length) return setErrors(er);
+
+        setLoading(true);
+        setErrors({});
+        try {
+            const { data, error } = await supabase.auth.signInWithPassword({
+                email: email.trim(),
+                password: pw,
+            });
+            if (error) throw error;
+            if (!data.session) throw new Error('Login succeeded but no session was returned.');
+
+            let profile: UserProfileDto;
+            try {
+                profile = await apiJson<UserProfileDto>('/api/v1/Profiles/me', {
+                    token: data.session.access_token,
+                });
+            } catch (error) {
+                if (!(error instanceof ApiError) || error.status !== 404) throw error;
+                profile = await createProfileFromSignup(
+                    data.session.access_token,
+                    data.session.user.user_metadata,
+                );
+            }
+
+            setSessionToken(data.session.access_token);
+            enter(profile);
+        } catch (error) {
+            setErrors({ form: error instanceof Error ? error.message : 'Unable to log in. Please try again.' });
+        } finally {
+            setLoading(false);
+        }
     };
-    const submitVerify = (e: FormEvent) => {
+
+    const submitForgot = async (e: FormEvent) => {
         e.preventDefault();
-        if (code.length < 6)
-            return setErrors({ code: 'Enter all 6 digits.' });
-        wait(() => enter(role));
+        if (!isEmail(email)) return setErrors({ email: 'Enter a valid email address.' });
+
+        setLoading(true);
+        setErrors({});
+        try {
+            const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+                redirectTo: `${window.location.origin}/reset-password`,
+            });
+            if (error) throw error;
+            setSent(true);
+        } catch (error) {
+            setErrors({ form: error instanceof Error ? error.message : 'Unable to send reset email.' });
+        } finally {
+            setLoading(false);
+        }
     };
+
+    const submitReset = async (e: FormEvent) => {
+        e.preventDefault();
+
+        const er: Errors = {};
+
+        if (!isStrongPassword(pw)) {
+            er.pw = "Password doesn't meet the rules.";
+        }
+
+        if (pw !== confirmPw) {
+            er.form = 'Passwords do not match.';
+        }
+
+        if (Object.keys(er).length) {
+            setErrors(er);
+            return;
+        }
+
+        setLoading(true);
+        setErrors({});
+
+        try {
+            const { error } = await supabase.auth.updateUser({
+                password: pw,
+            });
+
+            if (error) throw error;
+
+            await supabase.auth.signOut();
+            setPw('');
+            setConfirmPw('');
+            navigate('/login');
+        } catch (error) {
+            setErrors({
+                form: error instanceof Error
+                    ? error.message
+                    : 'Unable to update your password.',
+            });
+        } finally {
+            setLoading(false);
+        }
+    };
+    const submitSignup = async (e: FormEvent) => {
+        e.preventDefault();
+        const er: Errors = {};
+        if (!name.trim()) er.name = 'Enter your name.';
+        if (!org.trim()) er.org = role === 'founder' ? 'Enter your company name.' : 'Enter your fund or firm.';
+        if (!isEmail(email)) er.email = 'Enter a valid work email.';
+        if (!isStrongPassword(pw)) er.pw = "Password doesn't meet the rules.";
+        if (!terms) er.terms = 'Please accept the terms to continue.';
+        if (Object.keys(er).length) return setErrors(er);
+
+        setLoading(true);
+        setErrors({});
+        try {
+            const countryId = countries.indexOf(country) + 1;
+            if (countryId < 1) throw new Error('Please select a valid country.');
+
+            sessionStorage.setItem('vennext_pending_signup', JSON.stringify({
+                name: name.trim(),
+                email: email.trim(),
+                org: org.trim(),
+                role,
+                countryId,
+            }));
+
+            const { data, error } = await supabase.auth.signUp({
+                email: email.trim(),
+                password: pw,
+                options: {
+                    emailRedirectTo: `${window.location.origin}/verify`,
+                    data: {
+                        full_name: name.trim(),
+                        organization: org.trim(),
+                        role,
+                        country_id: countryId,
+                    },
+                },
+            });
+
+            if (error) throw error;
+
+            const details: SignupProfileDetails = {
+                fullName: name.trim(),
+                organization: org.trim(),
+                countryId,
+                role,
+            };
+
+            if (data.session) {
+                await createBackendProfile(data.session.access_token, details);
+            } else {
+                navigate('/verify');
+            }
+        } catch (error) {
+            setErrors({ form: error instanceof Error ? error.message : 'Unable to create your account.' });
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        if (mode !== 'verify') return;
+
+        let cancelled = false;
+
+        const finishVerification = async () => {
+            try {
+                const { data, error } = await supabase.auth.getSession();
+                if (error) throw error;
+
+                if (!data.session) {
+                    setVerifyMessage('Check your email for a confirmation link from Supabase Auth. Delivery depends on the configured email provider; check your spam folder if it does not arrive.');
+                    return;
+                }
+
+                if (verificationStarted.current) return;
+                const details = signupProfileFromMetadata(data.session.user.user_metadata);
+                verificationStarted.current = true;
+
+                await createBackendProfile(data.session.access_token, details);
+            } catch (error) {
+                if (!cancelled) {
+                    setErrors({
+                        form: error instanceof Error
+                            ? error.message
+                            : 'Email confirmation failed. Please try again.',
+                    });
+                    setVerifyMessage('We could not complete your account setup.');
+                }
+            }
+        };
+
+        void finishVerification();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [createBackendProfile, mode]);
+
     const emailField = (label: string) => (<Field label={label} htmlFor="email" error={errors.email}>
       <Input id="email" type="email" autoComplete="email" placeholder="name@company.com" value={email} invalid={!!errors.email} onChange={e => {
             setEmail(e.target.value);
@@ -154,7 +336,7 @@ export default function Auth() {
           <Checkbox checked={remember} onChange={e => setRemember(e.target.checked)} className="min-h-8 items-center! self-start">
             Keep me logged in on this device
           </Checkbox>
-          <Button type="submit" loading={loading} loadingLabel="Logging in…">Log in</Button>
+          <Button type="submit" loading={loading} loadingLabel="Logging inâ€¦">Log in</Button>
           <p className="mt-2 mb-0 border-t border-white/8 pt-5 text-sm text-white/64">
             New to VenNext? <Link to="/signup" className={inlineLink}>Create an account</Link>
           </p>
@@ -166,8 +348,8 @@ export default function Auth() {
             <p className={sub}>We'll email you a link to set a new password.</p>
           </div>
           {emailField('Email')}
-          <Button type="submit" loading={loading} loadingLabel="Sending…">Send reset link</Button>
-          <Link to="/login" className="self-start text-sm text-white/80 hover:text-link-hover">‹ Back to log in</Link>
+          <Button type="submit" loading={loading} loadingLabel="Sendingâ€¦">Send reset link</Button>
+          <Link to="/login" className="self-start text-sm text-white/80 hover:text-link-hover">â€¹ Back to log in</Link>
         </form>)}
 
       {mode === 'forgot' && sent && (<div role="status" className="flex w-full flex-col gap-4">
@@ -182,6 +364,26 @@ export default function Auth() {
           <Button to="/login" variant="secondary" className="mt-2">Back to log in</Button>
         </div>)}
 
+      {mode === 'reset' && (<form onSubmit={submitReset} noValidate className="flex w-full flex-col gap-5">
+          <div>
+            <h1 className={h1}>Choose a new password</h1>
+            <p className={sub}>Enter and confirm your new password.</p>
+          </div>
+          {errors.form && (<div role="alert" className="rounded-ui border border-danger/50 bg-danger/8 px-3.5 py-3 text-sm leading-normal">{errors.form}</div>)}
+          <Field label="New password" htmlFor="new-password" error={errors.pw}>
+            <PasswordInput id="new-password" autoComplete="new-password" value={pw} invalid={!!errors.pw} onChange={e => {
+                setPw(e.target.value);
+                clear('pw', 'form');
+            }}/>
+          </Field>
+          <Field label="Confirm new password" htmlFor="confirm-password">
+            <PasswordInput id="confirm-password" autoComplete="new-password" value={confirmPw} onChange={e => {
+                setConfirmPw(e.target.value);
+                clear('form');
+            }}/>
+          </Field>
+          <Button type="submit" loading={loading} loadingLabel="Updating password...">Update password</Button>
+        </form>)}
       {mode === 'signup' && (<form onSubmit={submitSignup} noValidate className="flex w-full flex-col gap-5">
           <div>
             <h1 className={h1}>Create an account</h1>
@@ -214,7 +416,7 @@ export default function Auth() {
             }}/>
             <ul id="pw-rules" className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-[13px]">
               {passwordRules(pw).map(r => (<li key={r.label} className={`flex items-center gap-1.5 ${r.ok ? 'text-white' : errors.pw ? 'text-danger' : 'text-white/58'}`}>
-                  <span aria-hidden>{r.ok ? '✓' : '·'}</span>
+                  <span aria-hidden>{r.ok ? 'âœ“' : 'آ·'}</span>
                   {r.label}
                   <span className="sr-only">{r.ok ? ' (met)' : ' (not met)'}</span>
                 </li>))}
@@ -230,34 +432,24 @@ export default function Auth() {
             </Checkbox>
             {errors.terms && <p id="terms-error" className="m-0 text-[13px] text-danger">{errors.terms}</p>}
           </div>
-          <Button type="submit" loading={loading} loadingLabel="Creating account…">Create account</Button>
+          <Button type="submit" loading={loading} loadingLabel="Creating accountâ€¦">Create account</Button>
           <p className="mt-2 mb-0 border-t border-white/8 pt-5 text-sm text-white/64">
             Already have an account? <Link to="/login" className={inlineLink}>Log in</Link>
           </p>
         </form>)}
 
-      {mode === 'verify' && (<form onSubmit={submitVerify} noValidate className="flex w-full max-w-100 flex-col gap-5">
+      {mode === 'verify' && (<div className="flex w-full max-w-100 flex-col gap-5">
           <div>
             <div className="text-[13px] text-white/58">Step 2 of 3</div>
             <h1 className={`${h1} mt-2!`}>Verify your email</h1>
             <p className={sub}>
-              Enter the 6-digit code we sent to <span className="text-white">{email || 'your email'}</span>.
+              {verifyMessage}
             </p>
+            {email && <p className="mt-3 text-sm text-white">Email: {email}</p>}
           </div>
-          <Field label="Verification code" htmlFor="code" error={errors.code}>
-            <Input id="code" inputMode="numeric" autoComplete="one-time-code" placeholder="000000" value={code} invalid={!!errors.code} onChange={e => {
-                setCode(e.target.value.replace(/\D/g, '').slice(0, 6));
-                setErrors({});
-            }} className="h-14! px-4! font-mono text-2xl! tracking-[.4em]"/>
-          </Field>
-          <Button type="submit" loading={loading} loadingLabel="Verifying…">Verify and continue</Button>
-          <div className="flex justify-between gap-4 text-sm">
-            <button type="button" disabled={resendIn > 0} onClick={() => setResendIn(30)} className="underline underline-offset-3 enabled:hover:text-link-hover disabled:cursor-default disabled:text-white/50">
-              {resendIn > 0 ? `Resend code in ${resendIn}s` : 'Resend code'}
-            </button>
-            <Link to="/signup" className="text-white/80 hover:text-link-hover">Change email</Link>
-          </div>
-        </form>)}
+          {errors.form && (<div role="alert" className="rounded-ui border border-danger/50 bg-danger/8 px-3.5 py-3 text-sm leading-normal">{errors.form}</div>)}
+          <Button to="/login" variant="secondary">Back to log in</Button>
+        </div>)}
 
       {withAside && (<aside aria-label="What happens next" className="w-full pt-2">
           <h2 className="m-0 mb-1 text-[15px] font-medium">What happens next</h2>
@@ -277,3 +469,11 @@ export default function Auth() {
         </aside>)}
     </main>);
 }
+
+
+
+
+
+
+
+

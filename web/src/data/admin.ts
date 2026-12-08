@@ -1,11 +1,12 @@
 export type Check = 'v' | 'p' | 'c' | 'r' | 'n';
 export const checkStatus: Record<Check, string> = { v: 'Verified', p: 'Pending', c: 'Requires changes', r: 'Rejected', n: 'Not submitted' };
 export interface QueueItem {
+    id: string;
     code: string;
     name: string;
     meta: string;
     rep: string;
-    submitted: Date;
+    submitted: Date | null;
     checks: [
         Check,
         Check,
@@ -29,12 +30,15 @@ export interface AdminConsoleData {
         number
     ][];
     offerMonitoring: {
+        id: string;
         pair: string;
         amt: string;
-        status: 'Negotiation' | 'Pending' | 'Accepted' | 'Expired';
+        status: 'Under negotiation' | 'Pending' | 'Changes requested' | 'Accepted' | 'Rejected' | 'Withdrawn' | 'Expired';
     }[];
     reports: {
+        id: string;
         open: boolean;
+        status: 'Open' | 'Resolved' | 'Dismissed';
         when: string;
         t: string;
     }[];

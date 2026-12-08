@@ -3,25 +3,26 @@ import { Link } from 'react-router';
 import { getInvestorDashboard } from '../api/dashboards';
 import type { SentStatus } from '../data/investorDashboard';
 import { money } from '../lib/format';
-import { useApi } from '../lib/useApi';
+import { useApiState } from '../lib/useApi';
 import { DotStatus, H2, Kpi, Page, type DotTone } from './dashboard/parts';
-const tones: Record<SentStatus, DotTone> = { 'Under negotiation': 'active', Pending: 'outline', Accepted: 'filled', Expired: 'muted', Withdrawn: 'muted', Rejected: 'danger' };
-const noteTone = { active: 'text-blue-300', neutral: 'text-white', muted: 'text-white/64' };
+const tones: Record<SentStatus, DotTone> = { 'Under negotiation': 'active', 'Changes requested': 'muted', Pending: 'outline', Accepted: 'filled', Expired: 'muted', Withdrawn: 'muted', Rejected: 'danger' };
 const cols = 'grid grid-cols-[90px_minmax(0,1.4fr)_1fr_1fr_.8fr_1.3fr_90px] gap-4 max-[900px]:grid-cols-[90px_minmax(0,1fr)_auto] max-[900px]:gap-y-1.5 max-[640px]:grid-cols-[56px_minmax(0,1fr)_auto] max-[640px]:gap-x-3';
 const under = (col: 2 | 3, row: 2 | 3) => `${col === 2 ? 'max-[900px]:col-start-2' : 'max-[900px]:col-start-3 max-[900px]:text-right'} ${row === 2 ? 'max-[900px]:row-start-2' : 'max-[900px]:row-start-3'}`;
 const wide = 'max-[900px]:hidden';
 const figure = 'text-[22px] font-light tracking-[-.03em] tabular';
 const empty = 'border-b border-white/8 py-3.25 text-[13.5px] text-white/64';
 export default function InvestorDashboard() {
-    const data = useApi(getInvestorDashboard, []);
-    if (!data)
+    const { data, error, loading } = useApiState(getInvestorDashboard, []);
+    if (error)
+        return <Page><p role="alert" className="text-sm text-danger">{error.message}</p></Page>;
+    if (loading || !data)
         return <Page />;
     const { thesis, matches, sentOffers, favorites, history, committed } = data;
     return (<Page>
       <header className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-6 border-b border-white/20 pb-7 max-[640px]:grid-cols-1 max-[640px]:justify-items-start max-[640px]:gap-4">
         <div>
           <div className="text-[13px] text-white/64">Your thesis</div>
-          <h1 className="mt-3 max-w-[26ch] text-5xl leading-[1.05] font-light tracking-[-.025em] max-[640px]:text-[34px]">{thesis || 'Set your thesis to see matching startups.'}</h1>
+          <h1 className="mt-3 max-w-[26ch] text-5xl leading-[1.05] font-light tracking-[-.025em] max-[640px]:text-[34px]">{thesis || 'Complete your investor profile to show your investment preferences.'}</h1>
         </div>
         <Link to="/investor/profile#thesis" className="border-b border-white/20 pb-0.75 text-[13px] transition-colors duration-200 ease-ui hover:text-link-hover">Edit thesis</Link>
       </header>
@@ -30,18 +31,20 @@ export default function InvestorDashboard() {
         <Kpi label="Sent offers" value={String(sentOffers.length)}/>
         <Kpi label="In negotiation" value={String(sentOffers.filter(o => o.status === 'Under negotiation').length)} active/>
         <Kpi label="Accepted deals" value={String(sentOffers.filter(o => o.status === 'Accepted').length)}/>
-        <Kpi label="Favorites" value={String(favorites.length)}/>
-        <Kpi label="Committed via VenNext" value={committed ? money(committed) : '$0'}/>
+        <Kpi label="Favorites" value={favorites === null ? '—' : String(favorites.length)}/>
+        <Kpi label="Committed via VenNext" value={committed === null ? '—' : money(committed)}/>
       </section>
 
       <section aria-labelledby="matches-h" className="pt-12">
         <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
           <H2 id="matches-h">Matching your thesis</H2>
-          <span className="text-[13px] text-white/64">Based on your investment preferences</span>
+          <span className="text-[13px] text-white/64">{matches === null ? 'Matching is not available yet.' : 'Based on your investment preferences'}</span>
         </div>
-        {matches.length === 0 && <p className={`border-t border-white/20 ${empty}`}>No matches yet. Startups that fit your thesis appear here once they're published.</p>}
+        {matches === null
+            ? <p className={`border-t border-white/20 ${empty}`}>Startup matching is not available yet.</p>
+            : matches.length === 0 && <p className={`border-t border-white/20 ${empty}`}>No matches yet. Startups that fit your thesis appear here once they're published.</p>}
         <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,280px),1fr))] gap-4">
-          {matches.map(m => (<Link key={m.id} to={`/startups/${m.id}`} className="flex flex-col gap-3 rounded-panel border border-white/10 bg-white/4 p-6 transition-[background-color,border-color,translate,scale] duration-240 ease-ui hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/7">
+          {matches?.map(m => (<Link key={m.id} to={`/startups/${m.id}`} className="flex flex-col gap-3 rounded-panel border border-white/10 bg-white/4 p-6 transition-[background-color,border-color,translate,scale] duration-240 ease-ui hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/7">
               <div className="flex items-baseline justify-between gap-3">
                 <span className="text-2xl leading-[1.15] tracking-[-.02em]">{m.name}</span>
                 <span className="text-lg font-light tracking-[-.02em] whitespace-nowrap">{m.ask}</span>
@@ -88,15 +91,16 @@ export default function InvestorDashboard() {
         <section aria-labelledby="fav-h">
           <H2 id="fav-h" className="mb-4">Favorites</H2>
           <ul className="border-t border-white/20">
-            {favorites.length === 0 && <li className={empty}>No favorites yet. Star a startup while browsing to keep it here.</li>}
-            {favorites.map(f => (<li key={f.id}>
-                <Link to={`/startups/${f.id}`} className="group grid grid-cols-[18px_minmax(0,1fr)_auto] items-baseline gap-3 border-b border-white/8 py-3.25 text-sm">
+            {favorites === null
+                ? <li className={empty}>Favorites are not available right now.</li>
+                : favorites.length === 0 && <li className={empty}>No favorites yet. Star a startup while browsing to keep it here.</li>}
+            {favorites?.map(f => (<li key={f.id}>
+                <Link to={`/startups/${f.id}`} className="group grid grid-cols-[18px_minmax(0,1fr)] items-baseline gap-3 border-b border-white/8 py-3.25 text-sm">
                   <Star size={14} strokeWidth={1.5} aria-label="Favorite" className="translate-y-0.5 fill-blue-300 text-blue-300"/>
                   <span>
                     <span className="text-xl font-light tracking-[-.03em] transition-colors duration-200 ease-ui group-hover:text-link-hover">{f.n}</span>{' '}
-                    <span className="text-[13px] text-white/64">· {f.m}</span>
+                    {f.m && <span className="text-[13px] text-white/64">· {f.m}</span>}
                   </span>
-                  <span className={`text-[13px] ${noteTone[f.tone]}`}>{f.note}</span>
                 </Link>
               </li>))}
           </ul>
@@ -105,8 +109,10 @@ export default function InvestorDashboard() {
         <section id="history" aria-labelledby="history-h" className="scroll-mt-6">
           <H2 id="history-h" className="mb-4">Investment history</H2>
           <ul className="border-t border-white/20">
-            {history.length === 0 && <li className={empty}>No agreements recorded yet.</li>}
-            {history.map(h => (<li key={h.name} className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-baseline gap-5 border-b border-white/8 py-4 max-[640px]:grid-cols-[minmax(0,1fr)_auto] max-[640px]:gap-y-1">
+            {history === null
+                ? <li className={empty}>Investment history is not available yet.</li>
+                : history.length === 0 && <li className={empty}>No agreements recorded yet.</li>}
+            {history?.map(h => (<li key={h.name} className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-baseline gap-5 border-b border-white/8 py-4 max-[640px]:grid-cols-[minmax(0,1fr)_auto] max-[640px]:gap-y-1">
                 <span>
                   <span className="text-xl font-light tracking-[-.03em]">{h.name}</span>
                   <span className="mt-0.5 block text-[12.5px] text-white/64">{h.meta}</span>

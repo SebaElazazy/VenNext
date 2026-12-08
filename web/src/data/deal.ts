@@ -16,6 +16,8 @@ export interface DealMessage {
     mine: boolean;
 }
 export interface DealFile {
+    id: string;
+    fileId: string;
     ext: string;
     name: string;
     size: string;
@@ -58,8 +60,18 @@ export interface Deal {
         title: string;
         date: string;
     }[];
+    pendingMeetings: {
+        id: string;
+        title: string;
+        agenda: string;
+        slots: {
+            id: string;
+            startsAt: string;
+        }[];
+    }[];
     slotDays: string[];
     slotTimes: string[];
+    slotStartsAt: string[];
     initialSlots: number[];
     terms: {
         version: string;

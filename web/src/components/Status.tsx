@@ -28,6 +28,8 @@ const verification: Record<Verification, {
     verified: { tone: 'active', label: 'Verified' },
     'in-review': { tone: 'pending', label: 'In review' },
     'changes-requested': { tone: 'pending', label: 'Changes requested' },
+    draft: { tone: 'pending', label: 'Draft' },
+    rejected: { tone: 'danger', label: 'Rejected' },
 };
 export function VerificationStatus({ value, className }: {
     value: Verification;

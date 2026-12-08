@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { Button } from '../components/Button';
 import { Checkbox } from '../components/Checkbox';
 import { DatePicker } from '../components/DatePicker';
 import { controlClass } from '../components/Field';
 import { Logo } from '../components/ui';
-import { getOfferContext } from '../api/offers';
-import { getStartup } from '../api/startups';
+import { createOffer, getOfferPageData, respondOffer, withdrawOffer } from '../api/offersLive';
 import { conditions, contributions, structures, type OfferContext } from '../data/offer';
 import { money, moneyFull } from '../lib/format';
-import { useApi } from '../lib/useApi';
+import { useApiState } from '../lib/useApi';
+import { useSession } from '../session';
 import type { PartnershipType, Startup } from '../types';
 type Stage = 'compose' | 'review' | 'sent' | 'counter';
 const stages: Stage[] = ['compose', 'review', 'sent', 'counter'];
@@ -62,26 +62,30 @@ function Summary({ rows }: {
 }
 export default function Offer() {
     const { id = '' } = useParams();
-    const data = useApi(() => Promise.all([getStartup(id), getOfferContext(id)]), [id]);
-    if (!data)
-        return null;
-    const [startup, ctx] = data;
-    if (!startup || !ctx) {
+    const [params] = useSearchParams();
+    const offerId = params.get('offerId') ?? undefined;
+    const { data, error, loading } = useApiState(() => getOfferPageData(id, offerId), [id, offerId]);
+    if (error) {
         return (<main className="px-[4vw] py-18">
         <h1 className="text-[40px] font-light tracking-[-.035em]">Startup not found</h1>
-        <p className="mt-3 text-white/64">We couldn't find that profile. <Link to="/startups" className="underline underline-offset-3">Back to browse</Link></p>
+        <p role="alert" className="mt-3 text-white/64">{error.message} <Link to="/startups" className="underline underline-offset-3">Back to browse</Link></p>
       </main>);
     }
-    return <OfferFlow key={id} startup={startup} ctx={ctx}/>;
+    if (loading || !data) return null;
+    return <OfferFlow key={`${id}:${offerId ?? ''}`} startup={data.startup} ctx={data.context}/>;
 }
 function OfferFlow({ startup, ctx }: {
     startup: Startup;
     ctx: OfferContext;
 }) {
-    const { counter } = ctx;
+    const { user } = useSession();
+    const navigate = useNavigate();
+    const [counter] = useState(ctx.counter);
     const [params] = useSearchParams();
     const initial = params.get('stage') as Stage;
-    const [stage, setStage] = useState<Stage>(stages.includes(initial) ? initial : 'compose');
+    const [stage, setStage] = useState<Stage>(stages.includes(initial)
+        ? initial === 'counter' && !ctx.counter ? 'compose' : initial
+        : 'compose');
     const [amount, setAmount] = useState(0);
     const [type, setType] = useState<PartnershipType>('Equity');
     const [pctIn, setPct] = useState('');
@@ -91,6 +95,10 @@ function OfferFlow({ startup, ctx }: {
     const [vals, setVals] = useState<string[]>([]);
     const [msg, setMsg] = useState('');
     const [withdraw, setWithdraw] = useState<'idle' | 'confirm' | 'done'>('idle');
+    const [activeOfferId, setActiveOfferId] = useState(ctx.offerId);
+    const [activeDealId, setActiveDealId] = useState(ctx.dealId);
+    const [saving, setSaving] = useState(false);
+    const [actionError, setActionError] = useState('');
     const go = (s: Stage) => () => {
         setStage(s);
         setWithdraw(w => (w === 'done' ? w : 'idle'));
@@ -142,6 +150,72 @@ function OfferFlow({ startup, ctx }: {
     const amountF = moneyFull(amount);
     const pctF = pct.toFixed(1) + '%';
     const condList = condOn.map(c => <div key={c}>{c}</div>);
+    const send = async () => {
+        setSaving(true);
+        setActionError('');
+        try {
+            const partnership = ({
+                Equity: 'Equity',
+                'Revenue share': 'RevenueShare',
+                Buyout: 'Buyout',
+                'Temporary partnership': 'TemporaryPartnership',
+            } as const)[type];
+            const valueAdded = vals.reduce((mask, value) => {
+                const index = contributions.indexOf(value);
+                return index < 0 ? mask : mask | (1 << index);
+            }, 0);
+            const request = {
+                amount,
+                partnershipType: partnership,
+                percentage: pct || null,
+                durationMonths: dur ? Number(dur) : null,
+                conditions: condOn,
+                valueAdded,
+                message: msg,
+                expiresOn: exp || null,
+            };
+            const result = activeOfferId
+                ? await respondOffer(activeOfferId, { ...request, status: 1 })
+                : await createOffer({ startupId: startup.id, ...request });
+            setActiveOfferId(result.id);
+            setActiveDealId(result.dealId ?? '');
+            setStage('sent');
+            window.scrollTo(0, 0);
+        } catch (error) {
+            setActionError(error instanceof Error ? error.message : 'Unable to send the offer.');
+        } finally {
+            setSaving(false);
+        }
+    };
+    const acceptCounter = async () => {
+        if (!activeOfferId) return;
+        setSaving(true);
+        setActionError('');
+        try {
+            const result = await respondOffer(activeOfferId, { status: 3 });
+            if (!result.dealId)
+                throw new Error('The server accepted the offer but did not return a deal room.');
+            setActiveDealId(result.dealId);
+            navigate(`/deals/${result.dealId}`);
+        } catch (error) {
+            setActionError(error instanceof Error ? error.message : 'Unable to accept the counter-offer.');
+        } finally {
+            setSaving(false);
+        }
+    };
+    const withdrawActiveOffer = async () => {
+        if (!activeOfferId) return;
+        setSaving(true);
+        setActionError('');
+        try {
+            await withdrawOffer(activeOfferId);
+            setWithdraw('done');
+        } catch (error) {
+            setActionError(error instanceof Error ? error.message : 'Unable to withdraw the offer.');
+        } finally {
+            setSaving(false);
+        }
+    };
     return (<>
       <header className="sticky top-0 z-20 border-b border-white/8 bg-ink-900">
         <div className="flex h-15 items-center justify-between gap-6 px-[4vw]">
@@ -167,7 +241,7 @@ function OfferFlow({ startup, ctx }: {
                 <div className="min-w-0">
                   <h1 tabIndex={-1} className={title}>Offer to {startup.name}</h1>
                   <p className="mt-0.5 text-[13px] text-white/58">
-                    {startup.industry} · {startup.stage} · {startup.city} — asking {money(startup.ask)} for up to {ctx.maxEquity}%
+                    {startup.industry} · {startup.stage} · {startup.city} — asking {startup.ask === null ? '—' : money(startup.ask)} for up to {ctx.maxEquity}%
                   </p>
                 </div>
               </div>
@@ -251,7 +325,7 @@ function OfferFlow({ startup, ctx }: {
               </div>
               <dl className="px-5 pt-1.5 pb-3.5 text-sm" aria-live="polite">
                 {([
-                ['From', ctx.from],
+                ['From', ctx.from || user?.org || user?.name || ''],
                 ['To', startup.name],
                 ['Amount', amountF, true],
                 ['Structure', type],
@@ -297,9 +371,10 @@ function OfferFlow({ startup, ctx }: {
             </div>
             <p className="text-[13px] leading-[1.6] text-white/58">This is a non-binding proposal. No money moves through VenNext.</p>
             <div className="flex flex-wrap gap-3">
-              <Button onClick={go('sent')} className="font-normal">Send offer to {startup.name}</Button>
+              <Button onClick={() => void send()} loading={saving} loadingLabel="Sending…" className="font-normal">Send offer to {startup.name}</Button>
               <Button variant="secondary" onClick={go('compose')} className="px-5.5 font-normal">Edit terms</Button>
             </div>
+            {actionError && <p role="alert" className="text-sm text-danger">{actionError}</p>}
           </section>)}
 
 
@@ -311,11 +386,12 @@ function OfferFlow({ startup, ctx }: {
               </p>
             </div>
             <Summary rows={[
-                ['Offer', <span key="id" className="font-mono text-xs">{ctx.offerId}</span>],
+                ['Offer', <span key="id" className="font-mono text-xs">{activeOfferId}</span>],
                 ['Amount', `${amountF} · ${pctF}`],
                 ['Status', <span key="status" className="inline-flex items-center gap-2"><span aria-hidden className="size-1.5 rounded-full border border-white/64"/>Waiting for {startup.name}</span>],
             ]}/>
             <div className="flex flex-wrap gap-3">
+              {activeDealId && <Button to={`/deals/${activeDealId}`} className="font-normal">Open Deal Room</Button>}
               <Button to="/investor#offers" className="font-normal">Track in My offers</Button>
               {counter && <Button variant="secondary" onClick={go('counter')} className="px-5.5 font-normal">Preview {startup.name}'s response</Button>}
             </div>
@@ -364,14 +440,15 @@ function OfferFlow({ startup, ctx }: {
                   <Link to={back} className="mt-2 text-sm text-white underline underline-offset-3 hover:text-link-hover">Back to {startup.name}</Link>
                 </div>) : (<>
                   <p className="mb-2 text-[13px] text-white/58">Respond by {counter.respondBy}.</p>
-                  <Button to={`/deals/${ctx.dealId}`} className="font-normal">Accept counter-offer</Button>
+                  <Button onClick={() => void acceptCounter()} loading={saving} loadingLabel="Accepting…" className="font-normal">Accept counter-offer</Button>
                   <Button variant="secondary" onClick={go('compose')} className="font-normal">Send a new counter</Button>
-                  <Link to={`/deals/${ctx.dealId}`} className="flex h-11 items-center justify-center text-sm text-white/80 hover:text-link-hover">Discuss in Deal Room</Link>
+                  {activeDealId && <Link to={`/deals/${activeDealId}`} className="flex h-11 items-center justify-center text-sm text-white/80 hover:text-link-hover">Discuss in Deal Room</Link>}
+                  {actionError && <p role="alert" className="text-sm text-danger">{actionError}</p>}
 
                   {withdraw === 'confirm' ? (<div role="group" aria-labelledby="withdraw-q" className="mt-1 flex flex-col gap-2 border-t border-white/8 pt-3 text-[13px] text-white/80 transition-[opacity,translate,scale] duration-200 ease-ui starting:translate-y-1 starting:opacity-0">
                       <p id="withdraw-q">Withdraw {ctx.offerId}? {startup.name} will be notified and the counter-offer closes.</p>
                       <div className="flex gap-2">
-                        <button type="button" onClick={() => setWithdraw('done')} className="h-9 flex-1 rounded-ui border border-danger/60 text-danger transition-[color,background-color,border-color,translate,scale] duration-200 ease-ui hover:bg-danger/10 active:scale-[.97]">Withdraw</button>
+                        <button type="button" disabled={saving} onClick={() => void withdrawActiveOffer()} className="h-9 flex-1 rounded-ui border border-danger/60 text-danger transition-[color,background-color,border-color,translate,scale] duration-200 ease-ui hover:bg-danger/10 active:scale-[.97]">Withdraw</button>
                         <button ref={keepBtn} type="button" onClick={() => setWithdraw('idle')} className="h-9 flex-1 rounded-ui border border-white/20 transition-[color,background-color,border-color,translate,scale] duration-200 ease-ui hover:bg-white/6 active:scale-[.97]">Keep offer</button>
                       </div>
                     </div>) : (<button ref={withdrawBtn} type="button" onClick={() => setWithdraw('confirm')} className="mt-1 h-10 border-t border-white/8 text-sm text-danger">Withdraw offer</button>)}

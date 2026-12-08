@@ -4,14 +4,15 @@ import { buttonClass } from '../components/Button';
 import { Tag } from '../components/ui';
 import { getFounderDashboard } from '../api/dashboards';
 import { getNotifications } from '../api/notifications';
+import { respondOffer } from '../api/offersLive';
 import { checkLabels, checkStatus } from '../data/admin';
 import type { FounderDashboardData, OfferState, ReceivedOffer } from '../data/founderDashboard';
 import { money } from '../lib/format';
 import { formSteps } from '../lib/startupDraft';
-import { useApi } from '../lib/useApi';
+import { useApiState } from '../lib/useApi';
 import { DotStatus, H2, Kpi, Page, type DotTone } from './dashboard/parts';
-const tones: Record<Exclude<OfferState, `Under negotiation${string}`>, DotTone> = { Pending: 'outline', 'Changes requested': 'muted', Accepted: 'filled', Rejected: 'danger' };
-const tone = (s: OfferState) => (s.startsWith('Under negotiation') ? 'active' : tones[s as keyof typeof tones]);
+const tones: Record<Exclude<OfferState, `Under negotiation${string}`>, DotTone> = { Pending: 'outline', 'Changes requested': 'muted', Accepted: 'filled', Rejected: 'danger', Withdrawn: 'muted', Expired: 'muted' };
+const tone = (s: OfferState) => s.startsWith('Under negotiation') ? 'active' : tones[s as keyof typeof tones];
 const rows: {
     k: string;
     get: (o: ReceivedOffer) => string;
@@ -28,15 +29,19 @@ const small = buttonClass('secondary', 'sm', 'h-9.5 px-3.5 text-[13px] font-norm
 const today = new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 const empty = 'border-b border-white/8 py-3.25 text-[13.5px] text-white/64';
 export default function FounderDashboard() {
-    const data = useApi(getFounderDashboard, []);
-    return data ? <Dashboard data={data}/> : <Page />;
+    const { data, error, loading } = useApiState(getFounderDashboard, []);
+    if (error)
+        return <Page><p role="alert" className="text-sm text-danger">{error.message}</p></Page>;
+    return loading || !data ? <Page /> : <Dashboard data={data}/>;
 }
 function Dashboard({ data: { startup, views, readiness, checks, ...data } }: {
     data: FounderDashboardData;
 }) {
-    const notifications = useApi(() => getNotifications('founder'), []);
+    const { data: notifications, error: notificationError } = useApiState(() => getNotifications(), []);
     const [offers, setOffers] = useState(data.offers);
     const [confirming, setConfirming] = useState<number | null>(null);
+    const [savingOfferId, setSavingOfferId] = useState<string | null>(null);
+    const [actionError, setActionError] = useState('');
     const focusNext = useRef<string | null>(null);
     useEffect(() => {
         if (focusNext.current)
@@ -44,11 +49,26 @@ function Dashboard({ data: { startup, views, readiness, checks, ...data } }: {
         focusNext.current = null;
     });
     const step = (next: number | null, focus: string) => { focusNext.current = focus; setConfirming(next); };
-    const reject = (i: number) => {
-        step(null, `offer-${i}-status`);
-        setOffers(os => os.map((o, j) => (j === i ? { ...o, status: 'Rejected' } : o)));
+    const respond = async (offer: ReceivedOffer, index: number, status: 3 | 4) => {
+        setSavingOfferId(offer.id);
+        setActionError('');
+        try {
+            const result = await respondOffer(offer.id, { status });
+            const expected = status === 3 ? 3 : 4;
+            if (result.status !== expected || (status === 3 && !result.dealId))
+                throw new Error('The server did not confirm the requested offer response.');
+            setOffers(current => current.map(item => item.id === offer.id
+                ? { ...item, status: status === 3 ? 'Accepted' : 'Rejected', deal: result.dealId ?? undefined }
+                : item));
+            if (status === 4)
+                step(null, `offer-${index}-status`);
+        } catch (error) {
+            setActionError(error instanceof Error ? error.message : 'Unable to update the offer.');
+        } finally {
+            setSavingOfferId(null);
+        }
     };
-    const counter = `/startups/${startup?.id}/offer?stage=counter`;
+    const counter = (offer: ReceivedOffer) => `/startups/${startup?.id}/offer?stage=counter&offerId=${offer.id}`;
     const viewsMax = Math.max(1, ...views);
     const ready = formSteps.map((s, i) => [s.label, readiness[i] ?? 0] as const);
     const readyAvg = Math.round(ready.reduce((n, [, p]) => n + p, 0) / ready.length);
@@ -63,16 +83,18 @@ function Dashboard({ data: { startup, views, readiness, checks, ...data } }: {
                 step(null, `offer-${i}-reject`); }} className="flex w-full flex-col gap-2 text-[13px] text-white/80 transition-[opacity,translate,scale] duration-200 ease-ui starting:translate-y-1 starting:opacity-0">
         <p id={`offer-${i}-q`}>Reject this offer? {o.who} will be notified.</p>
         <div className="flex gap-1.5">
-          <button type="button" onClick={() => reject(i)} className="h-9.5 flex-1 rounded-ui border border-danger/60 text-danger transition-[color,background-color,border-color,translate,scale] duration-200 ease-ui hover:bg-danger/10 active:scale-[.97]">Reject offer</button>
+          <button type="button" disabled={savingOfferId === o.id} onClick={() => void respond(o, i, 4)} className="h-9.5 flex-1 rounded-ui border border-danger/60 text-danger transition-[color,background-color,border-color,translate,scale] duration-200 ease-ui hover:bg-danger/10 active:scale-[.97] disabled:opacity-58">Reject offer</button>
           <button id={`offer-${i}-keep`} type="button" onClick={() => step(null, `offer-${i}-reject`)} className="h-9.5 flex-1 rounded-ui border border-white/20 transition-[color,background-color,border-color,translate,scale] duration-200 ease-ui hover:bg-white/6 active:scale-[.97]">Keep</button>
         </div>
       </div>);
         const rejectBtn = <button id={`offer-${i}-reject`} type="button" onClick={() => step(i, `offer-${i}-keep`)} className="h-9.5 rounded-ui px-3.5 text-[13px] text-danger transition-[color,background-color,border-color,translate,scale] duration-200 ease-ui hover:bg-white/6 active:scale-[.97]">Reject</button>;
-        if (o.deal)
+        if (o.deal && o.status === 'Accepted')
             return <Link to={`/deals/${o.deal}`} className={buttonClass('primary', 'sm', 'h-9.5 px-3.5 text-[13px] font-normal')}>Open Deal Room</Link>;
-        if (o.status === 'Pending')
-            return <><Link to={counter} className={small}>Accept</Link><Link to={counter} className={small}>Counter</Link>{rejectBtn}</>;
-        return <><Link to={counter} className={small}>Request changes</Link>{rejectBtn}</>;
+        if (o.awaitingParty !== 'Founder')
+            return <span className="text-[13px] text-white/64">Waiting for investor</span>;
+        if (o.status === 'Pending' || o.status.startsWith('Under negotiation') || o.status === 'Changes requested')
+            return <><button type="button" disabled={savingOfferId === o.id} onClick={() => void respond(o, i, 3)} className={small}>Accept</button><Link to={counter(o)} className={small}>Counter</Link>{rejectBtn}</>;
+        return <span className="text-[13px] text-white/64">{o.status}</span>;
     };
     return (<Page>
       <header className="flex flex-wrap items-end justify-between gap-6 border-b border-white/20 pb-7">
@@ -103,6 +125,7 @@ function Dashboard({ data: { startup, views, readiness, checks, ...data } }: {
       </section>
 
       <section id="offers" className="scroll-mt-6 pt-12">
+        {actionError && <p role="alert" className="mb-4 text-sm text-danger">{actionError}</p>}
         <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
           <H2>Compare offers</H2>
           {startup && <span className="text-[13px] text-white/64">Your ask: {money(startup.ask)} · {startup.askTerms}</span>}
@@ -155,6 +178,7 @@ function Dashboard({ data: { startup, views, readiness, checks, ...data } }: {
         <section id="notifications" aria-labelledby="notif-h" className="scroll-mt-6">
           <H2 id="notif-h" className="mb-4">Notifications</H2>
           <ul className="border-t border-white/20">
+            {notificationError && <li role="alert" className={empty}>{notificationError.message}</li>}
             {notifications?.length === 0 && <li className={empty}>No notifications yet.</li>}
             {notifications?.map(n => (<li key={n.text} className="grid grid-cols-[10px_1fr_auto] gap-3 border-b border-white/8 py-3.25 text-[13.5px] leading-[1.45]">
                 <span aria-hidden className={`mt-1.5 size-1.5 rounded-full ${n.unread ? 'bg-blue-300' : 'bg-white/28'}`}/>

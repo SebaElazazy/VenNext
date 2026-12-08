@@ -1,9 +1,11 @@
 import type { Check } from './admin';
-export type OfferState = `Under negotiation · v${number}` | 'Pending' | 'Changes requested' | 'Accepted' | 'Rejected';
+export type OfferState = `Under negotiation · v${number}` | 'Pending' | 'Changes requested' | 'Accepted' | 'Rejected' | 'Withdrawn' | 'Expired';
 export interface ReceivedOffer {
+    id: string;
     who: string;
     kind: string;
     status: OfferState;
+    awaitingParty: string | null;
     amount: string;
     type: string;
     share: string;

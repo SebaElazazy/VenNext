@@ -20,6 +20,8 @@ export interface PastInvestment {
     amount: string;
 }
 export interface InvestorProfile {
+    photoFileId?: string | null;
+    photoUrl?: string | null;
     background: string;
     experience: Experience | '';
     expertise: Industry[];
@@ -34,6 +36,8 @@ export interface InvestorProfile {
     valueNote: string;
 }
 export const emptyInvestorProfile: InvestorProfile = {
+    photoFileId: null,
+    photoUrl: null,
     background: '',
     experience: '',
     expertise: [],

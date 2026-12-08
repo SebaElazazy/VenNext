@@ -2,9 +2,10 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Input } from '../components/Field';
 import { Fade } from '../components/ui';
 import { getAdminConsole } from '../api/dashboards';
+import { createAdminCategory, reviewStartup, type StartupReviewStatus } from '../api/adminLive';
 import { checkDescriptions, checkLabels, checkStatus, type AdminConsoleData, type Check } from '../data/admin';
 import { relativeTime } from '../lib/format';
-import { useApi } from '../lib/useApi';
+import { useApiState } from '../lib/useApi';
 import { DotStatus, Kpi, Page, type DotTone } from './dashboard/parts';
 type Decision = 'approved' | 'changes' | 'rejected';
 const glyphs: Record<Check, {
@@ -25,7 +26,15 @@ const decisions: Record<Decision, {
     changes: { label: 'Changes requested', tone: 'active' },
     rejected: { label: 'Rejected', tone: 'danger' },
 };
-const monitorTone: Record<string, DotTone> = { Negotiation: 'active', Pending: 'outline', Accepted: 'filled', Expired: 'muted' };
+const monitorTone: Record<AdminConsoleData['offerMonitoring'][number]['status'], DotTone> = {
+    'Under negotiation': 'active',
+    Pending: 'outline',
+    'Changes requested': 'active',
+    Accepted: 'filled',
+    Rejected: 'danger',
+    Withdrawn: 'muted',
+    Expired: 'muted',
+};
 const h2 = 'm-0 font-light tracking-[-.02em]';
 function Glyph({ c, title }: {
     c: Check;
@@ -40,8 +49,12 @@ function Glyph({ c, title }: {
 const today = new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 const empty = 'border-b border-white/8 py-3 text-[13.5px] text-white/64';
 export default function AdminConsole() {
-    const data = useApi(getAdminConsole, []);
-    return data ? <Console data={data}/> : <Page />;
+    const { data, error, loading } = useApiState(getAdminConsole, []);
+    if (error)
+        return <Page><p role="alert" className="text-sm text-danger">Unable to load the admin console: {error.message}</p></Page>;
+    if (loading || !data)
+        return <Page><p role="status" className="text-sm text-white/64">Loading admin console…</p></Page>;
+    return <Console data={data}/>;
 }
 function Console({ data: { queue: reviewQueue, stats, industries, offerMonitoring, reports } }: {
     data: AdminConsoleData;
@@ -50,9 +63,10 @@ function Console({ data: { queue: reviewQueue, stats, industries, offerMonitorin
     const [decided, setDecided] = useState<Record<number, Decision>>({});
     const [note, setNote] = useState('');
     const [error, setError] = useState<string | null>(null);
+    const [savingStartupId, setSavingStartupId] = useState<string | null>(null);
     const q = reviewQueue[sel];
     const d = decided[sel];
-    const age = (date: Date) => relativeTime(date);
+    const age = (date: Date | null) => date ? relativeTime(date) : '—';
     const pending = reviewQueue.length - Object.keys(decided).length;
     const topOffers = Math.max(1, ...industries.map(i => i[1]));
     const adminStats = [
@@ -69,13 +83,24 @@ function Console({ data: { queue: reviewQueue, stats, industries, offerMonitorin
         setNote('');
         setError(null);
     };
-    const decide = (k: Decision) => {
+    const decide = async (k: Decision) => {
         if (k !== 'approved' && !note.trim()) {
             setError(`Add a note to the representative before ${k === 'changes' ? 'requesting changes' : 'rejecting'}.`);
             return;
         }
-        setDecided(p => ({ ...p, [sel]: k }));
+        if (!q)
+            return;
+        setSavingStartupId(q.id);
         setError(null);
+        const status: StartupReviewStatus = k === 'approved' ? 4 : k === 'changes' ? 2 : 3;
+        try {
+            await reviewStartup(q.id, status, note.trim() || null);
+            setDecided(p => ({ ...p, [sel]: k }));
+        } catch (reason) {
+            setError(reason instanceof Error ? reason.message : 'The review decision could not be saved.');
+        } finally {
+            setSavingStartupId(null);
+        }
     };
     return (<Page>
       <header className="flex flex-wrap items-end justify-between gap-6 border-b border-white/20 pb-6">
@@ -151,18 +176,19 @@ function Console({ data: { queue: reviewQueue, stats, industries, offerMonitorin
           </div>
           <div className="border-t border-white/12 px-5.5 pt-4 pb-5 max-[640px]:px-4">
             <label htmlFor="review-note" className="sr-only">Note to representative</label>
-            <textarea id="review-note" rows={2} value={note} disabled={!!d} onChange={e => { setNote(e.target.value); if (error)
+            <textarea id="review-note" rows={2} value={note} disabled={!!d || savingStartupId === q.id} onChange={e => { setNote(e.target.value); if (error)
             setError(null); }} aria-invalid={!!error || undefined} aria-describedby={error ? 'review-note-error' : undefined} placeholder="Note to representative (required for changes or rejection)" className={`block w-full resize-none rounded-ui border bg-ink-900 p-2.5 text-[13px] outline-none transition-colors duration-200 ease-ui focus:border-white/55 disabled:opacity-50 ${error ? 'border-danger focus:border-danger' : 'border-white/12'}`}/>
             {error && <p id="review-note-error" role="alert" className="mt-2 text-[13px] text-danger">{error}</p>}
             <div className="mt-2.5 grid grid-cols-[1.2fr_1fr_.8fr] gap-1.5 max-[900px]:grid-cols-1">
-              <button type="button" disabled={!!d} onClick={() => decide('approved')} className="h-10 rounded-ui bg-white text-[13px] font-medium text-ink-900 transition-[color,background-color,border-color,translate,scale] duration-200 ease-ui hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-50 active:scale-[.97]">Approve &amp; publish</button>
-              <button type="button" disabled={!!d} onClick={() => decide('changes')} className="h-10 rounded-ui border border-white/20 text-[13px] transition-[color,background-color,border-color,translate,scale] duration-200 ease-ui hover:bg-white/6 disabled:cursor-not-allowed disabled:opacity-50 active:scale-[.97]">Request changes</button>
-              <button type="button" disabled={!!d} onClick={() => decide('rejected')} className="h-10 rounded-ui border border-white/28 text-[13px] text-danger transition-[color,background-color,border-color,translate,scale] duration-200 ease-ui hover:bg-white/6 disabled:cursor-not-allowed disabled:opacity-50 active:scale-[.97]">Reject</button>
+              <button type="button" disabled={!!d || savingStartupId === q.id} onClick={() => decide('approved')} className="h-10 rounded-ui bg-white text-[13px] font-medium text-ink-900 transition-[color,background-color,border-color,translate,scale] duration-200 ease-ui hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-50 active:scale-[.97]">Approve &amp; publish</button>
+              <button type="button" disabled={!!d || savingStartupId === q.id} onClick={() => decide('changes')} className="h-10 rounded-ui border border-white/20 text-[13px] transition-[color,background-color,border-color,translate,scale] duration-200 ease-ui hover:bg-white/6 disabled:cursor-not-allowed disabled:opacity-50 active:scale-[.97]">Request changes</button>
+              <button type="button" disabled={!!d || savingStartupId === q.id} onClick={() => decide('rejected')} className="h-10 rounded-ui border border-white/28 text-[13px] text-danger transition-[color,background-color,border-color,translate,scale] duration-200 ease-ui hover:bg-white/6 disabled:cursor-not-allowed disabled:opacity-50 active:scale-[.97]">Reject</button>
             </div>
             <p role="status" className={`mt-2.5 text-xs ${d ? 'text-white' : 'text-white/64'}`}>
               <Fade key={d || 'hint'}>
                 {d
-                ? `Decision recorded: ${decisions[d].label.toLowerCase()}. Representative notified.`
+                ? `Decision saved: ${decisions[d].label.toLowerCase()}.`
+                : savingStartupId === q.id ? 'Saving review decision…'
                 : 'Approving publishes the profile to investors. Verified badge appears when all three checks are verified.'}
               </Fade>
             </p>
@@ -175,7 +201,7 @@ function Console({ data: { queue: reviewQueue, stats, industries, offerMonitorin
           <h2 id="monitor-h" className={`${h2} mb-3.5 text-[30px]`}>Offer monitoring</h2>
           <ul className="border-t border-white/20 text-[13.5px]">
             {offerMonitoring.length === 0 && <li className={empty}>No offers yet.</li>}
-            {offerMonitoring.map(o => (<li key={o.pair} className="grid grid-cols-[1fr_auto_auto] items-center gap-3.5 border-b border-white/8 py-3">
+            {offerMonitoring.map(o => (<li key={o.id} className="grid grid-cols-[1fr_auto_auto] items-center gap-3.5 border-b border-white/8 py-3">
                 <span>{o.pair}</span>
                 <span className="tabular text-[13px]">{o.amt}</span>
                 <DotStatus tone={monitorTone[o.status]}>{o.status}</DotStatus>
@@ -186,8 +212,8 @@ function Console({ data: { queue: reviewQueue, stats, industries, offerMonitorin
           <h2 id="reports-h" className={`${h2} mb-3.5 text-[30px]`}>Reports</h2>
           <ul className="border-t border-white/20 text-[13.5px] leading-[1.45]">
             {reports.length === 0 && <li className={empty}>No reports.</li>}
-            {reports.map(r => (<li key={r.t} className={`border-b border-white/8 py-3 ${r.open ? '' : 'text-white/64'}`}>
-                <DotStatus tone={r.open ? 'danger' : 'muted'} className="mb-1">{r.open ? 'Open' : 'Resolved'} · {r.when}</DotStatus>
+            {reports.map(r => (<li key={r.id} className={`border-b border-white/8 py-3 ${r.open ? '' : 'text-white/64'}`}>
+                <DotStatus tone={r.open ? 'danger' : 'muted'} className="mb-1">{r.status} · {r.when}</DotStatus>
                 <div>{r.t}</div>
               </li>))}
           </ul>
@@ -202,6 +228,7 @@ function Categories({ industries }: {
     const [cats, setCats] = useState(() => industries.map(([name, , count]) => ({ name, count })));
     const [adding, setAdding] = useState(false);
     const [draft, setDraft] = useState('');
+    const [saving, setSaving] = useState(false);
     const [error, setError] = useState<{
         msg: string;
         n: number;
@@ -223,16 +250,25 @@ function Categories({ industries }: {
         setError(e => ({ msg, n: (e?.n ?? 0) + 1 }));
         document.getElementById('new-cat')?.focus();
     };
-    const add = (e: FormEvent) => {
+    const add = async (e: FormEvent) => {
         e.preventDefault();
         const name = draft.trim();
         if (!name)
             return fail('Enter a category name.');
         if (cats.some(c => c.name.toLowerCase() === name.toLowerCase()))
             return fail(`${name} already exists.`);
-        setCats(c => [...c, { name, count: 0 }]);
-        setAdded(`${name} added.`);
-        close();
+        setSaving(true);
+        setError(null);
+        try {
+            const category = await createAdminCategory(name);
+            setCats(c => [...c, { name: category.name, count: 0 }]);
+            setAdded(`${category.name} added.`);
+            close();
+        } catch (reason) {
+            fail(reason instanceof Error ? reason.message : 'The category could not be created.');
+        } finally {
+            setSaving(false);
+        }
     };
     return (<section id="categories" aria-labelledby="cats-h" className="scroll-mt-6">
       <h2 id="cats-h" className={`${h2} mb-3.5 text-[30px]`}>Categories</h2>
@@ -242,10 +278,10 @@ function Categories({ industries }: {
       {adding ? (<form onSubmit={add} noValidate className="mt-3 flex flex-col gap-2 transition-[opacity,translate,scale] duration-200 ease-ui starting:translate-y-1 starting:opacity-0">
           <label htmlFor="new-cat" className="text-[13px] text-white/64">New category</label>
           <div className="flex gap-2">
-            <Input id="new-cat" autoFocus value={draft} invalid={!!error} onChange={e => { setDraft(e.target.value); setError(null); }} onKeyDown={e => { if (e.key === 'Escape')
+            <Input id="new-cat" autoFocus value={draft} disabled={saving} invalid={!!error} onChange={e => { setDraft(e.target.value); setError(null); }} onKeyDown={e => { if (e.key === 'Escape')
             close(); }} className="h-10! text-sm"/>
-            <button type="submit" className="h-10 shrink-0 rounded-ui bg-white px-4 text-[13px] font-medium text-ink-900 transition-[color,background-color,border-color,translate,scale] duration-200 ease-ui hover:bg-blue-100 active:scale-[.97]">Add</button>
-            <button type="button" onClick={close} className="h-10 shrink-0 rounded-ui border border-white/20 px-3.5 text-[13px] transition-[color,background-color,border-color,translate,scale] duration-200 ease-ui hover:bg-white/6 active:scale-[.97]">Cancel</button>
+            <button type="submit" disabled={saving} className="h-10 shrink-0 rounded-ui bg-white px-4 text-[13px] font-medium text-ink-900 transition-[color,background-color,border-color,translate,scale] duration-200 ease-ui hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-50 active:scale-[.97]">{saving ? 'Saving…' : 'Add'}</button>
+            <button type="button" disabled={saving} onClick={close} className="h-10 shrink-0 rounded-ui border border-white/20 px-3.5 text-[13px] transition-[color,background-color,border-color,translate,scale] duration-200 ease-ui hover:bg-white/6 disabled:cursor-not-allowed disabled:opacity-50 active:scale-[.97]">Cancel</button>
           </div>
 
           {error && <p key={error.n} id="new-cat-error" role="alert" className="text-[13px] text-danger">{error.msg}</p>}
