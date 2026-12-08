@@ -1,15 +1,23 @@
 using Microsoft.OpenApi;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
 using VenNext.Api.Auth;
+using VenNext.Application;
 using VenNext.Domain.Enums;
 using VenNext.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
+if (builder.Environment.IsDevelopment()
+    && string.IsNullOrWhiteSpace(builder.Configuration.GetConnectionString("Supabase")))
+{
+    builder.Configuration.AddJsonFile("appsettings.Development.local.json", optional: true, reloadOnChange: true);
+}
+
 // Database: EF Core -> Supabase Postgres. Connection string comes from user-secrets or environment variables.
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddApplication();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -68,9 +76,13 @@ builder.Services
         };
     });
 
-builder.Services.AddScoped<IClaimsTransformation, AppClaimsTransformation>();
 builder.Services.AddAuthorization(options =>
 {
+    options.DefaultPolicy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .RequireAssertion(context => !context.User.HasClaim("app_suspended", "true"))
+        .Build();
+
     options.AddPolicy("FounderOnly", policy => policy
         .RequireAuthenticatedUser()
         .RequireClaim("app_role", UserRole.Founder.ToString())
@@ -97,6 +109,7 @@ app.UseHttpsRedirection();
 
 app.UseCors("Frontend");
 app.UseAuthentication();
+app.UseMiddleware<DatabaseUserContextMiddleware>();
 app.UseAuthorization();
 
 app.MapControllers();

@@ -24,7 +24,9 @@ business errors are exceptions mapped to 404/403/409/422 in one middleware.
 - Policies: `FounderOnly`, `InvestorOnly`, `AdminOnly`, `VerifiedInvestor` (sending offers). Resource handlers: own startup, offer parties, deal participants, document access level.
 - Suspended users are rejected on every request (and banned in Supabase through the Admin API).
 - The `service_role` key lives only in backend configuration, never in the frontend (`VITE_` variables are public).
-- All tables have RLS enabled with no policies, so the browser's `anon` key can read nothing. The API connects as table owner.
+- All application tables have RLS enabled. The API uses the non-owner `vennext_api` database role and
+  supplies transaction-local, JWT-verified user context; the browser's `anon` key has no application-table grants.
+- Database-owner connections are reserved for migrations. See [RLS_SETUP.md](RLS_SETUP.md) for role provisioning and migration steps.
 
 ## 3. Database (EF Core code first, Postgres)
 Conventions: Guid v7 keys, UTC timestamps (`timestamptz`), `decimal(18,2)` USD, enums stored as strings, `[Flags]` enums stored as integers,

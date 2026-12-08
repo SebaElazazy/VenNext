@@ -5,4 +5,5 @@
     <Project Path="src/VenNext.Infrastructure/VenNext.Infrastructure.csproj" />
     <Project Path="src/VenNext.Api/VenNext.Api.csproj" />
   </Folder>
+  <Project Path="tests/VenNext.Application.Tests/VenNext.Application.Tests.csproj" />
 </Solution>
